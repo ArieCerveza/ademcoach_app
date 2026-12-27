@@ -13,7 +13,7 @@ Beat This!, code en model (MIT) - https://github.com/CPJKU/beat_this
 ONNX Runtime Web (MIT) - https://github.com/microsoft/onnxruntime
 Ademgeluid: opnames van rrehl en sblitzer (CC0 1.0) - https://freesound.org
 Piano, strijkers, harp en klokkenspel: VSCO 2 Community Edition van Versilian Studios (CC0 1.0) - https://versilian-studios.com/vsco-community
-Andere instrumenten en natuurgeluiden: opnames van foongaz, kyles, Sclolex, Borgory, VKProduktion, squashy555, MarleneAyni, j008b, enhuber, ryancacophony, airtaxi, hadescolossus, nytro, jcdecha en Shane Vincent (ShangusBurger) (CC0 1.0) - https://freesound.org
+Andere instrumenten en natuurgeluiden: opnames van foongaz, kyles, cubix, AndisIkaria, Borgory, VKProduktion, squashy555, MarleneAyni, j008b, enhuber, ryancacophony, airtaxi, hadescolossus, nytro, jcdecha en Shane Vincent (ShangusBurger) (CC0 1.0) - https://freesound.org
 Lettertype Poppins (SIL Open Font License 1.1)
 
 ======================================================================
