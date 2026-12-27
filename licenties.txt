@@ -13,6 +13,7 @@ Beat This!, code en model (MIT) - https://github.com/CPJKU/beat_this
 ONNX Runtime Web (MIT) - https://github.com/microsoft/onnxruntime
 Ademgeluid: opnames van rrehl en sblitzer (CC0 1.0) - https://freesound.org
 Piano en strijkers: VSCO 2 Community Edition van Versilian Studios (CC0 1.0) - https://versilian-studios.com/vsco-community
+Zee, wind en druppels: opnames van foongaz, kyles, Sclolex, Lunardrive en Selulance (CC0 1.0) - https://freesound.org
 Lettertype Poppins (SIL Open Font License 1.1)
 
 ======================================================================
