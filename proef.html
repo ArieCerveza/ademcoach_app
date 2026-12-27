@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <title>Proef met 3D-beeld</title>
+    <script type="module" crossorigin src="./assets/proef--u1fHZw4.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/image-jQEwlAJ2.js">
+    <link rel="stylesheet" crossorigin href="./assets/image-Caq4S11Y.css">
+    <link rel="stylesheet" crossorigin href="./assets/proef-Bmop9euE.css">
+  </head>
+  <body>
+    <main>
+      <h1>Proef met 3D-beeld</h1>
+      <p>Een eenvoudig landschap dat meebeweegt met de adem: 6 seconden per ademhaling. <span id="api"></span></p>
+      <div id="live"></div>
+      <div class="row" id="choices"></div>
+      <h2>Snelheid van de video-export</h2>
+      <p>De meting maakt korte stukjes video in 1080p met WebGL en met WebGPU. Dit duurt ongeveer een minuut. Houd deze pagina zichtbaar.</p>
+      <div class="row">
+        <button class="main" id="start">Start de meting</button>
+        <span id="progress" role="status"></span>
+      </div>
+      <section id="results" hidden>
+        <ul id="table"></ul>
+        <div class="row">
+          <button id="copy">Kopieer het resultaat</button>
+        </div>
+        <textarea id="text" readonly aria-label="Resultaat van de meting"></textarea>
+      </section>
+    </main>
+  </body>
+</html>
