@@ -4460,7 +4460,7 @@ void main() {
   vec3 small_ = texture(grass, p * 0.115).rgb;
   // A second size hides the repetition.
   vec3 middle = texture(grass, vec2(p.y, -p.x) * 0.041).rgb;
-  vec3 color = linear(mix(small_, middle, 0.35 + 0.3 * smoothstep(15.0, 90.0, far)));
+  vec3 color = linear(mix(small_, middle, 0.5));
   float change = dot(broad, vec3(0.4)) / 0.115;
   color = mix(color, vec3(0.074, 0.078, 0.027), 0.55) * vec3(0.95, 0.98, 1.05) * mix(0.62, 1.35, clamp(change * 0.5, 0.0, 1.0));
   // Dry and fresh parts of the field.
@@ -4493,7 +4493,12 @@ uniform float reach, sway;
 out vec2 spot;
 out vec3 way;
 out float high;
-flat out vec4 choice;
+flat out vec2 choice;
+// The way of the river. This is the same formula as in the script that makes the land.
+float road(float along) {
+  float t = 2.0 * PI * along / LONG;
+  return 19.0 * sin(2.0 * t) + 5.0 * sin(5.0 * t + 1.0);
+}
 void main() {
   int type = int(plant.z + 0.5);
   float z = ahead(plant.x);
@@ -4502,17 +4507,19 @@ void main() {
   float far = length(to);
   float ground = heightAt(p);
   vec2 size = sizes[type].xy * plant.w;
-  float a = atan(to.x, -to.y);
+  // The photo shows the plant as you see it from the river, a short distance before it.
+  float before = reach > 0.0 ? 14.0 : 28.0;
+  float a = atan(plant.y - road(plant.x - before), before);
   float t = clamp((a * 180.0 / PI - (${u0.first}.0)) / ${u0.step}.0, 0.0, ${u0.count-1}.0);
-  float first = min(floor(t), ${u0.count-2}.0);
   float own = fract(plant.x * 7.31 + plant.y * 3.17);
-  choice = vec4(float(type) * ${u0.count}.0 + first, smoothstep(0.3, 0.7, t - first), own, 0.0);
+  choice = vec2(float(type) * ${u0.count}.0 + floor(t + 0.5), own);
   spot = vec2(position.x + 0.5, position.y);
   // Small plants become smaller at the end of their area.
-  float share = reach > 0.0 ? smoothstep(reach, reach * 0.7, far * (0.85 + 0.3 * own)) : 1.0;
+  float share = reach > 0.0 ? smoothstep(reach, reach * 0.45, far * (0.85 + 0.3 * own)) : 1.0;
   float up = position.y * size.y * share;
   float wind = (sin(flow * 1.1 + p.x * 0.12 + p.y * 0.09) + 0.5 * sin(flow * 2.3 + own * 20.0 + p.x * 0.3)) * sway * position.y * position.y * size.y * (0.6 + 0.8 * level);
-  vec2 right = vec2(cos(a), sin(a));
+  float turn = reach > 0.0 ? clamp(a, -1.0, 1.0) + (own - 0.5) * 0.5 : atan(to.x, -to.y);
+  vec2 right = vec2(cos(turn), sin(turn));
   // The lowest edge of a small plant follows the slope of the land.
   if (reach > 0.0) ground = heightAt(p + right * position.x * size.x * share);
   vec3 place = vec3(p.x, ground - sizes[type].z * size.y, p.y) + vec3(right.x, 0.0, right.y) * (position.x * size.x * share + wind) + vec3(0.0, up, 0.0);
@@ -4528,17 +4535,19 @@ uniform float gain, ownShade;
 in vec2 spot;
 in vec3 way;
 in float high;
-flat in vec4 choice;
+flat in vec2 choice;
 void main() {
   if (mirror < 0.0 && high < 0.0) discard;
-  vec4 a = texture(photos, vec3(spot, choice.x)), b = texture(photos, vec3(spot, choice.x + 1.0));
   // The photos have their colors multiplied by the coverage.
-  vec4 c = mix(a, b, choice.y);
+  vec4 c = texture(photos, vec3(spot, choice.x));
   vec2 dx = dFdx(spot) * vec2(textureSize(photos, 0).xy), dy = dFdy(spot) * vec2(textureSize(photos, 0).xy);
   float blur = max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy))));
   float cover = c.a * (1.0 + 0.22 * blur);
   // The lowest part of the grass goes into the ground without a hard line.
-  cover *= mix(1.0, smoothstep(0.0, 0.24, spot.y + 0.05 * sin(spot.x * 23.0 + choice.z * 30.0) + 0.05 * sin(spot.x * 57.0 + choice.z * 90.0) - 0.02), ownShade);
+  cover *= mix(1.0, smoothstep(0.0, 0.24, spot.y + 0.05 * sin(spot.x * 23.0 + choice.y * 30.0) + 0.05 * sin(spot.x * 57.0 + choice.y * 90.0) - 0.02), ownShade);
+  // The sides of the photo also end without a straight line.
+  float side = min(spot.x, 1.0 - spot.x) + 0.035 * sin(spot.y * 19.0 + choice.y * 40.0) + 0.02 * sin(spot.y * 47.0 + choice.y * 70.0);
+  cover *= mix(1.0, smoothstep(0.02, 0.14, side), ownShade);
   cover = clamp((cover - 0.42) / max(fwidth(cover), 0.12) + 0.5, 0.0, 1.0);
   if (cover < 0.05) discard;
   vec3 color = c.rgb / max(c.a, 0.001);
@@ -4546,7 +4555,7 @@ void main() {
   vec3 map = textureLod(light, mapOf(way.xz + eye.xz), 1.0).rgb;
   // The shadow of the trees also falls on the small plants.
   color *= mix(1.0, 0.36 + 0.64 * map.r, ownShade) * mix(1.0, map.g, 0.5 * ownShade);
-  color *= mix(vec3(0.84, 0.88, 0.8), vec3(1.14, 1.08, 1.02), choice.z);
+  color *= mix(vec3(0.84, 0.88, 0.8), vec3(1.14, 1.08, 1.02), choice.y);
   result = vec4(shown(mist(color, way)), cover);
 }`,tv=`${d0}
 out vec3 place;
@@ -4600,4 +4609,4 @@ void main() {
   float shore = smoothstep(0.0, 0.07, deep);
   color = mix(bed * 0.8, color, shore);
   result = vec4(shown(mist(color, way)), 1.0);
-}`,rv=[[9.89,19.22],[9.1,14.8],[9.4,15],[7.6,8.9],[6,7.9],[6,6],[6.78,4.62],[7.46,3.46]].map(([e,t])=>new U(e,t,.012,0)),iv=[[2.2,.8],[2.2,.8],[2.2,.8],[2.2,.8],[3.4,1.4],[3.6,1.5],[3.6,1.5],[1,1]].map(([e,t])=>new U(e,t,.09,0)),av={lagoon:[1,1,1],dusk:[1.04,.72,.66],forest:[.95,1.05,.82],night:[.12,.18,.34],ocean:[.74,.95,1.05],ember:[1.15,.72,.42],coral:[1.12,.8,.76],cosmos:[.42,.3,.66],paper:[1.22,1.24,1.28]},ov=e=>{let t=2*Math.PI*e/640;return 19*Math.sin(2*t)+5*Math.sin(5*t+1)};async function sv(e){let t=await fetch(e);if(!t.ok)throw Error(`The file ${e} is not available.`);return t}const cv=async e=>new Uint16Array(await(await sv(e)).arrayBuffer()),lv=async e=>createImageBitmap(await(await sv(e)).blob(),{colorSpaceConversion:`none`,premultiplyAlpha:`none`});function uv(e,t){let n=new H(e);return n.colorSpace=``,n.flipY=!1,n.wrapS=n.wrapT=t?1e3:me,n.minFilter=sl,n.magFilter=nc,n.generateMipmaps=!0,n.anisotropy=8,n.needsUpdate=!0,n}function dv(e,t,n){let r=e.height/n,i=t*n*4,a=new Uint8Array(i*u0.count*r),o=new OffscreenCanvas(e.width,n).getContext(`2d`,{willReadFrequently:!0});for(let s=0;s<r;s++){o.clearRect(0,0,e.width,n),o.drawImage(e,0,-s*n);let r=new Uint32Array(o.getImageData(0,0,e.width,n).data.buffer);for(let o=0;o<u0.count;o++){let c=new Uint32Array(a.buffer,(s*u0.count+o)*i,t*n);for(let i=0;i<n;i++)c.set(r.subarray((n-1-i)*e.width+o*t,(n-1-i)*e.width+(o+1)*t),i*t)}}for(let e=0;e<a.length;e+=4){let t=a[e+3]/255;a[e]*=t,a[e+1]*=t,a[e+2]*=t}let s=new pe(a,t,n,u0.count*r);return s.minFilter=sl,s.magFilter=nc,s.generateMipmaps=!0,s.anisotropy=4,s.needsUpdate=!0,s}function fv(e){let t=e+3,n=new Float32Array(t*t*3),r=[];for(let i=0;i<t;i++)for(let a=0;a<t;a++){let o=i===0||a===0||i===t-1||a===t-1,s=t=>Math.min(e,Math.max(0,t-1))/e;if(n.set([s(a),+!!o,s(i)],(i*t+a)*3),i<t-1&&a<t-1){let e=i*t+a;r.push(e,e+1,e+t,e+1,e+t+1,e+t)}}let i=new ca;return i.setAttribute(`position`,new li(n,3)),i.setIndex(r),i}function pv(e){let t=new au;return t.index=e.index,t.setAttribute(`position`,e.getAttribute(`position`)),t}var mv=class e{gl;renderer;scene=new dn;camera=new ru(2*Math.atan(1/1.35)*180/Math.PI,16/9,.4,900);values={};pieces=[];water;target;mirrored;static async load(t){let[n,r,i,...a]=await Promise.all([cv(t0),cv(c0),cv(a0),...[e0,r0,n0,i0,s0,l0,o0].map(lv)]);return new e(t,n,r,i,a)}constructor(e,t,n,r,i){this.gl=e,e.pixelStorei(e.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!1),this.renderer=new _1({canvas:e.canvas,context:e}),this.renderer.autoClear=!1;let a=new Uint16Array(t.length);for(let e=0;e<t.length;e++)a[e]=hu.toHalfFloat(t[e]/65535*90-2);let o=new as(a,1024,1024,1028,s);o.minFilter=o.magFilter=nc,o.wrapT=1e3,o.needsUpdate=!0;let[c,l,u,d,f,p,m]=i,h=uv(c,!0);h.wrapS=me;let g=uv(f,!1);g.flipY=!1;let _={type:void 0,depthBuffer:!0,generateMipmaps:!0,minFilter:sl,magFilter:nc,colorSpace:``};this.target=new fe(16,9,{..._,type:1009,samples:4}),this.mirrored=new fe(16,9,{..._,type:1009}),Object.assign(this.values,{heights:{value:o},sky:{value:g},light:{value:h},grass:{value:uv(l,!0)},litter:{value:uv(u,!0)},pebbles:{value:uv(d,!0)},mirrored:{value:null},eye:{value:new I},mirror:{value:1},flow:{value:0},level:{value:0},energy:{value:0},tint:{value:new X(1,1,1)}});let v=(e,t,n,r,i={},a={})=>{let o=new cc({glslVersion:`300 es`,vertexShader:t,fragmentShader:n,side:2,blending:0,...a});o.uniforms={...this.values,...i};let s=new rs(e,o);return s.frustumCulled=!1,s.renderOrder=r,this.scene.add(s),s};for(let e of[64,28,12]){let t=pv(fv(e)),n=new os(/* @__PURE__ */ new Float32Array(300),3);t.setAttribute(`piece`,n),this.pieces.push({parts:e,places:n,geometry:t}),v(t,h0,g0,3)}let y=new ec(1,1).translate(0,.5,0),b=(e,t,n,r,i)=>{let a=new Float32Array(e.length);for(let t=0;t<e.length;t+=4)a.set([e[t]/65535*640,(e[t+1]/65535-.5)*640,e[t+2],e[t+3]/1e3],t);let o=pv(y);o.setAttribute(`plant`,new os(a,4)),o.instanceCount=e.length/4;let s={photos:{value:t},sizes:{value:n},...Object.fromEntries(Object.entries(r).map(([e,t])=>[e,{value:t}]))};return v(o,_0,ev,i,s,{alphaToCoverage:!0})};b(r,dv(m,256,128),iv,{reach:130,sway:.09,gain:.45,ownShade:1},1),b(n,dv(p,256,512),rv,{reach:0,sway:.008,gain:.45,ownShade:0},2),this.water=v(new ec(1400,1400).rotateX(-Math.PI/2),tv,nv,4),v(new _s(2,2,2),p0,m0,5,{},{depthWrite:!1}),this.begin();for(let{value:e}of Object.values(this.values))e instanceof H&&this.renderer.initTexture(e);for(let e of i)e.close()}begin(){let{gl:e}=this;e.bindVertexArray(null),e.pixelStorei(e.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!1),e.pixelStorei(e.UNPACK_FLIP_Y_WEBGL,!1),this.renderer.resetState()}place(e,t,n){let r=this.pieces.map(()=>0),i=Math.floor((t-64)/64);for(let a=0;a<10;a++)for(let o=0;o<10;o++){let s=-320+o*64,c=(i+a)*64,l=s+32-e,u=c+32-t,d=Math.hypot(l,u),f=Math.abs(Math.atan2(l,u)-n);if(d>102.4&&f>1.02+64/d/1.4)continue;let p=d<108.8?0:d<256?1:2;this.pieces[p].places.setXYZ(r[p]++,s,-c,64)}this.pieces.forEach((e,t)=>{e.geometry.instanceCount=r[t],e.places.needsUpdate=!0})}draw(e,t,n,r){let{renderer:i,camera:a,values:o,water:s}=this,c=40+e.flow*2.1,l=ov(c),u=Math.atan2(ov(c+16)-l,16);return a.aspect=n/r,a.updateProjectionMatrix(),a.position.set(l,2.3+1.5*e.lift,-c),a.rotation.set(.035-.05*e.lift,-u,0,`YXZ`),a.updateMatrixWorld(),o.eye.value.copy(a.position),o.flow.value=e.flow,o.level.value=e.level,o.energy.value=e.energy,o.tint.value.setRGB(...av[t]??av.lagoon),this.place(l,c,u),(this.target.width!==n||this.target.height!==r)&&(this.target.setSize(n,r),this.mirrored.setSize(Math.ceil(n/2),Math.ceil(r/2))),this.begin(),o.mirrored.value=null,o.mirror.value=-1,s.visible=!1,i.setRenderTarget(this.mirrored),i.clear(),i.render(this.scene,a),o.mirror.value=1,o.mirrored.value=this.mirrored.texture,s.visible=!0,i.setRenderTarget(this.target),i.clear(),i.render(this.scene,a),i.setRenderTarget(null),i.resetState(),i.properties.get(this.target.texture).__webglTexture}};export{mv as ValleyImage};
+}`,rv=[[9.89,19.22],[9.1,14.8],[9.4,15],[7.6,8.9],[6,7.9],[6,6],[6.78,4.62],[7.46,3.46]].map(([e,t])=>new U(e,t,.012,0)),iv=[[2.2,.8],[2.2,.8],[2.2,.8],[2.2,.8],[3.4,1.4],[3.6,1.5],[3.6,1.5],[1,1]].map(([e,t])=>new U(e,t,.09,0)),av={lagoon:[1,1,1],dusk:[1.04,.72,.66],forest:[.95,1.05,.82],night:[.12,.18,.34],ocean:[.74,.95,1.05],ember:[1.15,.72,.42],coral:[1.12,.8,.76],cosmos:[.42,.3,.66],paper:[1.22,1.24,1.28]},ov=e=>{let t=2*Math.PI*e/640;return 19*Math.sin(2*t)+5*Math.sin(5*t+1)};async function sv(e){let t=await fetch(e);if(!t.ok)throw Error(`The file ${e} is not available.`);return t}const cv=async e=>new Uint16Array(await(await sv(e)).arrayBuffer()),lv=async e=>createImageBitmap(await(await sv(e)).blob(),{colorSpaceConversion:`none`,premultiplyAlpha:`none`});function uv(e,t){let n=new H(e);return n.colorSpace=``,n.flipY=!1,n.wrapS=n.wrapT=t?1e3:me,n.minFilter=sl,n.magFilter=nc,n.generateMipmaps=!0,n.anisotropy=8,n.needsUpdate=!0,n}function dv(e,t,n){let r=e.height/n,i=t*n*4,a=new Uint8Array(i*u0.count*r),o=new OffscreenCanvas(e.width,n).getContext(`2d`,{willReadFrequently:!0});for(let s=0;s<r;s++){o.clearRect(0,0,e.width,n),o.drawImage(e,0,-s*n);let r=new Uint32Array(o.getImageData(0,0,e.width,n).data.buffer);for(let o=0;o<u0.count;o++){let c=new Uint32Array(a.buffer,(s*u0.count+o)*i,t*n);for(let i=0;i<n;i++)c.set(r.subarray((n-1-i)*e.width+o*t,(n-1-i)*e.width+(o+1)*t),i*t)}}for(let e=0;e<a.length;e+=4){let t=a[e+3]/255;a[e]*=t,a[e+1]*=t,a[e+2]*=t}let s=new pe(a,t,n,u0.count*r);return s.minFilter=sl,s.magFilter=nc,s.generateMipmaps=!0,s.anisotropy=4,s.needsUpdate=!0,s}function fv(e){let t=e+3,n=new Float32Array(t*t*3),r=[];for(let i=0;i<t;i++)for(let a=0;a<t;a++){let o=i===0||a===0||i===t-1||a===t-1,s=t=>Math.min(e,Math.max(0,t-1))/e;if(n.set([s(a),+!!o,s(i)],(i*t+a)*3),i<t-1&&a<t-1){let e=i*t+a;r.push(e,e+1,e+t,e+1,e+t+1,e+t)}}let i=new ca;return i.setAttribute(`position`,new li(n,3)),i.setIndex(r),i}function pv(e){let t=new au;return t.index=e.index,t.setAttribute(`position`,e.getAttribute(`position`)),t}var mv=class e{gl;renderer;scene=new dn;camera=new ru(2*Math.atan(1/1.35)*180/Math.PI,16/9,.4,900);values={};pieces=[];water;target;mirrored;static async load(t){let[n,r,i,...a]=await Promise.all([cv(t0),cv(c0),cv(a0),...[e0,r0,n0,i0,s0,l0,o0].map(lv)]);return new e(t,n,r,i,a)}constructor(e,t,n,r,i){this.gl=e,e.pixelStorei(e.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!1),this.renderer=new _1({canvas:e.canvas,context:e}),this.renderer.autoClear=!1;let a=new Uint16Array(t.length);for(let e=0;e<t.length;e++)a[e]=hu.toHalfFloat(t[e]/65535*90-2);let o=new as(a,1024,1024,1028,s);o.minFilter=o.magFilter=nc,o.wrapT=1e3,o.needsUpdate=!0;let[c,l,u,d,f,p,m]=i,h=uv(c,!0);h.wrapS=me;let g=uv(f,!1);g.flipY=!1;let _={type:void 0,depthBuffer:!0,generateMipmaps:!0,minFilter:sl,magFilter:nc,colorSpace:``};this.target=new fe(16,9,{..._,type:1009,samples:4}),this.mirrored=new fe(16,9,{..._,type:1009}),Object.assign(this.values,{heights:{value:o},sky:{value:g},light:{value:h},grass:{value:uv(l,!0)},litter:{value:uv(u,!0)},pebbles:{value:uv(d,!0)},mirrored:{value:null},eye:{value:new I},mirror:{value:1},flow:{value:0},level:{value:0},energy:{value:0},tint:{value:new X(1,1,1)}});let v=(e,t,n,r,i={},a={})=>{let o=new cc({glslVersion:`300 es`,vertexShader:t,fragmentShader:n,side:2,blending:0,...a});o.uniforms={...this.values,...i};let s=new rs(e,o);return s.frustumCulled=!1,s.renderOrder=r,this.scene.add(s),s};for(let e of[64,28,12]){let t=pv(fv(e)),n=new os(/* @__PURE__ */ new Float32Array(300),3);t.setAttribute(`piece`,n),this.pieces.push({parts:e,places:n,geometry:t}),v(t,h0,g0,3)}let y=new ec(1,1).translate(0,.5,0),b=(e,t,n,r,i)=>{let a=new Float32Array(e.length);for(let t=0;t<e.length;t+=4)a.set([e[t]/65535*640,(e[t+1]/65535-.5)*640,e[t+2],e[t+3]/1e3],t);let o=pv(y);o.setAttribute(`plant`,new os(a,4)),o.instanceCount=e.length/4;let s={photos:{value:t},sizes:{value:n},...Object.fromEntries(Object.entries(r).map(([e,t])=>[e,{value:t}]))};return v(o,_0,ev,i,s,{alphaToCoverage:!0})};b(r,dv(m,256,128),iv,{reach:165,sway:.09,gain:.45,ownShade:1},1),b(n,dv(p,256,512),rv,{reach:0,sway:.008,gain:.45,ownShade:0},2),this.water=v(new ec(1400,1400).rotateX(-Math.PI/2),tv,nv,4),v(new _s(2,2,2),p0,m0,5,{},{depthWrite:!1}),this.begin();for(let{value:e}of Object.values(this.values))e instanceof H&&this.renderer.initTexture(e);for(let e of i)e.close()}begin(){let{gl:e}=this;e.bindVertexArray(null),e.pixelStorei(e.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!1),e.pixelStorei(e.UNPACK_FLIP_Y_WEBGL,!1),this.renderer.resetState()}place(e,t,n){let r=this.pieces.map(()=>0),i=Math.floor((t-64)/64);for(let a=0;a<10;a++)for(let o=0;o<10;o++){let s=-320+o*64,c=(i+a)*64,l=s+32-e,u=c+32-t,d=Math.hypot(l,u),f=Math.abs(Math.atan2(l,u)-n);if(d>102.4&&f>1.02+64/d/1.4)continue;let p=d<230.4?0:d<384?1:2;this.pieces[p].places.setXYZ(r[p]++,s,-c,64)}this.pieces.forEach((e,t)=>{e.geometry.instanceCount=r[t],e.places.needsUpdate=!0})}draw(e,t,n,r){let{renderer:i,camera:a,values:o,water:s}=this,c=40+e.flow*2.1,l=ov(c),u=Math.atan2(ov(c+16)-l,16);return a.aspect=n/r,a.updateProjectionMatrix(),a.position.set(l,2.3+1.5*e.lift,-c),a.rotation.set(.035-.05*e.lift,-u,0,`YXZ`),a.updateMatrixWorld(),o.eye.value.copy(a.position),o.flow.value=e.flow,o.level.value=e.level,o.energy.value=e.energy,o.tint.value.setRGB(...av[t]??av.lagoon),this.place(l,c,u),(this.target.width!==n||this.target.height!==r)&&(this.target.setSize(n,r),this.mirrored.setSize(Math.ceil(n/2),Math.ceil(r/2))),this.begin(),o.mirrored.value=null,o.mirror.value=-1,s.visible=!1,i.setRenderTarget(this.mirrored),i.clear(),i.render(this.scene,a),o.mirror.value=1,o.mirrored.value=this.mirrored.texture,s.visible=!0,i.setRenderTarget(this.target),i.clear(),i.render(this.scene,a),i.setRenderTarget(null),i.resetState(),i.properties.get(this.target.texture).__webglTexture}};export{mv as ValleyImage};
