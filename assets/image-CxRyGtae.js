@@ -1,0 +1,1507 @@
+var v=new URL(`poppins-latin-500-normal-CuJcEvRp.woff2`,import.meta.url).href;const y={beats:[0,1],first:0,bpm:60,confidence:0,source:`manual`};function j(e){return e?.grid&&e.grid.beats.length>=2?e.grid:y}function M(e,t){let n=Math.min(8,e.length-1),r=e.length-1;return t?(e[r]-e[r-n])/n:(e[n]-e[0])/n}function i(e,t){let{beats:n}=e,r=t+e.first,i=n.length-1;if(r<=0)return n[0]+r*M(n,!1);if(r>=i)return n[i]+(r-i)*M(n,!0);let a=Math.floor(r);return n[a]+(r-a)*(n[a+1]-n[a])}function a(e,t){let{beats:n}=e,r=n.length-1;if(t<=n[0])return(t-n[0])/M(n,!1)-e.first;if(t>=n[r])return r+(t-n[r])/M(n,!0)-e.first;let i=0,a=r;for(;a-i>1;){let e=i+a>>1;n[e]<=t?i=e:a=e}return i+(t-n[i])/(n[a]-n[i])-e.first}function o(e){let t=[],n=e.from,r=e.from;for(let i of e.jumps??[])t.push({from:n,to:i.out,at:r}),r+=i.out-n,n=i.into;return t.push({from:n,to:e.to,at:r}),t}function s(e){return o(e).reduce((e,t)=>e+t.to-t.from,0)}function c(e,t){let n=e.length-1;for(;n>0&&e[n].at>t;)n--;return e[n].from+t-e[n].at}const l=/* @__PURE__ */ new WeakMap;function u(e,t){let n=j(e.assets[t.assetId]),{from:r,to:s,jumps:c}=t;if(!c?.length)return{grid:n,to:s,segments:[{from:r,to:s,at:r}]};let u=l.get(t);if(u&&u.grid===n&&u.from===r&&u.to===s&&u.jumps===c)return u.result;let d=function(e,t){let n=[],r=Math.min(-e.first,Math.ceil(a(e,t[0].from)));t.forEach((o,s)=>{let c=s===t.length-1,l=s===0?r:Math.ceil(a(e,o.from-.06)),u=c?Math.max(e.beats.length-1-e.first,a(e,o.to)):1/0;for(;l<=u;l++){let t=i(e,l);if(!c&&t>=o.to-.06)break;n.push(o.at+t-o.from)}});let o=t[t.length-1];return{grid:{...e,beats:n,first:-r},to:o.at+o.to-o.from,segments:t}}(n,o(t));return l.set(t,{grid:n,from:r,to:s,jumps:c,result:d}),d}const d=/* @__PURE__ */ new WeakMap;function f(e){let{speed:t,tempo:n}=e,r=d.get(e);if(r&&r.speed===t&&r.tempo===n)return r.warp;let i=function(e,t){if(!t.length)return{toTime:t=>t/e,toMusic:t=>t*e,speedAt:()=>e};let n=t.map(t=>p(e*t.factor)),r=[{music:0,time:0,speed:n[0],slope:0}];t.forEach((e,i)=>{let a=r[r.length-1],o=t[i+1],s=o?(n[i+1]-n[i])/(o.at-e.at):0;r.push({music:e.at,time:m(a,e.at),speed:n[i],slope:s})});let i=(e,t)=>{let n=r.length-1;for(;n>0&&r[n][e]>t;)n--;return r[n]};return{toTime:e=>m(i(`music`,e),e),toMusic:e=>{let t=i(`time`,e),n=e-t.time;return t.music+(Math.abs(t.slope)<1e-9?n*t.speed:t.speed*Math.expm1(t.slope*n)/t.slope)},speedAt:e=>{let t=i(`music`,e);return t.speed+t.slope*(e-t.music)}}}(t,n??[]);return d.set(e,{speed:t,tempo:n,warp:i}),i}const p=e=>Math.min(1.6,Math.max(.5,e));function m(e,t){let n=t-e.music;return e.time+(Math.abs(e.slope)<1e-9?n/e.speed:Math.log1p(e.slope*n/e.speed)/e.slope)}[{id:`contours`,name:`Golvende lijnen`,group:`shape`,layer:!0,count:`lijnen`},{id:`folds`,name:`Vloeiende vorm`,group:`shape`,layer:!0,count:`lijnen`},{id:`petals`,name:`Bloem van cirkels`,group:`shape`,layer:!0,count:`bladeren`},{id:`grain`,name:`Stippencirkel`,group:`shape`,layer:!0,count:`streepjes`},{id:`bloom`,name:`Ademende bloem`,group:`shape`,layer:!0,count:`bladeren`},{id:`sphere`,name:`Bol van deeltjes`,group:`shape`,layer:!0,count:`deeltjes`},{id:`silk`,name:`Vloeiende zijde`,group:`shape`,layer:!1,count:null},{id:`plain`,name:`Rustig kleurverloop`,group:`shape`,layer:!1,count:null},{id:`hills`,name:`Heuvels`,group:`land`,layer:!1,count:null},{id:`mountains`,name:`Bergen`,group:`land`,layer:!1,count:null},{id:`sea`,name:`Zee`,group:`land`,layer:!1,count:null},{id:`bamboo`,name:`Bamboebos`,group:`land`,layer:!1,count:null},{id:`clouds`,name:`Boven de wolken`,group:`land`,layer:!1,count:null},{id:`glow`,name:`Gloeiende paddenstoelen`,group:`fantasy`,layer:!1,count:null},{id:`lamps`,name:`Paddenstoelen in de nacht`,group:`fantasy`,layer:!1,count:null},{id:`stripes`,name:`Gestreepte paddenstoelen`,group:`fantasy`,layer:!1,count:null},{id:`mandala`,name:`Kosmische mandala`,group:`fantasy`,layer:!1,count:`stralen`},{id:`spiral`,name:`Spiraal van bloemen`,group:`fantasy`,layer:!1,count:`bloemen`},{id:`wings`,name:`Fractale vleugels`,group:`fantasy`,layer:!1,count:`lagen`},{id:`dunes`,name:`Lagen van heuvels`,group:`abstract`,layer:!1,count:`lagen`},{id:`ridges`,name:`Bergen van lijnen`,group:`abstract`,layer:!1,count:`lijnen`},{id:`dots`,name:`Zee van punten`,group:`abstract`,layer:!0,count:`punten`},{id:`dust`,name:`Zwevende deeltjes`,group:`shape`,layer:!0,count:`deeltjes`}].filter(e=>e.layer);const h=e=>[0,2,4].map(t=>parseInt(e.slice(t,t+2),16)/255),g=[{id:`lagoon`,name:`Lagune`,colors:[`3fe6b8`,`55b4d8`,`6e74f0`,`ffffff`]},{id:`dusk`,name:`Schemering`,colors:[`ffb199`,`c66bd6`,`3a2f9e`,`fff1e0`]},{id:`forest`,name:`Bos`,colors:[`d7f29b`,`3f9f7f`,`0e4a4f`,`f4ffe6`]},{id:`night`,name:`Nacht`,colors:[`5f7bff`,`26339c`,`0a0f3a`,`b7f7e4`]},{id:`ocean`,name:`Diepzee`,colors:[`4fd6e0`,`13708f`,`062a45`,`e2fbff`]},{id:`ember`,name:`Gloed`,colors:[`ffd27a`,`e0603c`,`5a1836`,`fff3dc`]},{id:`coral`,name:`Koraal`,colors:[`ff8f8a`,`e0234f`,`39405c`,`ffe6d6`]},{id:`cosmos`,name:`Kosmos`,colors:[`ff5ad9`,`4a4dff`,`150a3c`,`a8ecff`]},{id:`paper`,name:`Papier`,colors:[`ffffff`,`f1f4ff`,`dbe1ff`,`3653ff`],text:`#021eaa`,spatial:[`8fa2ff`,`3653ff`,`2334a8`,`ffffff`]}].map(e=>{let{text:t,spatial:n}=e;return{id:e.id,name:e.name,css:e.colors.map(e=>`#${e}`),colors:e.colors.flatMap(h),isPaper:!!t,text:t??`#ffffff`,spatial:(n??e.colors).flatMap(h)}}),_=e=>g.find(t=>t.id===e)??g[0],e=(e,t={})=>({image:e,size:1,strength:1,count:1,...t}),t=(e,t,n=[],r={})=>({image:e,palette:t,layers:n,count:1,speed:1,rise:1,zoom:1,...r}),b=[`contours`,`folds`,`petals`,`grain`,`bloom`,`sphere`,`silk`,`mandala`,`spiral`,`wings`];t(`contours`,`lagoon`),t(`plain`,`lagoon`,[e(`folds`)]),t(`plain`,`paper`,[e(`folds`)]),t(`plain`,`dusk`,[e(`petals`),e(`dust`,{strength:.6})]),t(`plain`,`ocean`,[e(`grain`)]),t(`dunes`,`ember`,[e(`grain`,{size:.8,strength:.8})]),t(`ridges`,`night`,[e(`dust`,{strength:.7})]),t(`dots`,`ocean`,[e(`sphere`,{size:.8})]),t(`hills`,`forest`,[e(`petals`,{size:.8})]),t(`sea`,`dusk`,[e(`sphere`,{size:.9})]),t(`bamboo`,`forest`),t(`clouds`,`ember`),t(`glow`,`coral`),t(`lamps`,`night`,[e(`dust`,{strength:.6})]),t(`stripes`,`cosmos`),t(`mandala`,`cosmos`),t(`spiral`,`cosmos`),t(`wings`,`cosmos`),t(`mountains`,`lagoon`,[e(`folds`,{size:.8,strength:.8})]);const x=[t(`hills`,`lagoon`,[e(`folds`,{size:.8})]),t(`plain`,`lagoon`,[e(`petals`)]),t(`bamboo`,`forest`,[e(`sphere`,{size:.9})]),t(`ridges`,`night`,[e(`bloom`,{size:.8}),e(`dust`,{strength:.7})]),t(`clouds`,`ember`,[e(`folds`,{size:.8})]),t(`sphere`,`ocean`),t(`mandala`,`cosmos`),t(`lamps`,`night`,[e(`petals`,{size:.8})]),t(`sea`,`dusk`,[e(`sphere`,{size:.9})]),t(`mountains`,`forest`,[e(`folds`,{size:.8})]),t(`plain`,`dusk`,[e(`petals`)]),t(`dunes`,`ember`,[e(`bloom`,{size:.8})]),t(`plain`,`ocean`,[e(`grain`)]),t(`dots`,`night`,[e(`sphere`,{size:.8})])];function S(e){return Math.max(.5,e.in+e.holdIn+e.out+e.holdOut)}const C=1e-6;function w(e,t){let n=a(u(e,t).grid,t.from);return n<=C?0:Math.ceil(n/4-C)*4}function T(e,t,n){let r=t.block,a=i(u(e,r).grid,n+w(e,r));return t.start+f(r).toTime(a-r.from)}function E(e,t,n){let r=t.block;return a(u(e,r).grid,r.from+f(r).toMusic(n-t.start))-w(e,r)}function ee(e,t,n,r,i){let a=S(n),o=n=>T(e,t,n),s=n.start;for(;o(s)<r-C;)s+=a;let c=[o(s)];for(;c.length<2e4;){let e=s+a;if(n.end!==null&&e>n.end+.25||o(e-.25)>i)break;s=e,c.push(o(s))}return c}function te(e,t,n){if(e.length<2)return e;let r=e.length-1,i=e[r]-e[r-1];if(t-e[r]>Math.max(12,2*i))return e;let a=Math.max(0,r-4),o=t-e[a],s=Math.max(1,Math.round(o/((i+n)/2))),c=Array.from({length:s},(e,t)=>i+(n-i)*(t+.5)/s),l=o/c.reduce((e,t)=>e+t,0),u=e.slice(0,a+1);for(let e of c)u.push(u[u.length-1]+e*l);return u[u.length-1]=t,u}function ne(e,t){let{on:n}=e.settings.lastBreath;return(t===`in`||t===`out`)&&(n===t||n===`both`)}function D(e,{part:t,edges:n,endsIn:r}){if(n.length<2)return 0;let i=n[n.length-1]-n[n.length-2];return r?e.settings.lastBreath.on===`none`?0:i*(e.settings.lastBreath.stretch-1):i*ie(t).reduce((t,[n,r])=>t+(ne(e,n)?r:0),0)*(e.settings.lastBreath.stretch-1)}function re(e,t,n){if(n.longHold<=0||typeof n.recoveryHold!=`number`)return{in:0,hold:0,out:0};let r=60/j(e.assets[t.assetId]).bpm/f(t).speedAt(s(t)),i=(e,t,n)=>Math.min(n,Math.max(t,e));return n.endWith===`in`?{in:0,hold:0,out:i(n.out*r,3.5,7)}:{in:i(n.in*r,2.5,5),hold:n.recoveryHold,out:i(n.out*r,3.5,7)}}function ie(e){let t=S(e),n=e.in+e.holdIn+e.out+e.holdOut||t;return[[`in`,e.in/n],[`holdIn`,e.holdIn/n],[`out`,e.out/n],[`holdOut`,e.holdOut/n]].filter(([,e])=>e>0)}function ae({block:e,start:t,end:n,fadeIn:r}){return e.type===`song`&&e.fadeIn!==void 0?Math.min(e.fadeIn,(n-t)/2):r}function O(e,t){let n=[],r=[],i=e.blocks,a=e=>e.type===`song`?Math.max(.1,f(e).toTime(s(e))):Math.max(1,e.seconds),o=t,c=-1/0,l=0;i.forEach((t,s)=>{let u=a(t),d=i[s+1],f=function(e,t,n){let{kind:r}=t.transition;if(r===`full`)return t.type===`song`&&n?.type!==`song`?`full`:`crossfade`;if(r!==`auto`)return r;if(t.type!==`song`||n?.type===`song`)return`blend`;let i=e.assets[t.assetId],a=i?.grid;return!a||!n&&t.to<i.seconds-.5?`blend`:(a.heard?.[1]??(a.source===`exact`?a.beats[a.beats.length-1]:-1/0))>t.to-2.5?`full`:`blend`}(e,t,d),p=t.transition.kind===`cut`?0:t.transition.seconds;p=Math.max(0,Math.min(p,u*.45,d?a(d)*.45:1/0));let m=0;if(t.type===`pause`){let t=c-o+p+function(e,t){if(t?.type!==`song`||!t.breaths.length)return 0;let n={block:t,start:0,end:0,fadeIn:0,fadeOut:0,kind:`cut`,extended:0};return Math.max(0,-Math.min(...t.breaths.map(t=>T(e,n,t.start))))}(e,d);t>u&&(m=t-u,u=t)}let h={block:t,start:o,end:o+u,fadeIn:l,fadeOut:p,kind:f,extended:m};if(n.push(h),o=h.end-(d?p:0),l=p,t.type===`song`){let n=d?.type===`pause`&&f!==`full`?h.end-p:h.end,i=[...t.breaths].sort((e,t)=>e.start-t.start);i.forEach((a,o)=>{let s=i[o+1],l=a.end===null?n:1/0;if(s&&(l=Math.min(l,T(e,h,s.start))),T(e,h,a.start)>=h.end-C)return;let u=ee(e,h,a,c,l),f=Math.min(3,ee(e,h,a,-1/0,l).length-1),p=u.length-1<f;if(p){let t=E(e,h,u[0]);for(let n=u.length;n<=f;n++)u.push(T(e,h,t+n*S(a)))}if(u.length<2)return;let m=!s&&a.end===null&&a.longHold<=0&&d?.type===`song`&&d.breaths.some(e=>e.start<=0),g=a.endWith===`in`&&!m;if(g&&function(e,t,n,r,i){let a=r.length-1,o=n=>T(e,t,n),s=r=>o(E(e,t,r)+n.in),c=s(r[a]);c<=(n.end===null?i:Math.min(i,o(n.end)))+.1?r.push(c):a>0&&(r[a]=s(r[a-1]))}(e,h,a,u,l),r.push({part:a,placed:h,edges:u,endsIn:g}),a.longHold>0){let n=re(e,t,a);c=u[u.length-1]+D(e,{part:a,edges:u,endsIn:g})+a.longHold+n.in+n.hold+n.out}else p&&(c=u[u.length-1]+D(e,{part:a,edges:u,endsIn:g}))})}});let u=Math.min(0,...r.map(e=>e.edges[0]));if(u<-1e-6&&t===0)return O(e,-u);for(let e=0;e+1<r.length;e++){let t=r[e],i=r[e+1];if(t.placed===i.placed||i.edges.length<2)continue;let a=i.edges[0];for(;t.edges.length>1&&t.edges[t.edges.length-1]>a+C;){let e=t.edges[t.edges.length-1]-t.edges[t.edges.length-2];if(t.edges[t.edges.length-1]-a<e/2&&t.part.longHold===0)break;t.edges.pop()}for(n.indexOf(i.placed)-n.indexOf(t.placed)===1&&t.part.end===null&&i.part.start<=0&&t.part.longHold===0&&(t.edges=te(t.edges,a,i.edges[1]-a));t.edges.length>1&&t.edges[t.edges.length-1]>a+.001;)t.edges.pop()}let d=[],p=r.filter(e=>e.edges.length>1),m=p.map(({part:t,placed:n,edges:r,endsIn:i})=>{let a=r[r.length-1],o=Math.min(1/0,...p.filter(e=>e.edges[0]>=a-.5&&e.edges!==r).map(e=>e.edges[0])),s=t.longHold<=0&&o-a<.5,c=t.longHold>0?1/0:o-a,l=s?0:D(e,{part:t,edges:r,endsIn:i}),u=Math.min(l,c),f=n.block.id,m=t.gain??1,h=ie(t),g=S(t),_=r.length-(i?2:1);for(let a=0;a<_;a++){let o=E(e,n,r[a]),c=T(e,n,o),p=T(e,n,o+g),_=(r[a+1]-r[a])/(p-c),v=a===r.length-2&&!s&&!i,y=0,b=0;for(let[i,s]of h){let p=r[a]+(T(e,n,o+y*g)-c)*_+b;y+=s;let h=v&&ne(e,i);h&&l>0&&(b+=s*(r[a+1]-r[a])*(e.settings.lastBreath.stretch-1)*(u/l));let x={phase:i,start:p,end:r[a]+(T(e,n,o+y*g)-c)*_+b,blockId:f,partId:t.id,index:a,gain:m};h&&(x.accent=!0),d.push(x)}}let v=a+u;if(i){let n=e.settings.lastBreath.on!==`none`;d.push({phase:`in`,start:r[_],end:v,blockId:f,partId:t.id,index:_,gain:m,...n?{accent:n}:{}})}let y=t.longHold,b=r.length-1,x=v+y;y>0&&d.push({phase:i?`longIn`:`long`,start:v,end:x,blockId:f,partId:t.id,index:b,gain:m});let C=re(e,n.block,t),w=x+C.in+C.hold;if(C.out>0){let e={blockId:f,partId:t.id,index:b,gain:m};C.in>0&&d.push({...e,phase:`in`,start:x,end:x+C.in,accent:!0}),C.hold>0&&d.push({...e,phase:`longIn`,start:x+C.in,end:w}),d.push({...e,phase:`out`,start:w,end:w+C.out,accent:!0})}return{part:t,blockId:f,start:r[0],end:v,beatEnd:a,holdEnd:x,release:w,restEnd:w+C.out,breaths:b}});d.sort((e,t)=>e.start-t.start);let h=[];for(let t of e.clips){let r=se(e,n,m,t),i=e.assets[t.assetId];if(r===null||!i)continue;let a=(i.seconds-t.trimStart-t.trimEnd)/oe(e,t);a>0&&h.push({clip:t,start:r,end:r+a})}h.sort((e,t)=>e.start-t.start);let{lastBreath:g}=e.settings,_=g.amount>0?g.seconds:k(e,`breath`),v=Math.max(0,...n.map(e=>e.end),...h.map(e=>e.end),...m.map(e=>e.restEnd),...h.map(t=>t.end+k(e,t.clip.track)),...m.map(t=>t.end+k(e,`breath`)),...d.filter(e=>e.accent).map(e=>e.end+_));return{project:e,blocks:n,parts:m,breaths:d,clips:h,speech:function(e,t){let n=[];for(let{clip:r,start:i,end:a}of t){if(r.track!==`voice`)continue;let t=e.assets[r.assetId];for(let[e,o]of t.speech??[[0,t.seconds]]){let t=Math.max(i,i+e-r.trimStart),s=Math.min(a,i+o-r.trimStart);s>t&&n.push([t,s])}}n.sort((e,t)=>e[0]-t[0]);let r=[];for(let[e,t]of n){let n=r[r.length-1];n&&e<=n[1]+.8?n[1]=Math.max(n[1],t):r.push([e,t])}return r}(e,h),duration:v}}function oe(e,t){return t.track===`signal`?2**(e.settings.signal.pitch/12):1}function k(e,t){let{amount:n,seconds:r}=e.settings.reverb[t];return n>0?r:0}function se(e,t,n,r){let i=r.auto;if(i){let a=n.find(e=>e.part.id===i.partId);if(!a)return null;let o=r.track===`signal`;if(i.edge===`hold`&&a.part.endWith===`in`&&(o||r.assetId===`builtin.voice.recovery`))return null;if(i.edge===`hold`)return a.part.longHold>0?Math.max(0,a.holdEnd+(i.seconds??0)):null;if(i.edge===`release`){if(a.part.longHold<=0)return null;if(o)return a.release;if(a.restEnd===a.holdEnd)return a.holdEnd+12;let t=e.assets[r.assetId],n=t?.speech?.[t.speech.length-1]?.[1]??t?.seconds??0;return Math.max(a.end,a.release-n+r.trimStart)}let s=t.find(e=>e.block.id===a.blockId),c=E(e,s,i.edge===`start`?a.start:i.breaths>0?a.beatEnd:a.end)-i.breaths*S(a.part);return Math.max(0,T(e,s,c))}let a=t.find(e=>e.block.id===r.blockId);if(!a)return null;let o=a.block.type===`song`?T(e,a,r.at):a.start+r.at;return Math.max(0,o)}function ce(e,t){let n=-1,r=e.length;for(;r-n>1;){let i=n+r>>1;e[i].start<=t?n=i:r=i}return n}const A=e=>.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,e)));async function le(e){return(await navigator.storage.getDirectory()).getDirectoryHandle(e,{create:!0})}const ue=e=>e.replace(/[^a-zA-Z0-9._-]/g,`_`);async function de(e,t){try{return await(await(await le(e)).getFileHandle(ue(t))).getFile()}catch{return null}}async function et(e,t,n=!1){let r=await(await(await le(e)).getFileHandle(ue(t),{create:!0})).createSyncAccessHandle();return n||r.truncate(0),r}const n=`
+// A thin line of light at the distance 0.0.
+float neon(float away, float wide) { return wide * wide / (away * away + wide * wide); }
+vec3 lit(vec3 x) { return paper > 0.5 ? mix(colors[0], colors[3] * 0.8, clamp(dot(x, vec3(0.4)), 0.0, 1.0)) : 1.0 - exp(-x * 1.25); }
+const float TAU = 6.2831853;
+mat2 spin(float a) { float s = sin(a), c = cos(a); return mat2(c, -s, s, c); }
+`,r=`${n}
+vec3 image(vec2 p, out float solid) {
+  solid = 1.0;
+  float number = max(4.0, floor(8.0 * count + 0.5)) * 2.0;
+  float part = TAU / number;
+  p *= 1.12 - 0.3 * level;
+  p *= spin(flow * 0.012);
+  float r = length(p);
+  float a = abs(mod(atan(p.y, p.x), part) - part * 0.5);
+  vec2 q = vec2(cos(a), sin(a)) * r;
+  float w = pixel();
+  vec3 deep = colors[2], warm = mix(colors[0], vec3(1.0, 0.55, 0.25), 0.5);
+  // The walls of a tunnel: long beams with small plates of metal, that move to the outside.
+  float depth = 0.45 / max(r, 0.02) + flow * 0.05;
+  vec2 wall = vec2(a / part * 14.0, depth * 9.0);
+  vec2 cell = floor(wall);
+  float plate = hash(cell + 7.0) * 0.65 + 0.35 * hash(floor(wall * 2.0) + 31.0);
+  float edge = smoothstep(0.0, 0.12, min(fract(wall.x), fract(wall.y)));
+  float beams = 0.5 + 0.5 * cos(a * number * 2.0 + 0.8 * sin(depth * 3.0));
+  float fade = smoothstep(0.38, 0.95, r);
+  vec3 color = mix(deep, colors[0], 0.12 + 0.5 * plate * plate * beams) * (0.14 + 0.75 * plate * edge) * fade * (0.55 + 0.6 * level);
+  color += colors[1] * 0.35 * power(1.0 - beams, 5.0) * fade * edge;
+  // Folded triangles between the ring and the beams.
+  float light = 0.0, cold = 0.0;
+  vec2 z = q;
+  float scale = 1.0;
+  for (int i = 0; i < 5; i++) {
+    z = abs(z - vec2(0.33 + 0.03 * level, 0.0)) - vec2(0.09, 0.05);
+    z *= spin(0.72 + 0.05 * sin(flow * 0.07 + float(i)));
+    z *= 1.42;
+    scale *= 1.42;
+    float away = min(abs(z.x), abs(z.y + 0.12)) / scale;
+    float near = exp(-(r - 0.62) * (r - 0.62) * 10.24);
+    light += neon(away, 0.0016 + w * 0.5) * near * (i < 2 ? 1.0 : 0.45);
+    cold += neon(abs(length(z) - 0.16) / scale, 0.0018 + w * 0.5) * near * 0.4;
+  }
+  color += mix(colors[0], colors[3], 0.2) * light * (0.35 + 0.5 * level) + colors[1] * cold;
+  // Studs around the ring.
+  for (int i = 0; i < 2; i++) {
+    float k = float(i);
+    vec2 middle = vec2(cos(part * 0.5 * k), sin(part * 0.5 * k)) * (0.74 + 0.33 * k);
+    vec2 s = q - middle;
+    float body = smoothstep(0.075 + w, 0.075 - w, length(s));
+    float dots = smoothstep(0.32, 0.12, length(fract(s * 62.0) - 0.5));
+    float round = sqrt(max(0.0, 1.0 - dot(s, s) / 0.0057));
+    color = mix(color, mix(deep * 0.5, colors[0], dots * round) * (0.4 + 0.8 * level), body);
+  }
+  // The large ring opens with the breath.
+  float ring = 0.37 + 0.05 * level;
+  float corner = r * cos(a * 0.92) / cos(part * 0.23);
+  color *= mix(0.12, 1.0, smoothstep(ring - 0.02, ring + 0.09, r));
+  color += colors[1] * (neon(corner - ring - 0.035, 0.022) * 1.1 + 0.5 * neon(corner - ring - 0.1, 0.006));
+  float waves = ring - 0.055 + 0.018 * cos(a * number);
+  color += warm * (neon(r - waves, 0.005 + 0.003 * energy) + 0.7 * neon(r - waves + 0.032, 0.0035)) * (0.7 + 0.8 * level);
+  // A net of thin lines goes into the distance.
+  if (r < ring) {
+    float web = log(max(r, 0.004) * (1.0 + 0.06 * cos(a * number))) * 3.4 - flow * 0.12;
+    float line = abs(fract(web) - 0.5) / 3.4 * r;
+    float spoke = min(a, part * 0.5 - a) * r;
+    float inside = smoothstep(ring - 0.07, ring - 0.12, r);
+    color += warm * inside * (neon(line, 0.0022 + w * 0.4) * 0.75 + neon(spoke, 0.0015 + w * 0.4) * 0.4) * (0.25 + 0.75 * level) * smoothstep(0.0, 0.06, r);
+    color += warm * 0.5 * exp(-r * r * 160.0) * (0.3 + level);
+  }
+  return lit(color * (0.9 + 0.25 * energy));
+}`,tt=`${n}
+// One flower with "leaves" leaves. The result is the light, the part with color and the edge.
+vec3 flower(vec2 p, float leaves, float turn, float w) {
+  float r = length(p), a = atan(p.y, p.x) + turn;
+  float k = abs(fract(a / TAU * leaves) - 0.5) * 2.0;
+  float outer = 0.45 - 0.045 * k * k;
+  w = max(w, 0.004);
+  float body = smoothstep(outer + w, outer - w, r);
+  float light = 0.0;
+  // Rings of pointed leaves, one inside the other.
+  float size_ = 0.42;
+  for (int i = 0; i < 5; i++) {
+    float shift = float(i) * 0.5;
+    float m = abs(fract(a / TAU * leaves + shift) - 0.5) * 2.0;
+    float edge = size_ * (1.0 - 0.34 * m);
+    light += neon(r - edge, 0.006 + w * 0.5) * (0.75 - 0.1 * float(i));
+    light += 0.16 * smoothstep(edge + w, edge - w, r) * smoothstep(size_ * 0.35, size_, r);
+    size_ *= 0.72;
+  }
+  light += 0.5 * exp(-r * r * 380.0);
+  return vec3(light * body, body, neon(r - outer, 0.008 + w * 0.5));
+}
+vec3 image(vec2 p, out float solid) {
+  solid = 1.0;
+  p = (p - vec2(0.22 + 0.05 * sin(flow * 0.04), 0.04 * cos(flow * 0.05))) * (1.05 - 0.14 * level);
+  float r = max(length(p), 0.0005);
+  // The turn and the distance become a flat plane with a net of hexagons. The net closes after one turn.
+  float across = max(5.0, floor(11.0 * count + 0.5)), up = 4.0;
+  vec2 period = across * vec2(1.0, 0.0) + up * vec2(0.5, 0.8660254);
+  vec2 z = vec2(atan(p.y, p.x), -log(r) - flow * 0.035) / TAU;
+  vec2 plane = vec2(z.x * period.x - z.y * period.y, z.x * period.y + z.y * period.x);
+  // Find the nearest flower.
+  vec2 n = vec2(plane.x - plane.y * 0.57735, plane.y * 1.1547);
+  vec2 best = vec2(0.0), at = vec2(9.0);
+  vec2 base = floor(n);
+  for (int i = 0; i < 4; i++) {
+    vec2 c = base + vec2(i % 2, i / 2);
+    vec2 away = plane - vec2(c.x + 0.5 * c.y, c.y * 0.8660254);
+    if (dot(away, away) < dot(at, at)) { at = away; best = c; }
+  }
+  // The same flower keeps its number after one turn.
+  float id = best.x * up - best.y * across;
+  float kind = mod(id, 3.0);
+  float chance = hash(vec2(mod(id, 251.0), 5.0));
+  float side = clamp(0.5 + p.x * 0.55 + 0.18 * sin(id * 1.7), 0.0, 1.0);
+  vec3 tone = mix(colors[0], colors[1], smoothstep(0.2, 0.75, side));
+  float leaves = kind < 0.5 ? 8.0 : kind < 1.5 ? 6.0 : 10.0;
+  vec3 f = flower(at, leaves, flow * (0.03 + 0.04 * chance) * (kind < 1.0 ? 1.0 : -1.0), pixel() / r * length(period) / TAU * 1.2);
+  float open = 0.35 + 0.75 * level;
+  float glass = (0.16 + 0.3 * chance) * (1.0 - 1.2 * dot(at, at));
+  vec3 color = colors[2] * 0.12;
+  // Every third flower is dark glass with bright lines.
+  if (kind > 1.5) glass *= 0.18;
+  tone = mix(tone, tone * tone * 1.25, 0.6);
+  color += tone * f.y * glass * open * 1.5;
+  color += mix(tone, colors[3], 0.35 + 0.25 * chance) * f.x * (0.3 + 0.65 * open);
+  color += mix(tone, colors[3], 0.55) * f.z * (0.35 + 0.4 * energy);
+  // Small stars in the corners between three flowers.
+  float gap = 1.0 - f.y;
+  vec2 q = plane * 9.0;
+  float net = neon(abs(sin(q.x)) * 0.1 + abs(sin(q.x * 0.5 + q.y * 0.866)) * 0.1, 0.03);
+  color += mix(colors[3], vec3(0.9, 0.9, 0.3), 0.3) * gap * net * 0.35 * open;
+  // Everything goes into a dark hole in the middle.
+  color *= smoothstep(0.03, 0.42, r) * (0.75 + 0.35 * smoothstep(0.2, 1.2, r));
+  return lit(color * 1.5);
+}`,nt=`${n}
+vec3 image(vec2 p, out float solid) {
+  solid = 1.0;
+  p *= 1.0 - 0.16 * level;
+  float r0 = length(p);
+  vec2 z = abs(p);
+  vec3 color = vec3(0.0);
+  float number = max(3.0, floor(7.0 * count + 0.5));
+  // Each layer is a fan of curved leaves. The next layer is larger and lies behind it.
+  float rest = 1.0;
+  for (float i = 0.0; i < number; i++) {
+    float k = i / number;
+    float size_ = (0.16 + 0.24 * i) * (0.72 + 0.4 * level);
+    // Two circles through the middle make a leaf. The lines between them are circles too.
+    vec2 q = z / size_;
+    float d = max(dot(q, q), 0.0001);
+    vec2 inv = q / d;
+    float turn = 0.08 * sin(flow * 0.06 + i);
+    inv *= spin(turn);
+    vec2 cell = inv * (1.6 + 0.5 * k);
+    float inside = smoothstep(0.98, 1.0, inv.x + inv.y * 0.4);
+    if (inside <= 0.0) continue;
+    vec2 g = fract(cell) - 0.5;
+    float w = fwidth(cell.x) + fwidth(cell.y) + 0.002;
+    float vein = 0.0, s = 1.0;
+    vec2 h = g;
+    for (int j = 0; j < 5; j++) {
+      h = abs(h) / clamp(dot(h, h), 0.06, 1.0) - vec2(0.92 + 0.04 * sin(flow * 0.05), 0.62);
+      s *= 1.7;
+      vein += neon(min(abs(h.x), abs(h.y)) / s, 0.012 + w * 0.25) * 0.4;
+    }
+    // Where the lines are smaller than a pixel, show only a soft light.
+    vein = mix(vein, 0.35, smoothstep(0.06, 0.28, w));
+    float rim = neon(min(abs(g.x), abs(g.y)), 0.02 + w * 0.3);
+    vec3 tone = mix(colors[3], mix(colors[1], colors[0], 0.5 + 0.5 * sin(i * 1.3 + inv.y * 2.2)), 0.3 + 0.65 * k);
+    float bright = (0.3 + 0.7 * level) * mix(1.25, 0.4, k);
+    color += rest * inside * tone * (vein * 0.62 + rim * 0.9 + 0.03) * bright;
+    rest *= 1.0 - inside * 0.75;
+  }
+  color += colors[3] * exp(-r0 * r0 * 60.0) * (0.4 + 0.8 * level);
+  return lit(color + colors[2] * 0.12);
+}`,N=`#version 300 es
+void main() {
+  vec2 p = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0);
+  gl_Position = vec4(p, 0.0, 1.0);
+}`,rt=[`size`,`level`,`energy`,`calm`,`flow`,`lift`,`count`,`layer`,`paper`,`colors`],it=`
+vec3 image(vec2 p, out float solid) {
+  vec3 color = shape(p, solid);
+  return layer.y > 0.0 ? color : mix(ground(p * layer.x), color, min(solid, 1.0));
+}`,at={contours:`
+vec3 image(vec2 p, out float solid) {
+  float r = length(p), a = atan(p.y, p.x);
+  vec2 d = vec2(cos(a), sin(a));
+  float t = flow * 0.12;
+  float wave = (noise(d * 1.1 + vec2(t, -t) + r * 0.5 + 20.0) - 0.5) * 0.5
+             + (noise(d * 2.3 - vec2(t * 1.3, t) + r * 0.8 + 60.0) - 0.5) * (0.12 + 0.12 * energy);
+  float scale = 0.74 + 0.72 * level;
+  float x = (r + wave * smoothstep(0.0, 0.7, r)) / scale;
+  vec3 color = ramp(x * 0.6);
+  color = mix(color, colors[3], (1.0 - paper) * 0.18 * exp(-x * x * 9.0) * (0.4 + level));
+  float rings = x * 20.0 * count;
+  float w = max(fwidth(rings), 0.0001);
+  float edge = abs(fract(rings - 0.5) - 0.5);
+  float wide = 0.055 * (1.0 + energy * 0.8);
+  float line = 1.0 - smoothstep(wide, wide + w * 1.3, edge);
+  line *= smoothstep(1.25, 0.55, x) * smoothstep(0.02, 0.09, x) * (0.45 + 0.4 * level);
+  solid = max(line * 1.15, 0.5 * smoothstep(1.15, 0.0, x));
+  return mix(color, colors[3], line);
+}`,silk:`
+vec3 image(vec2 p, out float solid) {
+  solid = 1.0;
+  float t = flow * 0.05;
+  vec2 q = p * (0.62 - 0.14 * level);
+  vec2 w = vec2(noise(q * 1.1 + vec2(t, 20.0 - t)), noise(q * 1.1 + vec2(40.0 - t, t * 0.7)));
+  float f = noise(q * 0.9 + w * 1.7 + 80.0) * 0.8 + noise(q * 2.1 + w * 1.2 + 11.0) * 0.2;
+  float fold = 0.5 + 0.5 * sin((f * 3.2 + w.x * 1.6 + dot(p, vec2(0.16, 0.34))) * 6.2832);
+  float glow = level * exp(-dot(p, p) * 0.9);
+  vec3 color = ramp(1.12 - 0.85 * f - 0.55 * glow - 0.16 * fold);
+  float light = power(fold, 3.0) * (0.12 + 0.2 * level + 0.12 * energy);
+  color = mix(color, colors[3], light);
+  return color * mix(0.86 + 0.22 * level, 1.0, paper);
+}`,bloom:`
+vec3 image(vec2 p, out float solid) {
+  p *= 0.68;
+  float r = length(p), a = atan(p.y, p.x);
+  float t = flow * 0.06;
+  float soft = (noise(p * 1.2 + t + 30.0) - 0.5) * 0.3;
+  vec3 color = ramp(0.62 + r * 0.35 + soft);
+  solid = 0.0;
+  int leaves = int(6.0 * max(count, 0.4) + 0.5);
+  for (int i = leaves - 1; i >= 0; i--) {
+    // With more leaves, the flower keeps its size.
+    float k = float(i) * 5.0 / float(max(leaves - 1, 1));
+    float turn = t * (0.7 + 0.12 * k) * (i % 2 == 0 ? 1.0 : -1.0) + k * 0.41;
+    float open = 0.16 + 0.115 * k * (0.35 + 0.75 * level) + 0.10 * level;
+    float leaf = 0.5 + 0.5 * cos((a + turn) * 6.0);
+    float edge = open * (0.68 + 0.42 * power(leaf, 0.8) + 0.05 * energy);
+    float w = 0.012 + 0.02 * k;
+    float inside = smoothstep(edge + w, edge - w, r);
+    float away = (r - edge) / (0.012 + 0.004 * k);
+    float rim = exp(-away * away);
+    color = mix(color, ramp(0.1 + 0.11 * k + r * 0.35), inside * 0.42);
+    color = mix(color, colors[3], rim * (0.12 + 0.14 * level + 0.08 * energy));
+    solid = 1.0 - (1.0 - solid) * (1.0 - inside * 0.2) * (1.0 - rim * 0.3);
+  }
+  return mix(color, colors[3], (1.0 - paper) * 0.3 * exp(-r * r * (26.0 - 14.0 * level)));
+}`,folds:`
+const vec2 OUTER[12] = vec2[12](vec2(-0.1031, -0.0320), vec2(-0.0089, -0.0790), vec2(-0.1045, 0.0109), vec2(-0.2391, 0.1143),
+  vec2(0.0288, 0.0267), vec2(-0.0155, -0.0147), vec2(0.0177, -0.0328), vec2(-0.0024, 0.0186),
+  vec2(0.0221, 0.0098), vec2(0.0071, -0.0082), vec2(-0.0045, -0.0079), vec2(-0.0031, -0.0115));
+const vec2 INNER[6] = vec2[6](vec2(-0.0032, 0.0137), vec2(0.0116, -0.0151), vec2(-0.0021, -0.0049), vec2(-0.0066, -0.0030), vec2(-0.0047, 0.0011), vec2(-0.0023, 0.0033));
+vec2 times(vec2 a, vec2 b) { return vec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }
+vec3 shape(vec2 p, out float solid) {
+  float r = length(p);
+  vec2 d = p / max(r, 0.0001);
+  float turn = flow * 0.035;
+  d = times(d, vec2(cos(turn), sin(turn)));
+  vec2 wave = vec2(1.0, 0.0);
+  float far = 0.0, near = 0.0;
+  for (int k = 0; k < 12; k++) {
+    wave = times(wave, d);
+    // Each wave slowly moves around its own place, so the shape flows and always comes back to the drawing.
+    float n = float(k);
+    float move = (0.3 + 0.12 * n) * sin(flow * (0.11 + 0.013 * n) + n * 1.9);
+    float high = 1.0 + 0.25 * sin(flow * 0.09 + n * 2.7);
+    vec2 w = times(wave, vec2(cos(move), sin(move)));
+    far += dot(w, OUTER[k]) * high;
+    if (k < 6) near += dot(w, INNER[k]);
+  }
+  float open = 0.4 + 0.24 * level + 0.012 * energy;
+  float outer = (1.136 + far * (0.45 + 0.6 * level + 0.15 * energy)) * open;
+  float inner = (0.0872 + near) * open * (1.0 + 0.8 * level);
+  float x = (r - inner) / (outer - inner);
+  float number = max(3.0, floor(40.0 * count + 0.5));
+  float rings = x * number;
+  float w = max(fwidth(rings), 0.0001);
+  float edge = abs(fract(rings - 0.5) - 0.5) / w;
+  float wide = max(size.y / 1080.0, 0.5) * (0.75 + 0.35 * energy);
+  float line = 1.0 - smoothstep(wide - 0.5, wide + 0.6, edge);
+  // If the lines are too near to each other for the pixels, show their mean.
+  line = mix(line, min(1.0, 2.0 * wide * w), smoothstep(0.3, 0.55, w));
+  line *= step(-0.5, rings) * step(rings, number + 0.5);
+  float inside = smoothstep(1.02, 0.98, x) * smoothstep(-0.02, 0.02, x);
+  float fill = inside * (0.1 + 0.1 * level) * (1.0 - 0.6 * paper) * (1.0 - x * 0.6);
+  solid = 1.0 - (1.0 - line * (0.72 + 0.28 * level)) * (1.0 - fill);
+  vec3 stroke = mix(colors[3], colors[0], (1.0 - paper) * 0.45 * smoothstep(0.35, 1.0, x));
+  return mix(colors[0], stroke, line / max(line + fill, 0.0001));
+}${it}`,petals:`
+vec3 shape(vec2 p, out float solid) {
+  const vec3 RADIUS = vec3(0.121, 0.206, 0.28), PLACE = vec3(0.12, 0.357, 0.72);
+  float number = max(3.0, floor(15.0 * count + 0.5));
+  float w = pixel() * 0.8;
+  float scale = 0.55 + 0.38 * level;
+  float light = 0.0, rest = 1.0, rim = 0.0;
+  for (int ring = 0; ring < 3; ring++) {
+    float k = float(ring);
+    // The rings open one after the other, and turn in different directions.
+    float open = smoothstep(0.0, 1.0, level * 1.5 - k * 0.22);
+    float place = PLACE[ring] * scale * mix(0.62, 1.0, open);
+    float radius = RADIUS[ring] * scale * (0.92 + 0.14 * open + 0.05 * energy * sin(flow * 0.8 + k * 2.0));
+    float turn = flow * (0.05 - 0.035 * k) + k * 0.05;
+    for (float i = 0.0; i < number; i++) {
+      float a = (i / number) * 6.28318 + turn;
+      float away = length(p - vec2(sin(a), cos(a)) * place) - radius;
+      float inside = smoothstep(w, -w, away);
+      float share = inside * (0.13 - 0.02 * k);
+      light += share * (1.0 - 0.3 * k);
+      rest *= 1.0 - share;
+      rim = max(rim, smoothstep(2.5 * w, 0.0, abs(away)));
+    }
+  }
+  solid = 1.0 - rest * (1.0 - rim * 0.16);
+  vec3 color = mix(colors[3], colors[0], clamp(light * 0.45 + length(p) * 0.4, 0.0, 0.7));
+  return paper > 0.5 ? colors[3] : color;
+}${it}`,plain:`
+vec3 image(vec2 p, out float solid) { solid = 1.0; return ground(p); }`,dark:`
+vec3 image(vec2 p, out float solid) { solid = 1.0; return dark(p); }`,dunes:`
+vec3 image(vec2 p, out float solid) {
+  solid = 1.0;
+  float up = smoothstep(-0.2, 1.1, p.y);
+  vec3 bright = paper > 0.5 ? colors[0] : mix(colors[0], colors[3], 0.25);
+  vec3 color = mix(mix(bright, colors[1], 0.25), mix(colors[1], colors[2], 0.75), up);
+  // The sun becomes larger with the inhalation.
+  vec2 sun = p - vec2(0.42, 0.3 + 0.1 * level);
+  float r = length(sun), wide = 0.15 + 0.1 * level;
+  vec3 light = paper > 0.5 ? mix(colors[2], colors[3], 0.25) : mix(colors[0], colors[3], 0.7);
+  color = mix(color, light, 0.5 * exp(-r * r / (wide * wide * 5.0)) * (0.4 + 0.6 * level));
+  color = mix(color, light, smoothstep(pixel() * 1.5, -pixel() * 1.5, r - wide));
+  int number = int(max(3.0, floor(7.0 * count + 0.5)));
+  vec3 deep = paper > 0.5 ? mix(colors[2], colors[3], 0.62) : colors[2] * 0.42;
+  vec3 mist = mix(bright, colors[1], 0.35);
+  for (int i = 0; i < number; i++) {
+    float k = float(i) / float(number - 1);
+    float x = p.x * mix(1.9, 0.75, k) + float(i) * 17.3 + flow * 0.04 * (0.25 + 1.5 * k);
+    float h = noise(vec2(x, float(i) * 5.0)) * 0.7 + noise(vec2(x * 2.3, float(i) * 9.0 + 40.0)) * 0.24 + noise(vec2(x * 5.1, 80.0)) * 0.06;
+    // The near hills move more with the breath.
+    float top = mix(0.16, -1.02, power(k, 0.85)) + (h - 0.35) * mix(0.42, 0.75, k) + (lift - 0.5) * 0.09 * k;
+    float below = top - p.y;
+    vec3 hill = mix(mix(colors[1], bright, 0.35), deep, power(k, 0.8));
+    hill = mix(hill, light, 0.22 * (1.0 - k) * exp(-below * 9.0) * level);
+    hill = mix(hill, mist, smoothstep(0.02, 0.55, below) * 0.6 * (1.0 - 0.75 * k) * (1.15 - 0.4 * level));
+    float slope = 0.75;
+    color = mix(color, hill, smoothstep(-pixel() * slope, pixel() * slope, below));
+  }
+  return color;
+}`,ridges:`
+float high(float x, float row, float grow) {
+  float far = row * 0.13 + flow * 0.085;
+  float n = noise(vec2(x * 1.35 + 30.0, far)) * 0.62 + noise(vec2(x * 3.1 + 70.0, far * 1.7)) * 0.28 + noise(vec2(x * 8.0, far * 3.0)) * 0.1;
+  n = max(0.0, n - 0.24);
+  float middle = 0.3 + 0.7 * exp(-x * x * 0.75);
+  return n * n * 2.4 * middle * grow;
+}
+vec3 image(vec2 p, out float solid) {
+  solid = 1.0;
+  vec3 color = dark(p);
+  float number = max(8.0, floor(34.0 * count + 0.5));
+  float step_ = 1.45 / number;
+  float grow = 0.45 + 0.75 * level + 0.25 * energy;
+  float w = pixel();
+  float wide = max(0.0019, w * 0.75);
+  // Start with the nearest line that can reach this pixel.
+  float first = max(0.0, floor((p.y - 1.25 * grow + 1.12) / step_));
+  float light = 0.0, tone = 0.0;
+  for (float i = first; i < number; i++) {
+    float base = -1.12 + i * step_;
+    if (base > p.y + 0.02) break;
+    float row = i * 34.0 / number;
+    float h = high(p.x, row, grow);
+    float slope = (high(p.x + 0.004, row, grow) - h) / 0.004;
+    float away = (p.y - base - h) / sqrt(1.0 + slope * slope);
+    float line = smoothstep(wide + w, wide - w * 0.4, abs(away));
+    float far = i / number;
+    float now = line * mix(1.0, 0.35, far);
+    if (now > light) { light = now; tone = clamp(h * 1.5, 0.0, 1.0); }
+    // Below this line, the mountain hides everything.
+    if (away < -wide) {
+      vec3 body = paper > 0.5 ? colors[0] : colors[2] * 0.12 + colors[1] * 0.16 * tone;
+      color = mix(body, color, 0.35 + 0.4 * far);
+      break;
+    }
+  }
+  vec3 stroke = paper > 0.5 ? colors[3] : mix(mix(colors[1], colors[0], 0.55), colors[3], tone);
+  return mix(color, stroke, light);
+}`,mandala:r,spiral:tt,wings:nt},P=`#version 300 es
+precision highp float;
+precision highp int;
+uniform sampler2D source;
+uniform ivec2 size;
+out vec4 result;
+
+vec3 pixel(int x, int y) {
+  return texelFetch(source, ivec2(x, size.y - 1 - y), 0).rgb;
+}`,ot=`${P}
+// BT.709 with the limited range of video.
+float luma(vec3 c) {
+  return (16.0 + 219.0 * dot(c, vec3(0.2126, 0.7152, 0.0722))) / 255.0;
+}
+vec2 chroma(int x, int y) {
+  vec3 c = (pixel(x, y) + pixel(x + 1, y) + pixel(x, y + 1) + pixel(x + 1, y + 1)) * 0.25;
+  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  return (128.0 + 224.0 * vec2((c.b - l) / 1.8556, (c.r - l) / 1.5748)) / 255.0;
+}
+void main() {
+  ivec2 at = ivec2(gl_FragCoord.xy);
+  int x = at.x * 4;
+  if (at.y < size.y) {
+    result = vec4(luma(pixel(x, at.y)), luma(pixel(x + 1, at.y)), luma(pixel(x + 2, at.y)), luma(pixel(x + 3, at.y)));
+  } else {
+    int y = (at.y - size.y) * 2;
+    result = vec4(chroma(x, y), chroma(x + 2, y));
+  }
+}`,st=`${P}
+void main() {
+  result = vec4(pixel(int(gl_FragCoord.x), int(gl_FragCoord.y)), 1.0);
+}`;var ct=class{gl;format;width;height;target;image;program;packed;slots=[];bytes;started=0;finished=0;columns;rows;constructor(e,t,n,r){this.gl=e,this.format=t,this.width=n,this.height=r,this.columns=t===`NV12`?n/4:n,this.rows=t===`NV12`?r*3/2:r,this.bytes=this.columns*this.rows*4;let i=(t,n)=>{let r=e.createTexture();e.bindTexture(e.TEXTURE_2D,r),e.texStorage2D(e.TEXTURE_2D,1,e.RGBA8,t,n);let i=e.createFramebuffer();return e.bindFramebuffer(e.FRAMEBUFFER,i),e.framebufferTexture2D(e.FRAMEBUFFER,e.COLOR_ATTACHMENT0,e.TEXTURE_2D,r,0),{texture:r,buffer:i}},a=i(n,r);this.image=a.texture,this.target=a.buffer,this.packed=i(this.columns,this.rows).buffer,this.program=e.createProgram();for(let[n,r]of[[e.VERTEX_SHADER,N],[e.FRAGMENT_SHADER,t===`NV12`?ot:st]]){let t=e.createShader(n);e.shaderSource(t,r),e.compileShader(t),e.attachShader(this.program,t)}if(e.linkProgram(this.program),!e.getProgramParameter(this.program,e.LINK_STATUS))throw Error(`The conversion shader has an error.`);e.useProgram(this.program),e.uniform2i(e.getUniformLocation(this.program,`size`),n,r);for(let t=0;t<5;t++){let t=e.createBuffer();e.bindBuffer(e.PIXEL_PACK_BUFFER,t),e.bufferData(e.PIXEL_PACK_BUFFER,this.bytes,e.STREAM_READ),this.slots.push({buffer:t,sync:null})}e.bindBuffer(e.PIXEL_PACK_BUFFER,null)}get waiting(){return this.started-this.finished}get isFull(){return this.waiting===5}start(){let{gl:e,columns:t,rows:n}=this,r=this.slots[this.started++%5];e.bindFramebuffer(e.FRAMEBUFFER,this.packed),e.useProgram(this.program),e.activeTexture(e.TEXTURE0),e.bindTexture(e.TEXTURE_2D,this.image),e.viewport(0,0,t,n),e.drawArrays(e.TRIANGLES,0,3),e.bindBuffer(e.PIXEL_PACK_BUFFER,r.buffer),e.readPixels(0,0,t,n,e.RGBA,e.UNSIGNED_BYTE,0),e.bindBuffer(e.PIXEL_PACK_BUFFER,null),r.sync=e.fenceSync(e.SYNC_GPU_COMMANDS_COMPLETE,0),e.flush()}async next(e,t){return F(this.format,await this.read(),this.width,this.height,e,t)}async read(){let{gl:e}=this,t=this.slots[this.finished%5];for(;;){let n=e.clientWaitSync(t.sync,0,0);if(n===e.ALREADY_SIGNALED||n===e.CONDITION_SATISFIED)break;if(n===e.WAIT_FAILED||e.isContextLost())throw Error(`The graphics card stopped.`);await new Promise(e=>setTimeout(e))}e.deleteSync(t.sync),t.sync=null,this.finished++;let n=new Uint8Array(this.bytes);return e.bindBuffer(e.PIXEL_PACK_BUFFER,t.buffer),e.getBufferSubData(e.PIXEL_PACK_BUFFER,0,n),e.bindBuffer(e.PIXEL_PACK_BUFFER,null),n}};function F(e,t,n,r,i,a){return new VideoFrame(t,{format:e,codedWidth:n,codedHeight:r,timestamp:i,duration:a,layout:e===`NV12`?[{offset:0,stride:n},{offset:n*r,stride:n}]:[{offset:0,stride:n*4}],colorSpace:e===`NV12`?{primaries:`bt709`,transfer:`bt709`,matrix:`bt709`,fullRange:!1}:{primaries:`bt709`,transfer:`iec61966-2-1`,matrix:`rgb`,fullRange:!0},transfer:[t.buffer]})}const I=e=>e===`grain`||e===`dots`||e===`dust`,L=`#version 300 es
+precision highp float;
+precision highp int;
+uniform vec2 size;
+uniform float level, energy, flow, lift, count, scale, strength, paper;
+uniform vec3 colors[4];
+out vec3 at;
+out vec4 light;
+flat out float half_;
+float hash(vec2 p) {
+  p = mod(p, 256.0);
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+vec2 corner() { return vec2(gl_VertexID % 2, gl_VertexID / 2) * 2.0 - 1.0; }
+// Draws a short line with round ends. "along" is the half of the line. "soft" is 1.0 for a soft point.
+void put(vec2 middle, vec2 along, float wide, float soft, vec4 color) {
+  float least = 1.1 / size.y;
+  color.a *= min(1.0, wide / least);
+  wide = max(wide, least);
+  float edge = wide + 1.5 / size.y;
+  float long_ = length(along);
+  vec2 way = long_ > 0.00001 ? along / long_ : vec2(1.0, 0.0);
+  vec2 c = corner() * vec2(long_ + edge, edge);
+  // A negative width means a soft point.
+  at = vec3(c, soft > 0.5 ? -wide : wide);
+  light = color;
+  half_ = long_;
+  gl_Position = vec4((middle + way * c.x + vec2(-way.y, way.x) * c.y) * vec2(size.y / size.x, 1.0), 0.0, 1.0);
+}
+`,lt={grain:`${L}
+layout(location = 0) in vec4 line;
+uniform int copy;
+void main() {
+  vec2 middle = line.xy / 32000.0 * 32767.0;
+  vec2 along = line.zw / 256000.0 * 32767.0;
+  float r = length(middle);
+  vec2 way = middle / max(r, 0.0001);
+  float n = hash(line.xy * 97.0 + 3.0);
+  if (copy > 0) {
+    float a = 0.8 + n * 0.5;
+    middle = mat2(cos(a), sin(a), -sin(a), cos(a)) * middle * (0.97 + 0.06 * n);
+    along = mat2(cos(a), sin(a), -sin(a), cos(a)) * along;
+    way = middle / max(r, 0.0001);
+  }
+  float open = smoothstep(0.0, 1.0, level * 1.35 - 0.35 * r - 0.1 * n);
+  float order = (1.0 - open) * 0.94;
+  float ring = (floor(r * 0.66 / 0.0204) + 0.5) * 0.0204;
+  vec2 around = vec2(-way.y, way.x);
+  float loose = smoothstep(0.28, 0.75, r);
+  // Loose lines float on a slow stream. The music makes the stream stronger.
+  vec2 stream = vec2(noise(middle * 3.1 + flow * 0.13), noise(middle * 3.1 + 50.0 - flow * 0.11)) - 0.5;
+  vec2 place = middle * (1.0 + 0.05 * energy * loose) + stream * loose * (0.1 + 0.1 * energy);
+  place = mix(place, way * ring, order);
+  along = mix(along, around * 0.0075 * sign(dot(along, around) + 0.00001), order);
+  float turn = flow * 0.03 + order * 0.25 * r;
+  mat2 rotate = mat2(cos(turn), sin(turn), -sin(turn), cos(turn));
+  float zoom = (0.8 + 0.1 * level) * scale;
+  vec3 color = paper > 0.5 ? colors[3] : mix(colors[3], colors[0], smoothstep(0.25, 1.0, r) * 0.8);
+  float alpha = (0.62 + 0.38 * level) * (0.75 + 0.25 * sin(flow * 0.7 * (0.5 + n) + n * 60.0) * loose) * strength;
+  put(rotate * place * zoom + vec2(0.0, 0.03), rotate * along * zoom, 0.0019 * zoom, 0.0, vec4(color, alpha));
+}`,dots:`${L}
+void main() {
+  float dense = sqrt(count);
+  int columns = int(230.0 * dense), rows = int(120.0 * dense);
+  float gap = 0.115 / dense;
+  float route = flow * 0.32;
+  float x = (float(gl_InstanceID % columns) - 0.5 * float(columns)) * gap;
+  float row = float(gl_InstanceID / columns) + floor(route / gap);
+  float far = row * gap;
+  float z = far - route + 0.75;
+  vec2 p = vec2(x, far);
+  float wave = (noise(p * vec2(0.34, 0.42) + vec2(0.0, flow * 0.03)) - 0.5) * 2.6
+             + sin(x * 0.9 + far * 0.7 + flow * 0.42) * 0.22 + sin(far * 1.5 - x * 0.6 - flow * 0.33) * 0.14;
+  float high = wave * (0.32 + 0.62 * level + 0.12 * energy);
+  vec2 screen = vec2(x, high - 1.55 - 0.15 * lift) / z * 1.5 + vec2(0.0, 0.34);
+  float top = smoothstep(-0.7, 1.1, high);
+  float depth = float(rows) * gap;
+  float alpha = smoothstep(0.75, 1.5, z) * smoothstep(depth, depth * 0.45, z) * (0.35 + 0.65 * top) * strength;
+  vec3 color = paper > 0.5 ? mix(colors[3], colors[2], 0.35 * (1.0 - top)) : mix(mix(colors[1], colors[0], 0.5 + 0.5 * top), colors[3], top * top);
+  put(screen, vec2(0.0), (0.0075 + 0.008 * top + 0.004 * energy) * scale / z * 1.5 / sqrt(dense), 0.0, vec4(color, alpha));
+}`,dust:`${L}
+void main() {
+  vec2 id = vec2(gl_InstanceID % 256, gl_InstanceID / 256);
+  float a = hash(id + 0.5), b = hash(id + 70.3), c = hash(id + 151.7), d = hash(id + 33.1);
+  float near = 0.35 + 1.3 * c * c;
+  float x = mod(a + flow * 0.004 * (d - 0.3), 1.0) * 4.4 - 2.2;
+  float y = mod(b + flow * 0.006 * near, 1.0) * 2.8 - 1.4;
+  vec2 p = vec2(x + 0.05 * sin(flow * 0.3 + b * 40.0), y + (level - 0.5) * 0.24 * near + 0.03 * sin(flow * 0.4 + a * 50.0));
+  float wide = (0.0045 + 0.011 * d * d) * near * scale * (1.0 + 0.3 * energy);
+  float alpha = (0.25 + 0.55 * level) * (0.6 + 0.4 * sin(flow * (0.5 + d) + a * 70.0)) * strength;
+  vec3 color = paper > 0.5 ? colors[3] : mix(colors[3], colors[0], b);
+  put(p, vec2(0.0), wide * 1.8, 1.0, vec4(color, alpha));
+}`};var R=class{gl;plain;programs=/* @__PURE__ */ new Map;lines;lineCount;constructor(e,t){this.gl=e,this.plain=t;let n=new Int16Array(Uint8Array.from(atob(`aG3F++j94v3TIU5i6P3o/bHyZe5KBpn7IzrLqBgC4v1uHCnYu/44+7vxTmIeAuj9KMJAseL94v054/PNmQYQ/Uz5ycnCBxf/HCeTwBgC4v3iGhcJVP01BwCvB0ZJBcP7X+cc5MUFQPtm1RAmagCT+Q7Oyunq/T0G1bKMreL94v275GvKjwX++50lhvYr/pX4hZr0Gh4C4v0tubfV4v3i/QvAxlMeAsP77uJDqOL94v0xi2bi4v3i/QlUsk3i/ej9JqbQBR4C4v3doBSu4v3i/YlmjTji/eL9EgxRBaT89gY7C2L46AOqBktGrlbi/eL9ys2Fbx4C6P2NOCUjHgLD+0AJnDk9BOL9iNuiweL96P04wyHU4v3o/aEj1Phv/nL4edqUSx4C4v1su2bb8f7S/AFmfPYeAuL9XbrI6/H+0vy7/qUmlAcRAHj/MLAYAuL9LN4QkuL94v1IKgjJGALi/WHdzDPD++L99hxIGREFXfowGS/TIwZzAzRJRenD+xgCezToDD4BUfkKsmY6NwTD+xIITeGg+Pn9RsSeyuj94v2hN6bkCQHY/Al5YhDi/eL98hT669P6WPrbHQYz+f/w+3LOhiC8+bgAqBY61CL5kPws3ho3pfnS/DQkViTD+w8BqdkEHxD+//okFSZW6P3i/RmziDM9BMP7FsqT7AAA2PwqCQ76qgPABmxk7uIeAuL9/BWZ3IQG/gPYzgY4GALo/WShsMLo/eL9cf3gFFr4Zf9f5OgJWP3L+OMpAOIPAQ8BHgv+Br37cwao7LQhnwaxA+bT/e7oAmT5b8zM+TwBNfe94Q8tuvrY/NQFoCNz+EEByBceaOL94v0v4Evk5AQg+jjdfSzk+Gb/Pe0Bvcn78f4e3Q4mq/ml+YMNaSnH+GUCD7cly+j94v1QS0UOw/vi/Z6lIdTi/ej9lrdc2OL94v3PKmuPHgLi/YD4nCN7+JL+6Frrxh4C6P1xEQStHgLi/TvfG5zo/ej9zOJ6OdL8DwEowj3tHgKM98onj+cX/8X6Ihnw7ID70/lEM4044v3i/dYpHiJe/7D9ffN+HxwH8gK53D/dDwHS/Ok1XNgeAuL9of75/oj7EwUBttNGHgLi/boWJlbi/eL9O7qp+eL94v2DLlm8HgLo/V1jwQTi/ej9MhZu7TH7BvrTRioo4v3i/b/DGTAeAuj9BK3hIh4C4v11HPgC9QBj+G/XuBtFBZIGCMlWUB4C4v2Mreuh4v3o/bSUe0AeAuL9lS22zrT62Pw9RTjDGALi/Z/RHdbx/tL8uePIPMP76P0a94zhoPgGAp7Kq18eAuL9KMK1aR4C4v1JFlgubgE4/4ytFF4eAuL9GQut0ob30vwBtq9kHgLJ+3U7kNc9BMP79CQ3C5MCzvjW1vD4RAF2+OkEAN5j+OD+KXKDCej96P1W7ukcogblA9/hRLbo/cn7gd161T4F+fuUAsq/1QYKAiEnt/IZAloHGFUd3RgC4v1b/bx84v3i/ctYKAweAuL9ByJ0L3oAlPrE2AH5aQFx+FYX+O6q+6v5ovyxK1v4ov8bnA1LGALi/XXjum4eAsP7xtodAeD/UPitFpMMR/yoBqwIyt6T+Pz9cy12vh4C4v2e0R8Xuvqc+LsoL/pWAYcH9tBZl+L96P3PT33RGALi/arimMXD+wAAKXK6zBgC4v3S9eEFuPuh+RP0ty9h+A7+zcQqTR4C6P3Y6PfiBQaS+7Q2MeMAAMP7OMPkYx4C4v2I2zdAHgLD+12zC8Di/eL9xc89GfH+8f75B58Q4wa0/DPFpuTx/pz4xzWLIw8B8f7VLzDVyfvi/UH1dTQ/+PH+OqxjQzcEw/vcxSjC4v3i/R3dkbLi/cP7GuWuC9H8AvnZJlbTPQQAACcxn1Xi/eL90RRi/lwAqgcOJpSbHgLi/WkjAbYeAuL90ru9Mh4C4v3kuncd0vzx/kPlZzSUBIIBJSPx2T0EHgLNGRwZrvqABXa+uyTi/cn7Tt7NHNL8w/tXK9uSHgLD+83EBeAeAsP7hiVAYeL94v3M9DbSKgdr/j0ggEXi/cP7Ia+E5OL96P0NH2TN8f4PAU38UlkeAuL9hL9q2eL96P1J9S8gQgePAuPTINBEAssBoebWPR4C4v041owAAABb+I0456oeAuL9qooW7+L96P0YVU896P3i/YCVccfD++L9H+bw+NwBl/geuOk1HgLi/Vjh+qLi/eL9Vx+y6Ij7zvlM+G8LXvkK/Nbhoj6a/UQEcDacOeL94v35x5PA4v3i/Wfb1QZg/nz4UtJ2LTb+EQCEPBo+yfvD+x3WBTEuA/H+aqYkSD0Ew/vvmDfo4v3i/eb0RIPo/eL9l/6f4lT4JAC31exRHgLo/fOP/ePi/eL9flwh1BgC6P0z8Zqu4v3o/eSOsigYAuL9wwP9A676uQVWJGbb8f7x/lgNmL4uA/H+ffGC/qEATvguKasEpv/0+BD18fo0Awb5G5yYQhgC6P1GIU0t9fsxAf2+VMXo/eL9twet7hz5t/xIT70y4v3i/WhIYhDi/eL99qu1HxgC4v2RVHinHgLD+1IcVPvI/mz4QLgI9dL80vz4BNj8BgSuBjrRnDnD++L9sMJnFeL9w/sZMLVE6P3o/ZuurwweAuj9/b6Mrej94v28V0bEbvVVBqHmaEgeAuL9ppMly+L94v3ytKLB4v3o/RhVcRHo/eL9cC8I0PH+0vwE86TSGAck/t7Y1yi1/UoDRbb/JMP7GAJ9rEwhGALi/W/ciQqa/bL4RBIANS8I7QCeyjgb4v3D+1k51CHD++L9Kw+ZK2f4EgItlIW/6P3o/ZwXw/Q3A+sGTCGWtx4C4v0w1dlZHgLo/eQK6jFY+zkAvAjN5jkHdwJgAfcPc/jJABPTlCYAAMn7uvd70c8HDwIdJQkRCwOM+MbjFQje/Z74OMNXKx4C4v06KbFy4v3o/YUvE+Z9AjcA0sLQ2fH+2PyYBsobl/gIAjPxVlAeAuL94cpGxMP7GAIPD2sKMASc+W/fL+lqBLT59D+bXuj94v0dJ0RY4v3o/b1X+y3i/eL9xwle3Kn5if1zUhxM6P3i/YHIBCri/cn7oAufVeL94v2tyxxMHgLi/R9DmELi/ej9FK4RQh4C6P0CxLIoyfvi/ferwt/i/eL9BK3hRx4C4v1TNBmOGALJ+2E1rcseAuL9iNuXZx4C6P2LDIMJgvsgBhz3rQKd/cv4JR6NOvcBkfqeymu04v3o/azwvkAeAsP7+ccx4+L9PQT3W2Ys4v3i/bvMWmwYAuL9tN6ARR4Cw/sh+WGFHgLi/aceiLYYAuj92jTdUOj94v2a081mHgLD+/2+j8no/ej9xihvEFMDh/kY+Rfcqgeu/l7BbOcAAMn7jK2jTB4C4v0E9ZHUwvi1ANUo1zC6+mL7RjKRGU780QXWjSXL4v3i/V7rLeTO+ZAEd8xXK8n74v12Cpf/6v+vBwbxwewhBnr7C8Bc2OL94v0l2FzzOAKw+JntAOCgBon8gvfczKAGFQHvmB644v3i/WQNedg1B44Cj8mVARgC6P16ZS5E6P3i/TIsbTcv+j/7IjL3FAoCP/gUriGv4v3i/ePYCMni/eL9gwp85wQHAAOyKNWyHgLi/ds7DfPx/on3JC8XJN4GrP34NgvAHgLi/RFCYd3i/cP7qKFLRsn7HgILJDMY+QPn+UBhOU7i/eL96+gpDQP8fPlSqW31HgLi/br5UfALBzH9TPRb7ZUGFPxp8ngJg/vc+TlO9qseAuj9xN5nJCD5L/qH4LYEVgGGB4ksk/IN/lX4qOsc8mQEyfk95ZX+aABf+K3LbD8eAuj9E9M6rOL9yfsKCiZW6P3i/TlOZMYeAuL9IorQBR4C4v062NzMDwHx/pLlzcTi/eL91j3TRuL94v09warb0vwPAZdnPUXo/ej9JzHbDx4C6P3tr8I3PQTJ+y3A7unS/A8B/vQ9DDD6GftrtHa+6P3i/fblZQ1O/ET5kAW5LTX4IgHYzgQq6P2M914+NrUeAsP7uOZq0rYHzvxFBAvUMPeY/tzFLkQeAuL9IuOQElQEXAZ38W4AkP9N+Kr8WwUW+WD89fUIpB4C6P0x3JnMLgMPAT/Wprji/eL9RDPwSOL94v3CA7TycQcXAjsEwroeAuL9LNOk8OgCZPniM7kp0QIbBljhAxwQ+8f7sMK0CgAAX/STwN4rHgLi/Sso3XXo/ej93jJlBw8BqflIBWVRHgLi/bQ99O4PAdj8rfy64lz4tgABGQY1TgEr/ZI2x90PAdL837z5x+L94v3+SSoo6P3i/WnSLB7V/AH6ZKE9IBgC4v3v86bwA/q9BOXlIsrBA70BfN+UEUD8Svmtprk7GALi/fzuZPZG/KwGqVEA28P7HgKM6AP52gGc+HEqCO22/M34rjG9DRgCpfm/ntjz6P3i/eEE7+pnBwUCTxiinB4C4v138ebIPQTS/Maxcezo/ej9TKRTNMn7HgJTNOeqGALi/coeuDTS/Pf+D9xabB4C4v2XO+/w8f6J9/lE/1fJ+8P709dsHDYEYgWmk9o0HgLo/Ro3OwvS/EwFs1txRMP7yfvATjMW4v3i/Y0/cybx/tL8jNtRIQAC2v8fQ89P4v3o/Wcnj+KM+5P5zgF5Cl/49QDIPJEKGALi/TgbOMM9BB4CQTxXK+L94v249y3pMgeB/eknCRKSA6n56hDytB4C4v0qKH2sHgLo/ZwUuLAYAuL9xSYQ/o7/X/iRFPfKn/cR/bg03CQoA/H+IdRoSBgC4v3e2gDU8f7x/rodwt8PAeL9HrjWPR4C4v0Pt6nU6P3o/dvq1bLi/eL9Yw2SE6r5PQTFGB8vyQV0/HMcaSRiATX5xrHFIBgC4v2IDUfsWAY7BA0FNRSL+NMBqflOjR4C4v2Rss3pw/vo/e+9N+ji/eL9vPNcDvkFxAQSzszedwLw+Kf5UBSB+Fj+Uc7U/B4C6P0JGWYgzwXv+oHIOMPi/eL9j9bU+vMAavj2q+U+GALi/Sv9UsnWB9L/M/GIth4C6P2aJOTm0vzo/fXzhgCD/1j4zOGo9Xv9OAej7Jv9AP+UB2bbb95MBav5ebVXBuL94v0vx17mAADD++AX+RPrBCb6uxBA5Yz56fsYVbIo6P3i/QP3Rp/o/eL9Zwdds+L94v14K7zTDwHx/lQ7iCy6+vH+BV0P3BgC4v3ILqINSgTM+HnY5/rwAF7468Y9RRgC6P1PD8so0/iLAtzaCANt/1X4tuXN+mcBgPgQDyrJdAjx/rk7EULi/ej9RDPqaOL9w/sNSxkw4v3o/RIdUlno/eL9NNwcIrr40Pn6ztDZ9/7Y/Gu0hOTo/ej9NrU2Mj0E6P3erkUONwTi/fM4OO/S/Pf+6fjwztYGrP60uQY4GALo/Z9VtUTi/ej9rlbksx4C4v2WtzCw4v3i/Zsy/NwPAdj8qQkNKJ34cAK/nm316P3i/VDzlEseAuL9zS7n6fr7fPp0sG7Qw/vi/Tnhevfw/VsHOPfKJWIHtgHuOrIow/vi/ToGXdlEB4MCBCpNL8n7NwSlEzcnuwDA/oISf91A+Wr8mQb08NMGXgObXhPTHgLi/dr7Vwql+NH9++ShOpkC6vkvEzfVPPlo/DrtKAUsAlIHGQvroR4C6P0aCHf41QT1Ba4xX88YAuL9zLaS5cn74v1gFfzHdQQJAlWgDiYeAuL91mLlGej96P0u+3IXevjA/t9ecDbD++L9KMI5Th4C4v3fALwXZPhvADE0HdYPAdL8BOTDF9D6UvrOn4/u4v3i/ZI24inS/AkB5Ani4dL4Yf3NxGWv4v3D+7SUqdTi/ej91bLG1uL96P2vtBxTOAS2+h9Do0zi/eL9lSZdjh4C6P1LAvDsc/jy/sbWR08eAuj9nsqaruL96P2MrT/W4v3i/cX7ebXi/eL9iNt3SR4C4v3uFhr6qQFyBzI7S0bi/eL9jpbXwMn7w/saKtTzsv1e+InsaQGZAJ0Hcy1koR4C6P0JGroBQP+YBxge1/B1/Cz529uU6rsDVPmK9xReHgLi/T3ThuULBQr6lSb2qx4C6P3AFg/zpgO2Btip/b7i/ej9n1Ws8B4C4v3KzcOV4v3i/dK7+lIeAuL9p/vz/+v/Hvi8V4ytGALi/ar4w9aOB9f+WNqfF1D8Lfm3/SYuI/il/87JtNuABn78QRf6++0AkAfZWVTFGALi/dQjVAQ4AWH4yiv622X8UvpIT5RL4v3i/R0nSmvi/eL9ien5x8n7HgJa9/fJzwd3//PuPRfU+W373O+gDsb6Z/oH670gbQYEBFKpTxgeAuL9/RZJOMn7AADBrMI3NwTJ+50VWglC/RwHMCw+3G0AkANFAdEUXvi8APLZWmwYAuL9JqZ9rOL96P3i/b5l4v3D+3v/DhBo+Pb/hiV3zOL9w/vIPLhg6P3i/T1F8z/o/eL9Wv9b5aMHCACT1vrktAMx+l8Znwye/OUG6TWVAR4C6P0fFnXRIwZzA9HgLZQeAuj90e/s8E0FefqeysbW4v3o/W/6ojXD/av79QklJVEHBv5988ji2/i5An3sgf/L/6MHMWCYQuL96P3PKvqiHgLi/fXwx+ljBtT7MexG1W8Gevwv+v2Z6P3i/Ujhd9WbBuf6Rv8475sHGwCPITTMyfvo/aHm0rvi/eL9NS12C7cBZfjLWDvfHgLo/Q+3/b7o/ej9w8En4Pf+0vwOJhFC4v3o/W9bkVTi/eL9zC2G6Pz7e/rn83oXKfmb/Ek4HVrD+8n7dOReOp0BLgi31QVdHgLo/WhInsoeAuL9Iiynxj0EyftqVuNVw/vD+wPw2h3GBqcDDUtyoh4C4v0faCgM6P3i/Sn4Ug4y+Zz80RV29s8CFwcs3vK04v3i/fnpwA6O+8z5jhTk5A/6HfuYxTn2AADD+2Sh773o/eL9fdGwwuL94v2BIFzYw/ul+ewVlR85Bq372M6utOj9w/t7FFBE2Pzx/n4gvO+q/Av5Qh60PS4DDwEQHjsIGAKl+OYZGFXi/ej9WcNE4vH+0vyyKEtG4v3i/UcHP/SNBhYE4yi4KjoDd/1/I78OMQMO+Zw5Rp8eAuL93DtI2dn82Pwy58IJDP33+EXr0u70BC/6alY36MP7HgJSWfHZHgLi/eSO0AXo/eL9DgFvqx4C4v0mI03v5PwF+RzqVfBWBLj5LBRu3m75Gfw9wXUPDwHY/K2mu6fo/eL9NPLx9cAEEPrP2TcRG/3t+FgyusXY/PH+fODbJSD5L/qIMxfKPQTo/WL1UiVMBwcCyDznqhgC4v0wsLfV4v3i/cM4cNzsBQIDibbSu+L94v1Q8zE0P/jx/vfbr/VeArD4j0aYHcP74v3T/GpWHgLD+1wNNeY1+W/8VAqu/SQBmAca5kRYHgLo/eha+y3o/eL9HYWS5cP74v1EM/bQHgLi/ebU9hwN/tgA2M7hRxgC4v1Mybf6AABu9cPmgMEuAw8BKwO1ROL96P1fGYVv4v3o/e8Q5tn9BhkD2+NhLvH+8f4SHYpB6P3i/ZwUCVTo/eL9sXJmB+j96P2e3cwXkPvH+fdbOwTi/eL9C8BsPx4C6P3vmC4f4v3o/cwz2jTi/ej9KOfbZxgCyfuSPcg8w/vo/aNMv8MeAuL9MKlJVkkFt/pj5Ekx8f7S/I9GfdHD+xgCouqT62cFifpE+sjyMwcy/UYtdvbb/iv4Dyem2nH91/aJFdY2TAXS/GsgRurY+5f5Z70d3eL94v2q228v8f7Y/HU0mtoPAfH+VlCTwB4C4v0p7CYnAvnh/Hn18/V6BY360mvb6h4C4v0o5w8tVwYtA6pfIa8YAuL9SNmyL2QHDwGoG1DkrfqF+swzMjvi/eL9Zi7d/af/OfgZMJ7Kq/ni/cRq6TXo/eL9BQbn+cwE5gX4/sYXYvjm/xPT2jQeAuj9jF2l3R4C4v166BPaw/suA3HHMLDi/eL9XbNY4eL96P2xTW0a4v3o/UEXraYYAuj9FRR5tav5HgJePhkw4v3o/QLED9zJ++L9wxL4NnQI4v3f4dWy6P3i/YolgCVYBjT7vHwh+R4C4v2k+EYRFAfeAmYz7CXx/tL88fYAK334h/52vrIoHgLi/dmpo0wYAuL9NMwXIuL9yftN79v8+wB2+I04DUvi/eL9ZizKzR4C4v0F0csBtv8t+EbE5OYYAoz3ys1AYR4C4v1XFJ8gbwb/+/Pn/Ts9BAAALvdr3KoHr/5PPSjCHgLi/SurzUE9BMn7JDpSWeL94v0cTKdD4v3i/fqiJzEeAuL9l2euMej96P0c4knSIQbx/a8R1Q/0+rUFQAEtMx75YwGQHDv9SP9c+Bucpd3o/eL9v8NEtuL9yftt9/EYxfiM/aYJtQ+ABv770eV6Jsv5n/yNOJMYHgKG9xHp7vEABIL5AsSwPzcEyft404zgageM9xFCNVfi/eL9Gd8s3vf+4v1Rzna+4v3i/f2+c1IYAuL9SvIdDZYFNgVMITSnHgLi/W4ovkDD+8P7yORBv8n7NwTbFBoLr/zeBlhezenD+xgChIzYzsn76P0NGuv9iQCbB8lKatnD+xgCoyq/9Qr+RvgULrUDpwA3+AYXC9rt+ZD8GCnoAqX/9PgqTRvBGALi/VgXTifv+VUEPSCTcOL94v2aJEfLLgPx/t2gN+ji/eL9j6TvveL94v2cvNtCNwTD+/X1l5IeAuL9LzQq6/oAHvyt6AfRL/q1A2/y3xPG+Zr7/b5Czej94v3KzdblHgLD+y5EJzHi/eL9QdZ1Arn/XPilOWwb6/lm/eCXAkEeAuL9k8CNOB4C4v1W59rgFwZQ+6QL4hwYByb9KMIuRB4C4v0e98MgaAcWAn1OqKE9BMn7Bdks5S4D0vwyOw/cHgLi/fK0dePi/eL95fiWHm8HxgGM/r8rWfju/9HeedRBBf77tUS4sBgC4v1Nst2g4v3i/YIAqOJX+Jf/OJ4zFh4C4v1gJxZHyfvJ+5op0Q5OA4T5ZATtEWUHEf4aAIoSogen/4zZjsLY/PH+fhOlOZsCFgahY/stw/vi/RtxnsoeAuL9+qJU6h4C4v190XNSHgLi/UQNGixh+PkBKuy33cgGYPwdAnm1GALi/bYUNwI9/6MHbD+p1BgC6P2N2SUqLgMPAcr8wCGuB28AFK5fz+L94v3aWfEj4v3i/dLCCt7x/tL8EUJq2R4C6P0pctjzGALi/SKK7QceAuL9nDkOJuL94v2Wt6AwHgLi/bv6T+2f+O4BaEjrxh4C6P2NOBPTHgLi/amv+y0eAuL9XDCP7sP74v1LRsZT4v3D+8tYZgfi/ej9faz6UhgC4v0KFbn0ZQPUBnA20rseAuL90uRG03sHTPyS1EkJSv5v+N7bsgjj/Zv4E/WVKpb4Gv73WyGvHgLi/Ukxkd60+tj8Xj436B4CpfmDLgGRHgLo/dXxTObW+KoCCVQUrh4C4v0QCmsVCPkYA//zbc0mBxr+IxVqMR4CyfuNOLunHgLi/aIlQSn3/7YGQgFo5Z8HXgD2hlTq4v3i/e7iebXi/eL9O+RaIoD5xPvnqmr+4v3i/TsRnQv0+4UGitgwFID8FPlxESdk4v3J+wDbZVEeAuL9ovYwI5n4D/4tuZPA4v3i/TIfsgAeAFv4FF5zLeL94v3ERQY46P3o/ZCkTz0YAuL95vT9mej94v3cEm0n+/jwAmb0vPwcAp34k8Ad3eL94v18G9RU4v3J++n/cw1G+DMA5SFDDG/9NgeQ/AbCUPPx/hUgR+XYBOoF9UZvCvH+0vxFvfYh8f4PAc/SfzfD++j9AWZJ4B4C4v1u8W4p2vhE/fbQNMzi/ej9ptlE9R8CnPhTNJPAGALi/Wu0VlAYAuL9hy59L38EuQNk+4zqhQd//rj9WA1W+PX+uLDhyuL9w/sFI5sIFv5pB4vSVlAeAuL909hiBpf+cfimL97mdPxz+aKct9Xi/eL91APNxF/0AACSNofU8f7Y/JgXot1YBkQEy6jytOL94v3QAFn8ggafBEgqQ6gYAuL9ne8NSxgC4v0bnB646P3i/WUMNx8rBzT9qdRWdRgC6P2kEC/osPml+9HgG5zi/ej9eVdnvcP7HgISHTK+GALD+0tGuGDi/eL9cjL0Jv0DFQUVOXA24v3i/U4SLhkpBnj78tkJVBgC4v1oSGu0HgLo/fkR9i89BA8BWmzNDuL94v33W3A24v3i/V8gNCRMBav5SThEM8P7HgJx3XUAIgCxBxhVCKQYAuj9o89pI8n74v2LztoclP0p/PUct+Xy+kb6QTxHT+L96P3kC/07w/sAABv+OSk6+LX/+AQqIZkHxv72qyw2GALD++4rlvte/jL4k8BAPB4C6P3r92EE6/uU+X3V1x0//R34l+M1K9L80vwALD818f7S/PT6aCaHB9QArzELPeL9w/vZ1dq+0vzx/ueqZVEeAuL9PiyLHqv79gOqX1M06P3i/RvIoN/x/tL8hUpM/B4Cq/maFmUVRQV2+uEiwroeAuL9jV2vDOj96P38E1PY7fmR/Kb/OgMf+JUADc6ByD0E4v2L9y7Hq/kAAEdPPvsYAuL92ulc5RT66QSuInkQWQMi+YJTcqIeAuL9dBK7FS36AQX6ov8kHgLo/TUrmSQPAev+zcR6ZR4C4v24sHgkHgLi/QoviLYeAuj9SuMk8qb83gZHF7AByv+gB3UISrtVBuL9AbbR4OL94v0bH5oCmgBh+Hin2jQ9BOj9JRrnECkElvnvFb/DPQQeAmShoebo/eL9maDeK8P7HgJQLV8uNgU8BZw5cqIeAuL958/ATh4C4v3V13Deq/k9BHMZfgU8/m4HvFfG1hgC6P0IyXtAHgLi/WHdv8M9BOL9yUrFIMP74v0+CObxVQY1BKLBRWYYAsP75T7PT+L96P3iKa3SKAPx/n4giR1RBp/749hnveL94v1TNKaTGALi/W4w6iFP/b4HNgX89Z8G5QP9vkuk6P3D+/XWORYp+9v5vFd5tRgC4v2uKlspRgW6+mGF5RkeAuj9qPIyJ5v4lv3sUQ4BGALi/UdPeP8YAuj9E9oPLQ8B2Pymv5720vyc+IsRoByOBvj73aA2Mh4C6P02DSy5HgLo/SjCU7fi/cP7DXDUIej94v0Dy2kN8f4g+dsPrMtu9av51j14JOL94v17QJw54v3i/dzF49ji/eL9awLT4mL4Ev/bO3cd8f7S/DvfljTo/cn7i9ItaR4C4v2ByCy54v3o/eA5NjLD++j9ag+TAub+hQfvOgvANwTi/e7VVCZZ+08EnDn7LeL94v3F+8Rq4v3o/bkAKNHdBooANfp29dwGj/xd3fsSNPxR+We9X8/i/eL9kQnPIp74BwKnPJbj8f5f9MBO7Qfi/eL9DvcSHkgHVAKJkWE1GALi/YgHLcAoA/H+Yx2YHLAFzfoIEXciygaj/GDP773o/eL9glNt9R4C4v24sIr34v3i/VzTSs14Bg7/6QIMGmv44wDU7XTUrAb1/E/hXz4v/p75lreLTx4CyftELADULgPx/o4Trlbi/eL9Rp9ZvOL96P0h1GVRGALi/U/s3MxkB9L8MjtvW+L94v2ZHa5W6P3i/bPXgSC6+qX5hkr4Eej96P1UxUoT4v3D+56la7Ti/ej9xrGgMBgC4v0FiAoKHgLo/bUf9oYeAuL9Bz8RFvH+0vxbIhZH6P3J+3tAHKoeAsP7KhbFImL5VwMNAEEpOPgKAGQWihFn+ykGRA1o784FAgUiDi/OoQsuA9cYBYgeAuL9C/BmI+cGHgMPWTI7w/vi/aI+uTvD++L9S0ZkoR4C6P0zxZ8pDwHY/BgplS3S/PH+PUW2+hgC4v3DwRgp9/7S/KzigADZ/1L4rjEeuBgC4v0NSwJB4v3i/UkmESz7Azz7rtlRJhgC4v2eHwTuWvwz+WMe9zFDBJz7KQOP5ZcH1wArLu/7gP5W+EMlvxs3BMP7GubgbB4C6P21EbS5w/vo/Uz8gaPo/ej95LNGn+L94v2RFubLZfh7+7ZEwE7i/eL9yB78+tX+cvhIKoQ86P3J+17WuvyYAGH4ZuA0+8j+jQcU+eEF0/pr+gfrHfkjAqD4cv1z5ZkHNf+uGnsxTASA/+fWeNO6+kYFWTkN8wAAPQSbXmvZHgLi/Uz1AjpGBQ8ByB5FG3wFlvrt7HsvXQDlBH83HEzo/eL9KAzsduL94v0WDzwbrgZH/JLgo+ewBOj54OQ4zZsGFv24YG314v3i/Xwi+zTS/A8Ba7SKQRgC4v2PyTqs6P3J+x4AJiRZ+C0AtRGDPMP7AADe2q0j0vzi/efWUMfY/PH+tR/2qx4C6P1oSOPYHgLi/XTVSyGM94z3CRO348r5dfsa1kkaYwXmBE8YVlDi/eL9jTjvvR4C4v12mcUgGALi/WjE7PnY/DcEQLEL5eL94v2HAlUShwev/q3SR+EsAzD6KMJDqOL94v294Ws46/7x/s3EWbzi/ej9a9mtpuL96P15tbIoHgLi/dDZfSK6+tj8ovX5GuP4F/0m8wP5zQNG+Ta12+rD++L9WxhQLAD6rQVD1wMKCf6d+EP8tgE6+8j5iyNnxC4D8f61E24GXP01B5I9qgcAAFDzQ6jq6+L94v0faBkw6P3o/eA5rww9BKv5DUv2qx4C6P25O6YQHgKG9xjZcQ8x/eT4Pd653tUFmvtQ859VHgLi/eSzTxgeAuL9a9inDWT90fh14iPuFPyfBnLHuGAYAuL99cwe9P4B/fkowjDV4v3i/eYgO9/S/Oj9WyIuROj94v20lHA2HgLi/d4rkNfi/cP7j+7PTx4C6P1kKE74ZQGEB19x7SzD++j98g8k8usE4wW1LffaGf6T+Lb+yCGxB9X/faxN1+j96P0C8Mj0kPs4BlTp/OwIBTL6j8lXKxgC4v2dA/ctK/jPAA+3rabo/ej9Y+uuVh4C4v1Asdo0HgLo/QG2kVQeAuL9LeVq8y4DAfl2meb06P3o/SjnY0MYAsP7nBSBoxgC6P37/XYIb/hR/8nsTQNiAYMHTbIGEx4C4v2nQ2Jo4v3D+4TkMYvo/eL9RFhc2BgC4v0ZC5eSHgLi/VUL+QrU+pEFr/8wLiH4EAC65sYsWPi1/O/o4S3aB2ADHvs1BIX6cPrmCV8DxP1aB8LgVPlW/nUH1bJpIx4C4v0wDZQh5vjcAtTQuvEuA6v5Lx4t5zv7CfpUxf2+4v3o/csAM8x2CAAAVGf4Ecn76P0n4P7Magfi/ewspd0AAMP7j+5ZvOL96P05TgJB4v3i/V4+WbweAuj9DibjVeL9w/upLO46yfvD+yXoXhizBSsFZKGNOBgC4v16vAcaCQHY/GGFOwQeAuL9DUvCXOL9yftoDNUuCwi8/VzfSTEPAQ8B/eMXpeL94v0pnXXj4v3i/Qvl+EQeAsP7Hrh0COL94v2Exrz+4vxU+5kX5xd7BZn6oTf57CgDq/ncxeqT4v3J+9jOI18YAuL9nqXlPh4C4v30+BThj/i7Abk7GFXi/ej95v+2Cl/49wAUrtHg4v3i/VeJKijJ+x4Cl5J/Nx4C6P04w9mp4v3o/Tv65yhJ+AL/HSWu9Nz9qvgmHG/URAWr/4kG6tv19tj+KUb8D/H+0vx03Jc72PwPAfarUlkYAuL9kRYD1zz5aPwM0QUQMf1O+PDwOMM9BOL9Qs0RZx4C4v3H+vzicvhVAfg29tAeAuL9SzhmHtT70/sOJiw24v3D+2ShrPDo/eL94fQ3BMP8CvlwNpte4v3i/VpH1NcYAuL9Uc7YzuL96P0zAtEH/fj7AtTQNdPx/tL8QfLDleL94v2+FCi72Pzx/qnUC8Do/eL9EULeK+L94v0K9iznIAdG/dzrJQg7/df4dsVfIA8B0vwUJGsCywBU+GIQIjNZBtP8SfULCaL6c/rtLK2mGALo/ULGkNDx/tL8+ccEreL94v3On1ZQHgLi/dsWhsYoA/H+NTXJCL0AF/i1A9sMofhQArVENKcYAuL9zDqTH/H+0vzoWlsi6P3o/Za3n1UeAuL9G/v0GYv4XP6OE5Nw4v3i/fstVtPi/cP7VBSdBLP9Uwe4sOuh4v3o/XHHrfcAAH32gBkm+tQBaAddMH8SNwTi/QJBOJ4eAuL97Q5yEgr6vwSzWzu6w/seAiLly+7l+3QGKiHp+ar+bfh1YNjzPQTi/Ww/a9kYAuL9jT9aG/H+0vzc+H7ZnAfl/govOU7i/eL9aSMqIR4C0vzkswovHgLi/ff2z9mNB43+MWBfGeL94v1r4FwpLgPx/ljhf1weAuL9/ePtr+L9w/sW57ndJAZ0+3wGuRav+CACj8mFmuj94v338yLQNgV++/g2s94eAuj95hlo6iz7Avo8Eqa/NwTx/s9PRFjo/ej9lc6DEOL9X/TjDUHpdAYUBB4UDvP7A4EGc1L5xxgC4v0h1DtcGALD+xkwWZcYAuj9/BVgK7YB1gGP+MH5IwVn+tK7edri/eL9Rp+cOR4C4v0s5RQyLgPY/MoVct+g+cr7awDYBV74rQFSLVlAuvrx/q/nvmUeAsP7awRB2x743PvAyrbzeAID+na+4Jfi/eL9NCEMDgn9DwcsKCUxAAARB1RCe8M3BMP7HODrAEYAowfuB4xd6P3i/anvtSj9+O78/C4KLyf/qfjcQrLQNwTD+8uo3iseAuL9Kx0o7x78XPma0yZWHgLi/ZjQaA4T/RQB8Q7RIBD5PAO2JzQuUf+4Bznx+A9V+tj67R4KIlYGOfwXBGnWmQfNANbWJwiN/n/4Ztu0PS4D8f55tUbE4v3o/SMVDzQAAOL9YdYdLi4D8f6VCtsfVwew/ctY+Dbi/eL9wt/vbR4C4v1yF3Ue9wVU++HaRf1zAFP4Gj72AwAAjPd475og3/6o/tY9j8keAuj9evdL+4EDRflWUJhC6P3o/eU+QvIeAuj93iswAQAAffZGOnsU8f7Y/I+kLLni/ej9yDzhR+j94v0nMUBh4v3i/QMc5T7i/eL9LCRpE2YCr/ilL70LnwIH+CooccceAuL9iNvnquL94v2tBgHpPwdZAuZFIQDx/rT6/h0YKdL8DwEZMEOoGALi/epop0PD++L9h+HS73j81waQpIMuGALi/WzPEAgU/5n4h+Z+zJ4GHP1n9jooafhL/mDPnqXo/eL9OOV9AMX/X/iF7QzpMwZ1+8TXbufAA7r52SYzHR4C0vyPx7EIBP2+93tA+BHi/ej9aEjPKuL94v2O7GntVAWL+rfVgcji/eL9YTVfzx4C4v0Q9nVJuv6R+ZshMN9r+wP6xQyFA8D9ZQfoWpLlHgLi/QMBMhpf+E0AxEXGsR4C6P1kxglUHgLi/Y045LMeAuL9qfmxcuL96P2VLYDttPpu9XAFXgll+eQDyybiAWQAXvh/NwStGALi/RUOxuAP+a78jTi0EeL9jPcjG0UPwgNY+eFHLN4eAuL94ui431AGnftr2d2g4v3i/cgQXkXS/PH+j0a9MsP74v3ATvBI4v3i/fjlmzLx/vH+8Eh52h4C4v2zC/4pu/hCAlIU/Mf/A/f94QmLKrT4KQKbiaHm6P3i/QEH4tFO+fT+XWNZvB4C6P2ByLNbHgLD+9PJ1xjJ+6X5VC1j2t/+zQL/pzDVw/vi/Zbc773o/eL9277IEAkB0vyB93UW1/hp/a2mRDMYAuL9MYv47OL94v2bXmVR4v3i/Vf/ANvY/AAAk8DaNB4C6P1sZMRF4v3i/XwbJcs9BAAAG8FNsuL94v1eIaQwzQTp++32r/QnBlL7Bh/h/Dj/ZfhIKoWaGALi/c4ZnwPn/owHopzNxOL94v0jX6NM4v3i/fbQhb/i/ej9m65UxeL94v2qim31HgLi/WMvNSMb+0b749jhRx4C4v0ZML/DGALi/er2dhC8BpwDZHZ/EuL94v2806vpTAW6+rfc/LfS/PH+jfwQ+gUHlPxpDV3jGvm0/P/sus+DBn/8MNVq2eL96P3t/G7bqgev/ocAOOBb+P3/ihxVoBgC4v3bZ3A2yfvi/WVRZMYeAuL9HdCdDRT/mfgDI63SDwHS/EjSUPM3BKX5ycaBz/H+0vyv4IVD0vwPAYS/iLbi/ej9IB5jQ+L9w/tZFA80PQQAAEE8lSbi/eL9oe8P3BMH/fwJ1dcSB/3D+BKg9zbD+xgCeCSuVuL94v2nEPcfO/mTA0Cx773i/eL9Qm8GOMP76P2lBkkZqvgdAqPSyhNY/Kz41CjTFSsDy/ggzYg68f7x/huctvoYAuL966HATh4C4v3xEwMeofk+BBcUUeGW+bX7qor0Gh4C4v1aM0Aq8vgc/uFH+qIeAuL9j8kowuj94v0tuUcqHgLi/Rel58/i/eL9HSddEgAA0vxnDjgGFf0CB8eMC+Xi/eL968ZoSBgC4v33CUkMOfrwBNJr0eAeAuL9JDVzCwgEDfskOlpH4v3o/V3/3facB+3/IzohrxgC4v1JDgf55wIDB8uovuji/eL9yDxGHBgCyftVoNWy4v3i/fz4OiGGB54BpCIa9aT9qPiARbpCxvu3+grTFdxhArP9CgYCK1n5tANWdVv96P3i/Q1wsOcYAuj9QeQfFKkEHgbmIPkfagel+URYNKcYAuL9RPCRK/H4lPyHLEnZ2Pzx/l0E/NilB4UAebWYQh4C6P18GxFn4v3i/Rzg9RoP+8n7oSk768b8xvia0wovHgLi/asVIMYeAsP7+eUmBhz+mfjFIDFg4v3o/cRF1xjo/eL96TU9auL94v0YG7QX9frCBU8Y/b4eAuj9FK5XKx4C4v1yIdD7Gv9b+Jw5LN4eAuL9duWfFfsE3gV7EjbKsffi/LzqewQp/oz4OMMd3eL94v1MIfhE4v3D+wVd588YAuL9LuOXGof6mfpl+zLofgeV/krbTxkh/FD5ys1SWR4C4v15AaQCRPkcBG0aqooYAuL9zyPQMdL89/4q2SD3xQGF+AjJH0MeAuL9c9XX8z0EbvVf3snqFgR8+ecnAsQ3BMn7BPfWYh4C6P1wNnGUHgLJ+1cG0F3i/cP7fdHNxOL94v0fQ2df4v3D+zOZbtDJ++L9DUueyh4C4v2gC5RL4v3i/b1XikHi/eL9QIy31ej94v1x26kUAPx++W+rZgceAuj9MzPDEIYAbwVe4IMNFgMLB8X6QdmmBzf/+DY9IOL94v2VJvkYHgLS/FcrEunD+xT4TPkdHIT4Sv628iwRw/mH+wDbBYji/eL9JEiS5T0E4v3F+vMejgcpATTMOMPi/eL9oTcYKff+0vxiNS5E6P3i/SHUFTkYAuL9b1tgqh4C4v1lMIoYewRa+YzhCSAI/jH6ZKGK9xgC4v3KHjXTDwHx/qc8qCXx/tL8zcR4JB4C4v0czP77XQE695MFWfMWBxQDW9ZdBHf/YPhjQ7ZSw/vD+0/4nChX+Kf+G/4KMQIG+PwUXjlO4v3i/R+TosHi/ej9zDNkoR4C6P2uDVrzKfsW+okVejlMBdL8OMMwsOL94v1dY7oW4v3i/Q1wys0YAuL93EKIM8n7w/u78bge+AZEA5or2w89BKv5aNY7KnT6ZADvmI04HgLi/X/+7gVD+Af/HM990cn74v09RSHUGALo/T77F3oeAuj9SE/ATuL94v0C8FvkO/mOA8nG8+Dx/tL8qBrq3+sF1gSbXq4x4v3o/fnH68bi/ej9QRf9mRgC4v2inA/c4v3i/XaZQRcYAuj9QGEE0h4C6P354UAKgwI4B089edoeAuL9n9EK3vH+0vwe5OLZpwb2+jMJJwWq/OoGUzSinBgC4v1cGJfwKPxd+cEwiOIPAdL8+lJzLeL94v1FDn2sHgLo/Q8tldXY/PH+xSB6ZeL94v3VHtXjKgWjBbbxVwJ1/nL4qzpAPOj96P1LlvbQ4v3i/QStltzi/ej9e9uK94EBdvjXGMaxHgLo/UA8Ulmr+W71VaCFv+L96P3C56n+LgBg+GUhfQPRAFn42Kkd3eL94v29V4044v3i/SgEUu2g+AD+VCKU7Yv8L/nYzsK66P3i/R0n/0ni/eL9pTX2Az0EjPez7OcbegYoBI/JeugYAsP7F/aIOvH+0vzx+c78KwPe+Ks6+9Xo/cP7dQixGNX4oQI8AisFHfm4AyO9pFo9BMP7QCmjIkoFJv7GIAf4OP6F+DVXQLEeAuL9/klNshgC4v3glzu64v3i/Q36M8yhCwAAUSZAPD0E6P0LHN7xwfwU+Tbm+B07B9sAXbPrxuL96P1FICMJJQKc+KQCCVTi/eL9Ed1ZDE/9zPgVQEsa8f7Y/Dc5iOIPAfH+ffWL74v5FwROJKDrgwPKBhQyeCvx/tL839rnI838FPzsJUDk0vyo+UcUmPrRAXQH4Uf3W+j94v3s31HzJP0lBy25bD8eAuj9BwIRJFz4fwC2EC/4H/3s+Nipqa/i/eL9S8mRL8n76P1XKyamHgLi/e8DESlA+LMA20Lg7wAAw/t52n1OHgLD+4HPuDTS/Lr68SNbpR4Cw/uQDfwjFAdK/cRqX/QYAuj9yGEBth4C4v2UM4f8J/xF92YAvOxk+Gv/LDZ4/z0Eq/nhR0dP6P3o/cEp2Vni/ej9xSdWJPH+0vxIXQovw/vi/YbGYALS/D0Ed0lsP+L96P0oC1H0SwVwBTYGmczS/NL808layoz3hvfR9g/9zAGc+FDdWR8v+nn6hi3JEX/9iwVaR9WyGALi/VDzMYvi/eL9ppNzLR4C4v1yomkjHgLi/Zte4v0eAuL9cOm2H00GNQSrOuvGGALo/ZPsyywoA9j8qh9Z9Ff9x/gmEDINYvshBhReRDPi/eL9Xj5Y4R4C6P2nxqzwNwSl+Ugqzp8YAuL96vmuAtn7V/kl2v7tHAME+TCwkS8eAuj9CMn/SR4C4v2SPWoxw/vJ++Tm0TjJ+wAAZizPT+L96P1MIVZ14v3o/b3upgjOA58G5TgY3SP7RAKByN2g4v3i/XNSqa8YAuL9SrumaB4C4v1iI18dNgCP/RLYlCjw+5j6Q6gly+L94v3f9EDz3gUp+xP6owki+ZT8VaDzPx4C4v3bvq/g2PwPAUrCGd/x/tj8u8x7QBgC4v2q7d3Z+Abd/NX79AyO+Or9+9Uw1VsGw/u2RBU54v3i/brxprjo/eL9nDkeuB4C4v2dJ5D0xAFwByLvVxQ0+gj7R0/q6xgC4v1GK3cnvgRfAR2qBrvJ+8P7DUsh1B4C6P3C5goXaAV6BTu6CKTi/ej9hGHvvT0E4v0mVlpH4v3o/QYTlJseAuL9WTnPKsP74v3U+FIrbfjp/gnrACz0+NL8OSR/AFgATPipDrjwWwV9BfkfosE9BBgCo9+7C78CMAf9mbIoHgLi/RU5G5weAuj9iiTc8ov9xPhCSicxyfvi/dsYueEj+hr7+9XMM8P74v1Ojb0NHgLi/ZTq+fp1AXr47dtXMkYFLgPj2qHx3QLd+KUMXQ11Ban6TCEiih4C4v26HYHPDwHx/qDTmgHN/0D4nc/v5WwE/freMvbXDwHS/EOoOU4eAuL9TxgNS+L94v2f2JPAPQTi/ZIN7AdD/JwG3VCarh4C6P17QGX54v3D+zs3edo3BOL9id1hApoArAcUXtTXHgLi/Vsi/0no/eL9glPeK+L94v2DNf4d8f7S/KcI8wla+kUFjTjzjx4C4v2I+J3zsQYj/C/3KM/4Bpr/NdNb0fH+0vy6/bkKX/ge/7IsVw1jApD4SP3x55oHYP9tGn2sGALo/VrK8dI9BLT64tG74ikDLvp147Gd4v3i/dDSmc3q/Xn+96v6ouL94v1zLadD4v3i/VEVrehZ+tr6f+qr3pEG//vpGEEdvgUP+0bEsZ3o/eL9raaL0uj94v0135EdgfqG+qjN0xrx/n325siyIQ8B0vwWIngsh/15BXUoNOT9+0r5SmvzP+L94v2BFS/Z7fmR/PLmCw/R+4/5G0WPGuv+2PwD/AwzCvn6/n+6ZuLD++L9D7dTNBgC4v3rQ8bWPQTo/Vsa/S7nBnwClJt90eL94v07uk5iHgLo/aIZF8qM9+j9DQgUK6/4GAJlCz8iwfh5AuUD9gZz+eADys0T0+L94v1jk2TGw/vi/fQTRCwuA9L8p/O4HPsDlQLp7e4nBPne/GYsR3QeAuL9KRr5x8n74v0XypLl6P3i/QMco3Hi/eL9KyhzUuj94v3gAUvypAcvASwNzP0kAaUHd0lAYeL94v2V5ebe5gUk+xbySix8+Kj9yDx89uj94v2r6JclAvnh/EInY+yk/MX4G8GinOL94v3WYkbEGALo/cEpWTni/cP7Qh5+s7T6LgMLPTlOyfvi/cH7BS4o+FD/sxRuGhUGSfvUVENRxvu3+oVKhOQeAuj9a7RMIRgC4v0KL1cr4v3i/ZLc/OQTBC/56Phm45b4+QEqMLUJhwG996T1RRjz+BP9AOIII5X49PwrH8n+p/9d+LUHRCOG+KEBmv7/2K8Htf+MrS/64v3o/Xnc8NnH+b0FGTDKJej9PQQnMawBAAAw+Qs2AOIPAdL8jCVmCSsCrfgP3Ek4AAAeAvT7Bf53AnP4bRr3uRgCw/vPKlRC4v3J+wLEBQXJ+4z3YBuY5/H6LfpQx3TcCQHY/NLnc85GBdL8Ng2fVeL94v2vMWYs4v3i/UkCqP1IBdgFlxjRKXkGTfxc2Ok1HgLi/Z7KG8Hi/eL9tf+2MNAGaQCpr3wbHgLi/We9K6vi/cP7vHyVAeL96P1uETsFDwKj+O+9Tdfi/ej9+cfwSB4C4v3GJzvfuvqM9zomAOER++/5emUjOuj96P3QKA7wIv2P+L21ylE7BLj6yBVq8RkEcgaPGjE0RgXx/jne0/hW/oMHO99Uxej94v1xx+cn4v3D+1Itnynx/vH+vQNb+9UFOAXnqtAFHgLi/fvV60PD+8P7YVoNS+j94v3yVpEvw/vo/WYsw5UeAuL98gya3an5if09Rbk76P3i/ZT27/4bAGP4MWDG1h4C6P0TKI0JiQJf+OLnoR4kBnEEYOrl4T4G5Ps2Btvghfhy/nER50zi/cn7fzfkY+j94v3Qre+9w/vi/cuoJqbi/eL9bdgS4rQDMfrXGGSh4v3o/ZsYbDWE+wMGt9VOYh4C6P2lWktGyfvi/a4xDqkYAsP7QfEm0/8Gzf3nqisD4v3i/fHS9tfx/tL8oDDhR+L94v02DdmpHgLo/Y0x1x/x/tL8osHcxej94v1AYUA84v3o/Xb6PNS7+FYAaG1IBej94v2LdGYsw/vi/RReQRfi/ej9UvkJF6f4+P105qQSogQVBjHXD/eXAYb48z8tlB4C6P3ATgDbHgLi/SkfR9rX+S/7LqJQSz0Ew/s9IIW/HgLo/d4TbRSL+mgF4WzXGOL94v0fQyZW4v3i/fgRVzJYBtL88uwV44z5MwQUrk89HgLi/Ww/LLkYAuj9Jqbx2eL94v3nCdD7RAJWByAeb6seAuL92M4NSxgC4v0QEp0ShfpSBXdJ56oeAuL9qfmXkuL94v2vMYLW4v3J+5Ck7FEYAuj9Ab1B6/H+0vxvELotDwjN/W4F2gVE+v4ELyPz9gb+i/jBBLhgGALi/T0gyDzi/ej9Mv8s6qsH/P/K0e4R3fxv+DCwOwQeAuL9YBfg/Q0AoAegs27Qw/vi/Xa+2w8eAuj9aEjhR+L94v01V8Ep4v3o/Wsh5usq/GT5/x7EDPEC4/jW1S4avfzy+zYyaJgYAuL90yGLT+j9yftmLPK0HgLi/T8DqA+X+KsBO7r//+L94v1Gn/bQ4v3i/VP78t1e+P0AS0YLwB4C4v2k8mI5fwe2/3wAQR+jB6r/Txg9auL94v1obdjOGALo/Z3bOOE5BAv6B+5GxJIKq/mWt8K64v3i/V2OjhMeAuL9VEKPRsn7w/sNcFv9GALi/VjuS+V3+fgDsigtlB4C6P2yKAxw4v3i/RxMD9weAuL9ZCatBToBdfhVoEbE4v3o/R64iNvi/eL9iDOp1MP76P0a4vEQ6wOgBvdb4v0eAuL9rlZ52h4C4v1QCoAB5/6aB5IvDHDi/eL9yDw1V+j94v2/HXo7NwEF/m7QbtDi/eL9e0AIyR4C4v3pC0frpAbAA1KEzeno/ej9b9eDNSgD8f4p8kIvUvhF/tvjUCXU/PT3BN/pCTkCXwfDCzjuOQZ9BPXohhVdBXMF3EJ/Esn74v1L7iIzw/vS/IEZRToPAdj8KgFZ74gH8QBCzc9PHgLo/WvZmVAeAsP7rcueyuL94v1yovgRHgLo/cXPZM3x/tL87gfCNxgCyfsYVeha6P3i/fLwWN69BsP83P/g/p/6t/so/6fdT/gtAIGjE9Pi/eL9FsoeaB4C4v0a/zIaX/i2/woKlakYAsn7O/KPFnf5Dfx/MKIHIAGs9y4rKd8p/3j+qa/5x+L94v1P5dQojPe0+vbOXAQU/5n4ZuKRVB4C4v2u+QvmeAdn/sgYXSaV+jMDj+4hr+L94v2DLoW/HgLo/cK65LPi/eL98SoI0C4D8f5aIh64HgLi/aocJf/k/1T4miT21w8B8f5zLe0s4v3o/TTM+BGr+Yz3wTCi/tL8H/yzA890HgLi/YmRN+jo/eL9mNq94ukD1Pl4JCdk4v3J+9kJrOTI+Gf93BNx5/75RfsGKG72iQF9B2TGiWYeAuL9YC7Q/4gANfhSqZa34v3i/VTqwE4eAuL9wOJRFhH7G/qtKqMg8f7x/sbWdr7i/eL9bxua96z9sfiFSizeHgLi/dK72VkeAuj9O+hYBJz+gfheJkT61v5z+Ccxy1ji/eL9DAXV5YMHYAHnTNhLjPeG92vxW9s8B2P9RsRLRhgC4v1wuZ3vyfvi/aNMYKoeAuL9O/uCybIHr/4hIJsVWgMi+YZKZizo/eL99xLoOaIB0veuVspK4v3J+ycx+P8AADD56vjg7db4oQLD5WrpG/vxBcK6uLDi/eL9Wsr33sn7dAgqKO2vHgLD++iFrPAeAuL9JEi1RMP76P0fk+oQ4v3i/X7ScAu4/YP4duqozWQH0vz+bkQz4v3i/a+0gEU3BMP7KOearuj96P3U17VEHgLo/dlZj8kYAuj9KvwbKT/4Xf/0whciAADJ+xEFIQ/V+IkCoyAaN9L88f7ZhMgXHgLi/a3LAZHi/ej9oyAvzi4D8f7sUU894v3i/UOo///i/eL9/syVJsP74v1mLJ4iHgLD+wv0kwdw+8f5C8BLRh4C4v2l3R5oHgLi/UInuiiX+of7iWaiwR4C6P2RLymdGALi/R64ys3i/eL9Q6hAseL94v1gz1HO6P3i/RwD7jDTBq3/ryCB2/f5Bvs2tVsiw/sYAjnabvN1Arf4yPYX14EHjP6iPlHOw/seAo+kt9Xi/eL90T8oE/H+0vxzLdcYPQSG9wXv0iXb+Oz84zBcMMP7w/ugMPdb4v3i/f8kPcgYAsP775ity6v54v1rtKAwGALi/ayYKMLD++L9hsaO5/H+2Py4sLDC4v3i/S5Ecy3i/eL9Ci/nqh4C4v3NHJ7zLf3l+ONVuTvD++L9a4/IFx4C4v2N5+BA0vwPAeH6kCGeBxIBzQ6rX+L94v09873aVgey/Y3gRsTD+xgCHfw+8pAHe/740OH9DgAs+P3jz08eAuj9ayDKD6785QYVFIytGALi/UTvKN+4Brj8+y1HT+L96P1F4g7VKAPS/IA+P90PAdL8EcUUtcb7t/o9GcssLgPr/vgGOwhY+jAFXv441qMHxf/Zqc9PGALo/eUgXhzi/Av7BYiK9+L94v0GOHHHHgLi/e5fWkfJ++j9n9Oq/y0AP/ieyg1LHgLi/a17zQ7i/eL9NxdGtpr9RATwSEEX4v3o/Ywqzhzo/ej92llqVuL9w/s8EttCNwQAAHX8UNagB3b/UgwB4Nn4Kf1SWdHgHgLi/V2zRyoeAuL98eux2soGfvxsK2YGz/7nBzFgLN4eAuL9bPk/3m/4aQHV6xYNuPuw+S2UMjsYAuL9S0aarh4C6P2XZ0UO6P3i/SHqGdAv+rUDi9JLluL94v3h1ZoUN/wo+QWI/ePi/eL9Nh6GDlUDEPllUc8q4v3i/cEp20Li/cP7v+MHK575DvuZ+P2Z4v3i/QT0nf72AGD4zkHuBwAAq/mfVUdP4v3o/UBhFhTi/eL9ICWV1fH+0vwZK6/3Rv43+Lun773i/eL9EUJ14x4C4v1vq3na4v3i/XUlFCdc/RYGvkDyMcP7yfsw1biw4v3i/UbESNLo/TcE5u5OGnIGHQSa6aAZ8QXjBJ3vfawYAuj9j8kmpuj94v2CU8tY4v3i/bkaC9QkBnEDl5L0Gh4C4v1U8sH6vgLI+PAk+CZ4/gz5lgHEauL96P1L/BUkXPiH/0OoRyoeAuL9F0cT0z0E4v0A/8wcUPgFAOgGQOZiB/MBjvuz5YkH0v5Asfar4v3o/Q4mw5UeAuL9kvOD5T35oAPBrL/Dyfvi/VDHzyMJAdL8QPl/GaL4/v1TEk7mtvmm+wG2MjseAuL9Qdr3C5D9tfgLwCze4v3i/Qb+CfK6B97/2w8fQ1UGHgKyKMRq4v3o/XMtqa8eAuL9yGH/JOL96P1qCjESR/mxA6MqmN4sBQ4G9eDoK6f4Efz9mUq74v3i/dZiX88YAuL9Izr9vhgC6P1GOhPaDwHS/In5nuhcBwn+uh2wyS4D8f7PEwAY4AUc+4ZKz0/o/ej9fhFR1Dz5afy43D3PKAMPAVulVMXD++L9j8lobRgC6P2GStY96P3i/Y8hkgF7AFP4Kk1ZvBgC6P1H9Ojn9wbd/NK7uRbi/av5VuVkAkf/aPg0JFHOw/vi/apfYhDo/eL9h/BUGIf52vsEDN4ZCPk9A3bqA8vS/PH+kS8tlBgC6P3oOeUaLghd/vLZOtFVBsP7uLDeBuL96P2FmgDb4v3i/b4U0sIoA/H+HEwKL+L94v0VOdJr4v3i/RZHzUHJ+8n7cqKRLx4C6P3vvZ7K4v3i/TXYqADL/1H4sD/YS8n7w/ubMvsIDwGp+YgzFu/i/cn7ZVG31R4C4v3SDcImAvlHAtY9i9IeAuL9uGDFIOL94v0Q6qoyMgQT+fdb8z/i/eL9MNVobR4C6P2nHqaTGALi/RAaLuaU+oP6v91KBBIBnwdhNaLBHgLo/Zdn/b4YAuj9rQi/1DD3mP414n3pegQD+sraMf9BAFD4YKrnquL94v3hEloOefshBub0kHno/eL9azHSFrED6Pg9avEj4v3i/U89TVTo/cP7ptVu5rQDMfr9Fo/Jyfvo/Vm8uszo/eL9D7eBo+j96P01GuQodwZK/PWdi9LD++L9xd65ICL6hvrC30BhHgLi/YA+Hxfx/tj8sih5tR4C4v0x1OH5MgFW+BEoNe7i/Kr4gNT390kBWviQ+oA1TQNFAw7PQN1oBbD6ljQPNMn7w/tTNLunGALi/eU+EA8eAoz3UhgjCV79KwfwHpHy0/z9+AvAhZri/eL9Cuf75636jwU78jAEX/3A+CFRB0bD+8P7ieklI6v5AAC/7FfmvfljBBPTm14eAuL9xGoo5xgC6P014nI2xAQrAjMWPlPi/cP7B+4wUh4CyfuCBZIAZv6nB2sxM/HD+271dsXQ2fH+2Pwy6nHADwHS/Iv3pt6G+NIBGTAjX+j94v1aItOkHgLD+38i3BY0BIz5tOxCHz75V/x43Yn+q/+wBzop1FTi/cn7PD4uGNL80vx7QFTFHgLi/QVdC+UYAuL9r+eCUx4C4v3zj9jz4v3i/Se0IdTJ++j9sy++FEYFnPiRCuCXHgLi/UQG+iV0B6P+d0kyO+L94v1gqkOo4v3i/c90IfkeAuL9O99+h+j94v2q/C4fngeqAOrqrC4CCPYC/R+54fX5Kfv20NOk4v3D+9cmXS+1+ZcB0yGvjxgCw/sJpE8YHgLi/VveoBTa+4f5uS2YB8UAOvhabLrMHgLi/X3T/s+P+ib9xta7SR4Cw/vNDsaxHgLo/YWa8EgeAuL9FK6rFR4C4v3YqZLl4v3i/eqTnBTJ+xgCR09N1xgC6P1rDkYuEAjQ/ZGyMFI9BMn7PWrIPOL96P3hIuxR4v3o/dsZBvwDAZIHxEVu0B4C4v0a5oBFHgLD++fPNmUeAsP7uLDLqOL94v0uFQgT7/rHBYgsm+EPAQAAf/Lm8X36RwX0JITfvPo4+qrbx90PAdL8770Q6h4Cw/uW3HplGALi/X5c8dkYAuL9v8qILA8B0vzbZ9jOyfsYAq3LhiUeAuL9LjJ7J+X5Iv8zFvywHgLD+9QoytQPAfH+wSmUS+L94v3R4BfK4v3o/Y7tkwsg/GP5he/A09wGZ/0cv7vVtPjB/VJZy6geAuL9Iq8cJxgC6P3G1gY4HgLo/R9DOqweAsn7C8AyOx4C4v1y48YNYQPbBhgpGjfS/PH+jelO2cEGMPxaR1TFGALi/W3J9O7Y/Nj809zg33oFL/toCm4v9Qd6/YXUSijh+Sr+1uXrxsP7GAL3q8rN4v3i/Z96IxXo/eL9e+yT9YQDMvm8VyTwGALi/V8ZWZceAuj9Yc1h4BMDZPq3zoji8f7S/MRFlJseAuL9ys254+L9PQT21ysvDwHr/nPhMc8J/VT/qgSX+BAGmQT9vgfu6P2l+RZsFTnD++L9E9M+Ux4Cw/tpI+464v3D+2u0XWMYAuL9NMxLRhgC4v0o5yy56P3o/ZPlxc9u9S4DMBY2Gc8F9Pp3JdToOfz7+Gw/5T7o/eL9rcthNR4C4v1TAJf5pweJAXzcIu5+Ayf5DSO5GfoD6Pni7fIGDQMAB/M/VaAeAuL9+ieI53ACAgXLWPwI4v3i/UrY0fyJAFX45LP6ouL94v1sZADbHgLi/ZdntLkYAuj9xEXglx4C4v2jTMbWHgLo/Qov/ZkeAuL90g19NsQCCfoD92EHwvpk+qLB1xgAAMP7rwwFXRgC6P3h2MQdNgRjBaLBdpno/ej9QvJGQVUGw/tzLY9G4v3D+2H9V++IB+z+RBKY/93/YfhYXopBw/vi/Zgt9REVA937ZVEJVOL94v2E2HwE7v5j+GE1/ZkeAuL9KOcxYBgC6P27zFm86P3o/R8a0/8OAKMHlBwZ6Wv7y/lAsRU5HgLi/dE4FK49BOL9ydvfJA0CMgMq5HHwW/y5BngIQ+zuBk0DDiayTeL96P2FQ57RDwG6+ndJ3aAeAuL98tk3QBgCw/sSSdNNt/q3+nsbCdeq+cr7sAQzM+wHe/+wwuBsHgLo/QY42M4eAuj9oLPJ8sP74v2vMdNG4v3i/YpB8wweAsn7BjgF4OL9w/uVAXJ3GALo/UHWo/5KAF34G8j7NA8B8f4owsOV4v3i/WQep8bD+wAAUc6XkuL94v3eBGYCevz8BtwnpB9r+8cFOjDf9/L+Ivk9RWrZGALo/RReQDzi/ej9vTJZvB4C6P2eR2Ysyfvi/fogaSfqBRD8+s707gkBuvp6kAfu4v3i/S8CQNahB3cAj8laRxgC6P3FILFy4v3o/dK7fazi/ej9Aba68eL96P0P3MbW4v3o/a8xRNvi/Yb3KigXyh4C6P1CzU89HgLi/aELYeX1+PL8C8AsueL96P25vn+6yfvD+7jcJtJGBZz4YKo6KR4C4v2WFJnQIwZyA17j3vikAX/4nJcYMMP7HgIcAUHqpAewAPg2F8oeAuj9LN4xYB4C6P2I22Y64v3D+wkcB9huBNYF8rSjTB4C4v1AYX834v3o/fLZxEUYAuL90iSEKoj5YwNC8hUcKQeBAstY8z/i/eL9XwLNK1n49v+a2h0uLgPx/ufaxg07/dT4YBzmEQoEc/lpIymdHgLi/aAwPaMeAsn7bxh0Gmf6OAVKu+EiHgLi/VOw+ERJBcP7ANta+4wAVPgi0fn56QA7+HQdavWZ/b74mPKs62gG4PuCU7Uf4v3i/Z6lUqni/eL9Ci9oSOL94v13HYS42PwPAYMCfCaMB17/btnpFV/8Jfk3BlwRLwdm/S73xPc4BWD6Yi3YID/6hQES+MRq4v3o/Q3tpdc3Byf9HmjeBh4C6P15HbYUhfs1Bg7jtOQ+BV/63iuTwB4C4v2GLYoJ0wA7+C5E82Ti/ej9rcvqaB4Cw/saC/7MbvUAAK8x50zi/cn7YBeB5636cvot4Br9cf+gB0cqF+fD+xT43MXSax4C4v1xEU2yHgLi/VHtPBk5BnIEo0yBox4C6P078X/YSQeu/dsWuy0A+q0FIq8fQxgC4v1AsSHU4v3o/YDVZilI/vb458+ItuL96P0/Cp0a0vi9AngkzcQeAuL9r+cbweL94v2z2NzltwO1+W3uVczS/PH+lfLH6JsGLPwC/XT8+QUK+3naajEeAsn7JvwKCOj4SP00F5jjAfol+038UhKIB0YB5/U9LUX4hP6f/kTgX/hjAAdGbU3D+8P7EyS80w8BDwENSz1F4v3o/asbqRpKBZT6oO4qDVP76fkhr/K04v3i/a3u+c7wBnv9RQSjK3z4VwGWWSe0PQTJ+5LzxiQ1B1cC+ceXkuL94v3EGcHY0vwPAbUSlSGeBlD8QIwzFhgC4v0rKKRa6P3D+6/gjfHI/P0GraZc2Oj94v3EAosXdPgaAfVNVlDD++L9Y/Ya8j4Gp/vvA+UjZvjkANEQCQfdAuv4BjgiLOL9PQTczIHP8f4uAwVd5LMYAuL9z+Wq2OcGTvt8KQgVHALaAPbr0xQ8+uv6a7Spr+j94v2RLWr4zP4u+KpflrcYAuL9Otia2g8B8f5+Ke7xbf10+LonTSCFA3//b6sv+uL96P27p+oQHgLi/S8Gi+OQ+Bz+eCTfXuL9w/s9z3S3DwHS/PcvJ/by/iL5mEJHKuj94v0P60Uemfm/+9fAgtbD+zcEYR0JIw0GzvuLKJoHNwEL+CzeRp/i/eL9o0zIYeL94v1LCCEW1vibAvQTuLcuA9L8ikEUrh4C4v3949RUHgLJ+7DCikEeAuL97jPhG/H+0vwQA3EhogcH/xgRIijm+LsCfawL5ej94v3FLQbozgOGAcK62+ri/eL9NVdLRuL94v3hD5cdvgZK/K3Ledri/eL9T9iTAmj/VfgpGlTFyfvi/QjJhGEeAsP7ZSGzH3kD0/tEWLxX6P3o/b/Dkxji/cP7AhlP+CACVAdQFHkp7/lVBM3EBV0eAuj90rsIyeL94v0/9GkCLP6L+FUEheBy+N3+XWNPGOL94v3BKWhI4v3i/WTG+DYeAuL9XBAzEXn6PgWEvxFCHgLo/e+Yzeni/ej9m+F2vjcE4v1Nsnin4v3D+zYynDno/eL9Y/roI2f4D/8pnUq74v3i/aAwfzfi/ej9fzcMmxgC4v34NgG2HgLi/UafZMbi/eL9BK3PTx4C6P1zJmYzTAW0+nACTOBh+GD/RNF92or93P97QJa3HgLi/ZFUihzi/ej9fhokH9kF+/rIv/QaPQTi/bnTiQNu/0X4xQYY99MFAAXL0TMtk/3X/boW3XXi/ej9MxYiih4C4v3kY2u0HgLo/aLyid2/Bsb8fzdsP+j96P1fyLYM2Pzk+eMRYQOVAYz4q8RLGg8BnPgO3rIp0/4g+pFUikHi/eL9qxjZ5ET61vrUMEEhg/+I/YvuW/LjBBX6Q+NyNrAD1f1mLParHgLo/c3pHrjo/eL9sSGbMkYF0vwf6HruoATd+TQjXSuI+WQDOikuoh4Cw/spCivtmAbuA4gOVtOM98P7HiDhGTMFUfr0GoW/HgLo/T7PZCUoA/H+yDy1aej94v0hr1zY4v3i/UHycqLi/eL9OwjNBpH7RQYsElbpDfom+0/wN+EQ+VMDWbzfvOj94v0U2r/KffZqB/kRiWbi/eL9ZuLnquL94v16ZdcY6P3i/cBOwroeAuL9vdiL8YUCyfhQBCDjePiG/lgXyP+v/58Hi9KiweL96P2U+kU68f7Y/C4fiZEYAuj9/SZ6JT4FmgR8F/YP1PtzBkk4eP8AAKv5u8wfk+j94v2t+6n3Dgcl/cg8Izro/ej9YCP16e0Djwb9vl4+GALi/U/SPedgAjb4lhTCD0b7/gUT3i8GlAGIB1KpKAweAuL9R080zBgC6P1RD0Qj8Qb3/JgdS5YeAuL9sMK9Mh4C4v27zOk1GALi/TT0ZvepBNb5ZN1w7MIDS/n4CuHKX/TD+3rhfSm6+uL9F6U5Th4C4v09RZa3GALi/djjAvcoAqD4NP4oJFn44v+WNMnyyful+e0sRFjo/ej99iuv8Fn9jPgfkwTS4v3o/QJB7Szi/ej9Ng2ByD0EAADSCGX1xwUgBXfMIgdM//b4oSGm/xkAT/hNsk5iHgLo/a3LEOMAANL8s7LzEw8B2PzQXbiww/seAk3XpmgYAuL9sU2arh4C6P2jzz8uPQTD+5MfvNPx/g8BtkSbXuL94v1iEFwwAADi/e4YhBYrBUz6uhu7BvEBk/gkOqtt4v3D+yKvf1wYAuL9Ew9m7fwFugSxCAcT8Pj9Alcre8MeAsP7lOIRHRL7xfsSD9Xb//jx/GnSUdUPAfH+BePC+iIBZ/j46cUJ0PwW+Rf1Odp4Byr+rct2bh4C4v2L8CsGEP37+Or//dO7+FIAoc2u8mQDfvrCN3U7yfvD+6PTkxWr+w75d/Vjz8kGi/4tGynwVfxM+bvTJw+P/Y/4d8x5MjcEw/vlPphC4v3o/VYdPBCpAzv5w5X47OL94v3YqZ3v4v3i/fbwvwsNBbwF7A8a1y/6Tvw/1v2ZHgLi/TwMTujCBowDgqr2VEkFt/qIDxMmT/kwA2gMv/WwBP0F6w6qDsz6owWv/BjZrQeA/z4m9Cgq+7L7LblLRh4C4v2briTw4v3i/X4wn9HS/PH+sU20uR4C6P1LRm+rHgLi/Xwb+y09BAAAEh17wxgCw/tqVicxw/vi/aXdIori/eL9Y0OI28P7HgIPGXkSjATb+Xm1j6Ti/eL9NMw0p+L94v1403jT0vxGBV1j4Ufi/eL9M/GFmuL94v2rvREdw/seAoJTE9MeAuL9YM/2q+j96P1m4riw4v3i/ferk8Di/eL94faIOtj80vxxx2Qe4v3D+0nwNPnuAv34oLPYSz0Ew/v0LIL0m/42+IJT5LMeAuL9mEK7Sej9w/sv/9znngf4/+vGcWkYAsP782RRzhgC4v0pnbVEHgLo/RIpEfxdAYYH/b4FBej9yfveK4kVw/tMBbfV+DYeAuL9j+4Pt+L96P3ERbfVHgLi/bqZHd3J++L9fdGjTB4C4v3/3srlnQTo+fHT2SeEAU7+aCvdJzP6c/ugMHHHHgLi/aa4IB4eAuL9ARYo5ln6x/pSLTE0LgPx/opBSV3i/cn79tDWYh4C6P1lBEcmggf6/s8qykri/cn7Xj5/XOL94v0k678xcQSR/2DP49jo/eL9qflnveL94v1Z5RUROgReBqfuotaaBcX6FspEMx4C4v0jFWK4HgLD+0BhccceAuL9RyPU0PH+8f6RVCjCHgLi/ZLlaJgeAuL9KGS6zD0E4v3WPf2+HgLo/TI7VaAeAuL9RQ7ohR4C4v1B6/BBLgPx/pzhkS/i/cn7W9HFJ9L88f7PI+guDwHS/Of5EQ/Z+G39EUJfzx4C4v1wCQQtTfioAULpGhL0+jb68ctPwMP7w/v1yYsjuvrS/CQ6albi/cP7S0ZWUOL94v2zAxSuHgLi/THUYgey/lv4osgdLg8B0vxVoDI7HgLi/azwtWkeAuL9v8qxC/H+IPlgz4eo6P3D+9TQUSZqB6v5RMy692f9NviqX89P6P3o/fRkvQ3i/eL99P8V8rcHggBAsQ4mHgLi/QL4HfG5BnH8k+6UKob5hftfDPjxXvrX+gLpLDbD+wAApmhUxR4C4v0iryNfGALi/df8kiaPB4IAZVHnqh4C4v2eR+2vNwTD+2cHhW/i/ej9zRUqKC4D4v2w2vba8vdwAp0o2CmW+oj7Js18I5P6hwGQ6oITl/qL+l8TOhEB+8QFhOQfk+j94v1gJ/EjGAIAAEBhAkHi/eL9XudSJ8z5nvyZUJUmw/vi/QeWDiY9BOL9dpmVAej96P0Pt3Hs6P3o/UcMnzGN+R8CchZC+DsCSwfZqYgzWAbC++oQhkri/ej9QLEhr+L94v3ZWZPAGALi/SwkuyOQBnL96hCS66YFIwUUXoMJHgLo/fQ/GFXo/ej9LDbk5gAAyftc2BtxHgLi/e8NWzE0+QQAP91Hy/H+LgNwNjYy4v3o/TGLhiUeAuL97a+W3MP76P3vvRU5HgLi/cwzvmXi/cP72jSrX+j94v1dY4044v3i/Z6l8SMeAuL9gxkZI34HgP087Ro+PQQAABYUpmji/eL9CwwuEbf5ZARVHTTMjPfo/QopnCJn/BICsdkgCvP9l/hydwoKGALo/YYlmq4eAuj9xtbKzeL94v1Gn6ALHgLi/XMP2zCr+voDItG/A2f/MvgAWE89yfvi/VpHj8kYAuj9dr6Wt+L94v2lJskDzgBn+NUhLxJuAyv5EA83QDcEAAAMm383HgLo/QTS1j0YAuL900bu4h4C4v2tyy6i4v3D+89PKijo/eL9Lh/bQuj9w/v9HPEsTfr2AXQ0t87Y/PH+oAvrQ+L9w/ufVbPeHgLo/bjc1kQoA/H+Jzgr19L88f4jvVwwPQTD+34wl/ny/iL54iUb79ICGgcK3qLI0vzx/jlO2M4eAuj9B+5iNaX5q/mTwGpWHgLD+wtiJzHD++L9FRTSlhgC6P3hIjCwHgLi/f8k0mvo/eL9k8CnQx4C4v01V3j/4v3o/U4v5ycAAMP7C/TjFFj5R/xBECc4ffYPAZ7K5I7i/ej9pd1zUh4C4v0SHaI+6P3D+7FNrPAeAuL9EPP212MHC/6US8LfHgLi/dPJ58/J++L9YhBvhh4C6P0BtvstHgLi/fEjyZoeAsP7yQeLKGD4gQGzWwNPhveM968DGgqX+P4BoACbJpEHpf/bZ7/DNwTi/djOcy0YAuL9771Qm+L9w/uFmgfu4v3i/ervYQTk/bH4l97gD5r8Gvmt/jPMdggAABb9txxZ+E//LRsiItcFyPo961UGzv2p+KDUVu3oAmT5VytSWeL94v1aIgqNHgLD+/i5/ePJ++L9ezxCFtX3ogF0CG8NsPk/BHIfnsp0CB4Cy/nTLS34HP8+LpkWzPsLAQ4moWPi/cP75T4qTeL96P3VAJG/KgfD/7S5ccfo/eL9//mJ+GAG2fuNOO+YHgLo/fMTLC999g8BH+A9QPj6DgRU6jCw4v3i/do0QLEYAuL9CxEVQNL8DwGG+7jvVAcH/hHFlanJ+8n7RDNkxh4C4v0m4JvsxAOL+eU+S5YeAuL9iNsBtuL94v2muPstHgLi/WEnHjKl+bYA0ufDPkYFLgMOJie0HgLJ+5PAFZfi/cP7NMyItuL96P1DqN/h4v3o/f/1RflABJz5j6TrxuL96P1LRiy5HgLo/fvz0Sxb+B3+bfVGn+L94v12vl7m4v09BHLHBjgYAuj9cN83FoH7w/kjJVntJQP3BmXUvugYAgAACMnKJeL9hvdp5FfjmgW7+jI7HAIeAuL9HBGq82EETQboWoytHgLi/bsQQhp0Buf7LkSW3B4C6P146gQpzPmd/PnHHKri/cP7d/PLHIr6Af5T5SwZu/pm+nH3nhum+MH9SNIlyzcE4v3Sa5wU4v3o/dv9YPSfByH/SE8uROL94v2A14bjtAMx+nA2EWfi/eL9EWdCzR4C4v1H/CfUu/hUAKsVy1ji/eL92jRGxBgC6P2SPS5Ew/vi/XH4pQjN+Xn7G5y6FhgC4v1G6ceM4v3i/bTeD7fi/ej9VMW31eL94v1yRKsVw/vi/TopYKoeAuL9zNu+K777pfrVuaLt0vzS/Pstj6QeAuL9e+OC7MP7awaL0oZKHgLo/VUFn9FO+fL+XY473+L96P1nvV/04v3o/YHIyDweAuj9vHyzA+L94v0R6oLWq/kYApY0oDDJ++L95LPaNB4C6P3+SdQh6P3i/Z3vF6Xi/eL97FFj6xgC4v373LDJDwHx/iGvGubi/eL96vR/128HOP5S0bIFE/86+M9PI1/o/eL9o3FTD+L96P1aIja1HgLD+wY4ZKEeAuj9zhwZMHQI6P11O1jhw/sYAqa48SMeAuL9IdSYQhgC6P0hrxPT4v3i/cEpZVHi/eL98RRe0yL5kvy5NGbbDwHS/HA9Gu0PAdL8ZMaRLx4C6P2YIx3eZvqL+rFNatkeAuj9JzFTNOL94v2SCpdn6P3o/fIbc/k4/on4aSO+QOL9w/s88w8qsvi4/ZUm13Di/cP7JPBabB4C4v17ww80PQTD+yQ682Ti/ej97xVDJZIKq/n59Wzs0AZ3/BTpL/dmAsP4qdTLqOj94v2F9MIngPjw/SMSSPXbA6IGLkTvvR4C4v3L6xUY9wXJBKPs5QmJ/Cr5FDJvL7r68f6V1T7PDwHY/OL9gaPi/ej9TjXjErgCeAdF6BklzgMu/5IKfU7o/cP7PD6LI/H+0vy2BncEd/saBq5WnqUeAuL9PUVxxxgC4v2jTIr3HgLi/Q8Zh9sB+sb700Y2DeL94v3PHNYL7gLw+KU1+DbD++L9EPJu4Ob49QIvEn8BzABm+A1LtlLi/cP73VAsuR4C6P3f4WVRGALi/Xm16FoeAuL9qSa52WH/vwFEMwNP4v3J+w+3/ePo/eL9BOLzKYb4Ufzq66mv4v3i/Q+3lrfo/eL9XY5TNB4C4v3fvCze4v3i/UdPMLAYAuL9gRlW09L8w/s3DVM0kgqr+VrvXj7J++L9hW+DCRgC6P2C9XXK9Aac/AQmJBXoA9z5ZMYUruL94v096QMIWP3b+JngyB5g+sP7gUUWR8n7yfvq0837AwFQ+NkRAPAVBbAFSQTiHo4H1f41GoTu6fuL+crgls9DCH/9285c56EBmfmiwbxXGALo/bFNs94eAuj9uLC/nuL96P1Cxn0i0vy6+rTeVlAeAuL9JcstlOL96P3a4TMZ1/pN+o/uvFceAuj9ddxJEY38IfnaNEfS6P3D+y80G+oG/2n7KyLH3C36x/qwws0c4v3D+0bpNSv0+NL85cGoUTcEyfs06rEAd/9b+Brs6CmYA1UDqB58c+L9w/tSDbj/CwC6By/xSPMC+8YFBdSNzMz+D/tr56U1AADD+2YsDibi/eL9osHpNRgC4v3jVZVSxvu3+pf4evYTBk77MLBEMx4C4v1eN+LRDwHY/GjE5PgoA/z7WiJxlB4CyfunQzYy4v3o/ScxYQMAADD5qorx2R4C4v2RVFM04v3i/b7+zvvqB7//6S2nBbYAOfiC6SIdBPos++dMfBvJ++L9OU6uVuL94v0a7RA78f7S/C3yUBlI+Uf8CMmxneL94v07utQhHgLi/Zw5osEeAuj9Yr+T7PH+2PxaypyXyfvD+9wdUBhbBm71YM/rxuj96P1w4driJQVZ+pCkKigYAuL991suH+L96P1RziXL4v3i/YytbtDi/eL9uYuoHh4C4v3zj7rx4v3o/dvq0pbi/ej9OJ7IPB4C6P3vDs/6SQI/Bz0gcZQeAsn7vVfwSOL94v3U0Cwb0/wC+iNfwroeAuL94yMR8Tj94viPyfNkGALo/ZgiKh4fBhb88BhVB7P9RQeLI+cnLgPi/aMgJjEPAav5vQ2PpB4C4v3jVTjDw/seAi4eBCww/G4FighRMPsGbfu+Kj02MPo++yIssRri/ej9cfrlEVYHHgLx9d3pAgf//Ok1Qkri/cn737zMMx4C4v0oMxEi4/oMBMfxmvyvAXP4/klzLej94v0T0+U+HgLi/W9bebUeAuL9Axy7px4C4v1jF5i+KAPx/qPqtvPFA2H5/CaaE9gD0vnzG+EdzwXv+qX4UtS7+FgAikFkxh4C4v2+9b4VDvng/Lr6jSti+EL/edpPPR4C4v1EM7+eHgLo/SAXqjMPAdL8kOHOFHD7z/nb6tq34v3D+40m5fCFAjcH5T7LqB4C4v3sUXXjGALi/Wy7NuHx/tj896uh5uL94v3wSNHgHgLi/bA/7jrJ+8P7tA+H/jABhAdnvXlXHgLJ+xfK7ger+W71VGdXK8n74v2SLyg/4v3J+0CMxfsYAuL95cFKEwAAw/t4p9RUPQTJ+4Yl3VDi/eL9gy6YQuL96P27DQAZRvm2AxP5JyZ8BzEB9qt/XBgC4v3DlWrZ4v3o/aO/NNUVA3wGd0l5V+L9yfuEv99eHgLD+9LRH/aKAVP4BV0NS+j94v079LPqsQZX/Ka4uGAeAuL9+DY/Lh4Cw/vlPizeHgLi/b9z2w/i/ej9N+hds+L94v1GxPBIGALi/V2zM/Hi/eL9dAh6ZeL94v3ipRIdPQTo/fBBbiHx/tL8/kkd3RgC4v2Z7hjiQPmzA56lp0MeAuL9lllXK8P74v22FNbvfAQtBlpHWyLo/ej9RfrUMgH5Rf8+++iFHgLi/evG3isYAuL9IMbPKsP7HgIcJ6aTGALi/bHe9fbt/WkH1bJ90eL94v20lPwIHgLi/TYLng4EBk37Out/5x364QQSzNnVDwHx/rS5qdTo/ej9Sf1E6qIHQf+Z1QYNn/2f+BCSEvji/eL95siV1S4D8f6/w5mg4v3D+1m8z08YAuj9rlZ89h4C4v1ZvBrm6P3i/a2mUPMYAuL9uLBKu+L94v1E8TEhIvmf/OvoKyjM+Z38o0zoWuL94v1Bv8EpNwTo/Smdj8ni/ej9CXlx7B4C6P1jJ3AL9gKD+JPnjtc6B9P7b1u+6B4C4v1OCjXaUPPi/fAcccAoA/H+1Nzv6AkEgvmp+YytHgLi/d4rz/4AAH32isTaNMn7GALBKV2zGALi/cg8770YAuL9dQ1T97sDogawFgK2L/6e+ZraBsLS/PH+nxnVMTEErv2CU5Um4v3i/Vcg5SD2BKD6aNnB79AC5fjvmFpHHgLo/eDohLguAw8Bpd1R44oEfPlkoexRGALo/ZAoaSMuA+L9jR4hE+D7cwakJ9mpGALo/ZIPrwDb/5wHn1X9vh4C6P0732u06P3o/T81DOzS/PH+VurYFq4FHgVn4jRJq/kAADwuwgGYADb42QR76GcH2AGPpJ3v4v3i/QlUqdQeAuj92/O938L4mQJsE0W90vwPARj+EtS7+FMA5I49IBgC4v3AIq/ga/sD+me9g7Hi/cn7tkR0COL9pfkNcF8Z6P3i/f4BNCk7+GEANMzIPBgC6P0gHg4m4v3i/YYlJqYeAuL9Lh8OqRgCw/sHCBDkrPi8/YwecOCE+o36AFil3cn7HgLTRojbHgLi/U8NGNvq+CT9HitfCMf+5gc4Cmbq4QZLAxU5H5MeAuL9XhK9vNj8DwGwE6U80vzx/gYMEyeZ+EIAPSDerh4Cyfv9455HHgLJ+5zdnvw2/6cHhL9ds+L94v18G+iFHgLi/TvfXWMYAuL91bK+6OL94v3uCx0XSfmiA9K7wt/i/av5kQpAsR4C4v1gqm9bHgLi/ZwUSmvo/eL915uiwcn76P22Hw1L6P3i/asLleL2+Aj9SeBAv+L9w/sLYsK6w/seAr7ok8Di/eL9TNAF4A8Bw/ua2nU0DwHx/sEpt9UYAuL9fyJyCr79UAfUAokcYvj8AIIRp9Ei+ZL8hh7Fzy4D8f4f3+wqqPgQ/Pqiqa/i/eL9ggdnLUL4bwEC/wbR3QaFAPgF6+3n+Dn9CVRLRuL94v3dD3r2Gvxt+WhtGTDo/ej9Q6gDHB4C4v1LyWMQyfur+Q+3VaDo/eL9k8Aly+L94v2nz+oJFP+Z+O7iG3EeAuL9I1+Fvx4C6P1CzYW/4v3o/dvqhb/i/ej9yfKOu1sGw/u7ScbWPQTo/Z7K13AeAsP7WvbeMpz48f7mIy7ia/sD+j39wN1U+JYA7tapEA391PipAZf0fQevASgche3P+4z5ENvxBO/+Y/iDFJsjZPlaA/Hj3zP+BbsC3P9eCIn4bwEtPQzsKAPY/O+9Uc7i/eL93MV90eL94v3Su1MPHgLo/UQsBTHx/rT61PZs1L34eAAOJve5HgLD+wdGSeDD+x4CZwfLWOL94v243abxuQIJ+e7iwE4eAuL9TxgVvB4Cyfu8CGIgcwcT/gfuwazi/cP7Reqe25cGIfxEMwvAHgLi/Wj5qv4fAUL4a7SuVhgC4v1ONVsSSP3F/F8haxjQBPz5S8xgBU7/9vibBsg8PQTo/Wu02M7o/ej9NKfnquj94v16GFEOO/yxBtbgd9yHBsz6gAUlDAr5WgMyO9o04v3o/VRCHCfJ++j9llm2UsP7w/tzD1nqEAalBDSnuszo/eL99D/7Lej94v1q5a/8/ABv+JUBF3oYAuj9uTtF6R4Cq/mX6uU+w/vi/Z9V7Szi/ej9rjGxnRgC4v0sNlrvAACM9wc/SQzx/rr60A50Nqv7AgICkdTX4v3i/aInQSvNBkL+fO+HAq7+g/ivz+3bn/+6+sYCKMJ99gAAtyZtyfH+2Pz3uSgTAAC0+m8IPxuu+FICApG1Hx4C4v0UrjsE4v3i/ek1z0/i/ej9jtr5Eun8A/lR08rbavulBOElLA8PA434RkF1YMP7w/vCuqQnHgLo/R/uN+9jBZn6A+Dr008Ej/+23Q7ZUfxWASUcHzwuAw8BzQ7Onx4C4v0kxAMj2Pzx/mqtrzgPAbT6+DZvW+L94v3WPWYs4v3i/cPmOjCc+NL8WdQCEXz9lvgPB3z7gwO+BurwuBIZ+jH7YfHgB0L8YfmQIVk54v3i/dAFBYji/eL98jIOEYQBO/gJpAG24v3i/ccLnCQ5B7T9DOidEF374fl5tRReHgLi/WBMFRTD++j9yfX0zCgHJP7LBL4ZhviKASoGix58B3H+ThhuMlIGjP1U+ZwAff8u+Fv9BYgeAuL93N22+sT+mAdxERtx4v3i/ZLe1NDx/vH+OBucOT0E4v2Bo7oWHgLi/eL9aG0eAuj9i9I2teL9w/sLA13/xwDRB6Awsk3i/ej9q71mLD0E4v15tbxXHgLo/a0IJtJO+fP+v8PFo+L9yftHy4npLgOM9x0noj7i/cP7nykbyPH+0vy2RBv04v3J+3oeCtbQArEE0/CNJrr4Pv3N19gLrf24+MbVWB54AN0DTz2PpB4C4v1H6t788QBk+LiwHEweAuL9YBiD9u0CDgeeLy8u7QWAAFpHosEYAuj9MOY07ar7Swbj3zjKLgMuA2VRUzTi/eL9Lbkz8eL94v2cOW7QHgLi/SIzYxfx/tj8mVDeK8P74v2kzOUITv/2+Ka4y6ji/eL9Hc2M9bz8mPqvMc9P4v3o/c8q3ivi/eL98zhD1A8Buvqc4efeCQbX+uFHTmLo/ej9aQHeMMsG0wBQ4jwnEfvK/EL5fjCDCS4Dwt+JkeL96P3tLBvBGALi/fqiedri/eL9GTCWtxgC4v1HGUbyhfwr+d1QKAzi/eL9XQv83Kn5if2rFRxM4v3i/YnwSxuiBs4Df9+rOsn76P20BoXrNAenAmFaHd0YAuL9G3GOEx4C4v24sOvG4v3o/azwb4bi/ej9O98taRgC4v1J4HaZ4v3o/XYAxitZ+Nb/w/3lAsf4v/x5tWSh4v3o/fbXPuwtAwX3ZA0dHOUGsvwR/a4Xafha/4ocHrgYAuL9RDPsUeL96P23JhzWDwG6+vz7wvRbB9L9UxIIH2v56AMn4G4o0vzi/THxl++xBdv65GMOJuL94v0o95/uHvlQA1BLDibD++L9315j68P7HgKjFHr8FQGZB5lQ6TXD++L9tvZWCvL5NfstlMbW6P3o/e/EyUMuA/H+/ud+C5f8K/l+MG78DwG6+ugCM8x2CAAASrvvveL94v2qFIIr3Agb/f3jVaDi/eL9lOTv6m/7MQYizTQeOQM1+IHIaJji/eL9kgpEWOj96P2kJk8NCAOK+NWysigeAuL9pVqKQcn74v1rMbIow/vi/ULfH/WI/UoHXj72qx4C6P2j8IMVx/mU+0rgByK5+Qf7gaP9vuL96P1/upbcw/vo/eAUHdY8+Wj87jonMcP74v2BC20np/iOAprRogey/kj4HEy9MuL94v30P8Rq6P3o/c4qWAq2/uMHUPPlnOL9w/vKzcGs4v3D+yKv6TUYAuL9kwvj11cHIAI5ToYl4v3i/U4utiBc/or/g+dpKvT40vyEv92g4v3i/cnGOO8uA9j8YEx0sD0Ew/u0lHz24v3i/RciC8DJ++L9T2JsP+L96P1LRuU+4v3i/T/WUHAeAsP7aupeJgL54vwu+3oca/jN/sbW3XUeAuj9UzQPtxgC6P3+O0jZNgQoAwIiR/NJ/cj4RxLn7EEFiQWiGYbNPQQAALun4SIeAuL9WCkV3S4FDAZjJpjqafzi+DfolEseAuL9Y+t2meL96P3/JHC5GALJ+7FN6TXi/eL9xelp9SYDDfkT0y7H4v3J+3U0BxoPAZz4TPxPPej94v1P7EU6RgUoA5EX4wqa/NcGE9OTwOL94v0ErTTM4v3o/b0yVR3o/T0E/yRzLej94v1wNmuPHgLi/abggUDMANT5cy0ZMOL96P33q8ny4v3i/b7o34ni/cn7N2XwSMn74v2+QDopw/vi/Yj1MUkJ/VEEjA0AEDv6DQXC/UUzAvk8/17LN/J3AgP6/Ajzjx4C4v34uT0gyfseAqNMm17i/eL9tLmrmOj9yftdYzvfHgLo/Wsx5cE9BMP7YQ8FGIn5JQS0uWNDGALD+2b+hPnEBwz/BhP79jkD9gYAF7gbI/rsBIr5ButPB6/9uTuRL+L96P203nGU4v3J+87pxeiD+lEFj6QowuL94v0r77/+FwBl+BgX2AO+/oYH1j1CzR4C4v1Zwz4nDwHY/GbiSrvi/eL9pS7j39L80vwpJKX8a/9P+Juusk0eAuj9p+IJDPQCDQexna4xHgLo/T/Wu6fi/eL9tBFgz4z3q/ki1IGj4v3o/QStihweAuj9dDQjFSgD4v0tlLoWGALi/XAvveEPAdj8fugo6vz6xAVw0Qr4iAFS+IP/WzP5+BMArjEhrxgC4v1SHDwWPvv/BYDtYKri/eL9+gIe6I0HEAHS5+bIZAcPAZLlhkoeAuj9Ggwa+g4DGQcbwRPT4v3i/bDCaEgeAuL90ru31eL94v0jOvarGALo/T4BC/dxB4oBqxjt6Pz6KvoBZi/64v3o/WE1nqUeAuL9wg75Nb4E2AEKL7iwHgLi/Y/6gNaVBw7/siiOux4Cw/tgzxfK6P3o/Qre+s4PAff+VMU2Mh4C6P1CIcjmjAQkBlQ7hh7x/tL8ZMarOh4C6P16ZQvAGALi/Y2I3+Hi/ej9RTptydj86/4YVRxM6P3i/SIzzwUPAan5LZQo5+j96P0o5QEsGvsj/QJB5GPi/eL9JcvYzuL96P3VAz5MLgMuA7hgwQQeAuj9bAMqz2n3OvzyHejV9Pg/+t4rVyvi/eL9pM5WILUEygCpr3NSHgLi/cMHPv0cAlAHRhfs1HsGQwRPPUq7HgLi/Xa+AkEeAuL9gJVPPT0E4v3VshhVHgLo/aNMKiji/eL92anlGRgC6P2uVpPAHgLi/dmpPUUYAuj9SeCiweL96P2nF34wgwnS/Eznpet2+ycG5udS2nIGr/v/0Oz7LQAs+HHs20IYAsP7qecfFAMFxgXBIEcHuAGA+CXLPUUeAuj9fgMm9SgHyQJy5DD1rALM+IMKWN+z+JP9p0PNxB4C4v2IOqES8f7S/IrEANvJ++L9GNjG1h4CyfvUVDRJyfvD++oeoR5QBpz7ki8Y2OL9w/uB3g8I3AF3B///jTgeAuL9Lttw+eQAXfjhR3a+HgLi/Uwo7M0uA/H+SrsowuL94v2sBhIz7Ad2//b8lc599uL9QODTAuEAmQea01psHgLi/XIRouKA+eP7Xuy3Ed36WfqkBDIXkPirAdD3yBPG+Gr9ikHw8OL9w/st46/dfgZu+xelGTAeAuj9tkQcJ+L96P028ujNIQcL/kwoPScPAfH+/h3gQNL8DwFO4zgGaP57+MIM6vsxAmkH4x6ABCgBcfi9Mh9D6P3i/ZLepr/S/PH+wuJ44WYFl/oeuF2z4v3i/Vv/7hRT+CwANdpJ4Oj9AAC596brMwdW/dMhzUHo/cn7rO//+vsBqfjJ3SIO9fzw+OIpRCwoAw8BZiyBox4C6P20NpUmPQTi/cuok8Di/eL95T5XK+L94v1wPbTlDwHS/G7QIdTi/ej9Vyu5O+L94v07NzRJyfvD+75ALh/D++j9xrFUxej94v1mLL4UHgLx/gEzT+Ho/bf/1ep3C0j8WvkG5wzwLwSO+ZhCebUYAuL9g906MEwFLgOLy9s78f7S/ATz8gVa/DT5yBcsuR4C6P3ECQjz2AXYBN+8TPweAuj9xOJrAmj/V/iFMqjllwQIBwVdXj7o/eL9oOSl5jIFn/qKQbunHgLi/doJjB0+B4z94/VsMBr5SPySL4044v3i/V4+68YeAuj9BK1ds+L94v1HADHWpQcFAEkxc84PAdL82QiCz1/0uvqL9wvA6P3i/V/jB+jWBEz6W9Gw7kYFffb0x9YKz/8c93jzh/RgBaD6nuInJ1wHjwJc2IJTHgLi/bbf1db0BSj6OinzP+L94v27p9E4HgLD+1sLlCxY+NYBKMKMXR4C4v0xDaQB5/6mB1fac87S/PH+GinY/eL+sQYNS++9HgLi/dAGZA4x+WUDOtEczwAAyfukJ/K0GALi/VUvHhr9Afr4itZEBhH/aviWWfarPQTo/crNXFUeAsn78EhNCh4Cw/shr4/J4v3o/Ym2btDi/eL9Mr7zDAAAyftbIljoPgRbBgklrRbzA+P5hh7oLvH+8f6uMX2sGALo/WAJne+e+cz73wa1ROL96P2xTZw54v3i/YpBg7EeAsn7a7QOJhgC4v04G/g2PQTi/bPXcRLL/PD4P9a0lOL94v3/EjYI8/wMB5ZZH0PD++L9jhMDT+L9yfsGD24E9/1RB6QCgaMeAuj991ujTOL94v3i8zIaFfmr/AG2Eh0eAqv5yTJI+n79xPZds7DC4v3i/Xj/iZEYAuj9WxeK4N35cvsPIkAb9wPl+f/iSNQeB6T7t/xp4GT4xACw9tQAA/9z+F/P9fUeAuL9cd7t7xADLvmKQUq7HgLi/f5u3+Hi/ej9hgDx2LAH3f8Btsma4v3D+8fGUgAAAfv3D7fZqej96P3XwCLiAADD+7un7FEeAuj9tu0SE2b6z/pUO3wi0vwPASUCPvrnBrEDWkeL9xgCq/nEagjJGALi/UfLdDQPAdj8At5nLcwARPkdJ2E14v3i/UgF37weAuL9o9lK5MUDvvn8CF2zHgLi/SAeG8EeAuL9PivY7ub8uPiDLvM/4v3i/RU5SrseAuL9btDUVB4CyfucE5vqd/qx+g0stx7KAmn9sZ13SR4C4v0PHKXdAfrF+4eoLDY9BMP7GNi8JB4CAADjKfrODwH3/gfsQeq9BeX6obo62A8B0vzzP4GjHgLo/Ungmq7i/ej9QyVcMBgCHgKj/jMAjwS8BPM/raYeAuj9tvr4RB4Cw/shD1jeH/mB/B9DhwDi/eL9Rp8NSx4C4v1vW1/0HgLo/exR8lbi/cP7VMVU6qX5kgoeuCM6HgLo/RjYVEI9BAAAIdTLWBgC4v0976UAV/9t+AcPJedu+Qv8OtguGA8B0vxRGv0bhAXP+uzNV9ouAw8BW/1Eg+L94v2yKGBM4v3D++eqZuLi/eL9wdg+zw8B2Pzu4rVpHgLi/T/WGFUeAuj991u/wx4C4v3n4JYGqgF2BzsyICO5/WgEN+jLqOL94v1PGOvGWwbo/UgFa48eAuL9ZKFzLRgC4v002Lz+KQBR+M9Pip8YAsP7gchLRh4C4v1A3z7uaQNZ+QOfYTXJ+x4CnDkzFuL9pfnK8SIkDQfJAnEeGvly/oT4pd2Wt+L94v39mS5EHgLi/ZjNCCBx/1D7CaQs3uL94v0NE3rxjAQfBi/OE//x/pz49Rdv6xn7I/pTNOSzGALi/dQO3/Sk+8D5ZMainOL94v1j8oA+LgPx/oPW2CYeAuj90QViNZIKq/nh03HaFwAiBuuh1xgeAuL9upmrOjcE6P3aWYoc4v3o/XkSReB0+ev7589ds+L94v1Y5HUPzwOhBrTlN7zS/Pf+D7eNOBgC4v154DkT1vuJ+Sbo3/pTAX/4Cz073zcE6P1Nsuk1HgLi/d4H99Z+B4QBLQ8n2RQH4AIwUjTMNwTo/c0GV954+Gr+Ve6WIsgGYAOMrQDb4v3i/a8WAuq3+nr6vDXwBn8DIPkw1aXdHgKl+Yn7qRRr+OL+puSgNygD8f6S5eXB4v3D+3Ih/uJj+q76fawwsOj94v1zLe+YHgLo/euhP9bo/eL9ixNU7twE4gUnHN0EfAF5+IEdduJ4BVcF9SO6+vD+W/ghyjX1ewIE+hfKgcjo/eL9xMhv3gAAyfsowna+4v3i/Q4BZVHi/eL9rct90eL94v3XGP2ZHgLi/dwScSRh+VUDCMkmVh4C4v2Y/Onsd/g7AaEcEAFoAFb4fSmGJcP7HgK4K2wEz/7nB4ytwrri/eL9F+AC/97/owcm6sf+GgBT+HnaoLPi/cP768Y7BBgC4v2Bo5UmHgLi/Za3pCceAuj9NMx4/xgCbvU/GiUmtvmT/pmgBrvD+8P72M6CUxgC4v35x1HO4v3i/VIt1N5GBfH+4JeA7eL94v2A7eFHHgLi/fgvpBgcAzn7LAGBzpr2gP6n2Qof/QHOBLiwgwkeAuj9JlZ9rB4C6P0UIjcm5QJl+q8MRIMYAuL9a4+I2+L94v3mIsgkqAMi+jyVZ73i/eL9G5wly+j94v2d7wyb4v3i/fg24JceAuL9FsouRB4C4v0CA4PqjAddASXuGvgC/QYHrzH/SeL94v190aCO4v3J+xSudAgeAuL96TWa0x4C4v1ZvBwC6P3i/d/hEWcYAuL9LyYtwC4D8f78YAdGw/vD+5Y0wjfJ+8n7JzEmph4C4v27AejTu/hTAO+9uGAeAuL99SEw1QkBAAA9yAghPQTD+zu67FEeAuj941U7N8P7yfsQ4126DwHS/O0s1j3o/eL9Uqmz3uL96P3ZBDjwKweFAmkcrzjS/PH+Gd8byNj88f7dUNjOHgLo/Ysca2Ti/ej9BhPkY+L94v38LG0dZP79BB8ImSVkB1X+jV0ZC+j94v3/JNtC6P3D+7oCPAG2/CYHEWff4R4C6P2W3Eq76P3i/f2+osHo/ej9+RFHT+L96P3VFE0Axf+sB7SUj8ni/ej9pCd1ixgCw/tI9R/izPiRAnKiXj4eAuL9TCEVlx4Cw/szEUQlWvlHA2+rWOHi/ej9zDoi2w8B0vwly9lZHgLo/UgqIooYAuL9Jxm93h4GlgR7QP//HgKl+azmHPeMAs74v+9ItNL88f7Su83E4v3i/Rkwmq4YAuj9nteGK1P+fgH8CJeSHgLi/f4Y2tVFBygDPSCcvB4CyftX2tgm0vzo/WShBNLo/ej9KAcrC7L5eQQi4QTrHwTE+Zbc0Tjo/cP7j8kjOhgC6P1PPan56P3i/TietvoeAuL9wdhELC4D8f544inbhgbL+vwFpdaRBxIBwrrcxeL94v0hr1m84v3o/TTOBCT5/Dz6BQx2xX320vx3EnfX7fmQ/CPol/N3AzL5GCn21w8BLgMw1d85HgLJ+1ZQJPAeAuL9Z72muOL94v2ZIbr9qP9Q+DYy/b4YAuj9dtzUGoD6iPrG1jCw4v3i/fg2gaMeAuj9Tz3dUOj94v25FrcFSv5tB/2ZF8ri/ej9QvVsHRcH3ALVJvn/7v9c+CwaDRXKBPr56TXytB4C4v36olHO4v3i/fot/hZSBs77hL8IIeL9w/tL9avk/PgbA/LZfth0CJb4j+5vhuL96P0++7x8HgLi/X7+tuxe+GMA4crnJ8P7w/vnzwVdHgLo/dLCLyYPAdL8ldMRHxEEhAem62zCdAjD+6/1Jd+c+CUCqdTzj+j94v2tHlXsG/xX+T8uADPD+8P72EsgHsP74v21GMXPtPrx/hIdHEzo/eL9yDw2Muj96P1SqadDHgLi/WECwjeM9wAAgcgCHAAAyfvHjOEiHgLi/QrVKgvv/Yb4hL/Eah4C6P3gl3wbHgLi/Yv+DMd99vf+uTsyO+L94v3EC5EUWPm5A4fv7u3aBRz7yGHwSOL94v0r133uKQME99Y9Oini/eL9ESoBDGP7ZgWvtOk1yfseAq8f+AqOAr74wCL71fH+4v2E9mANpfnU+2VRjTji/eL99fXroeL96P2b4ZPANwTi/X1OlVnD+8n7ByaNB6wBi/j67Lr7T/5xByM6xrEYAuj9SAXEauL96P1GQWkjw/vi/QY4Kiji/eL9zfSlIr74k/0e688aLgaWBLTe37zi/eL9eQil6RsHwQIKLzYy4v3o/W7waM4cB/j9uTscTOL94v0RQoW/HgLo/Ym2kS8eAuj9Q1G7ULf6t/pvq3kyWQbE+9IQRd9Z+Rf8kjIDE3sBHvi9DSGvHgLi/UYgLPbI/aL4/b5gquj94v2541QjHQIu+L3MjB2f+YUCr+c5Th4C4v2YHV2OHgKr+f3j2rfi/cP7gdw/FoT7z/nrCrvwCPpD+/Uh5si6+tL8p0M9ReL96P2j24wP5fz3+KvEUwjx/n32Kg52HvoGwvyKQVsi4v3o/dIayPVu/cX48hPGDAP8gAbEReoQ6P3i/dflD+LaBQT7zcSuVh4C4v1r2Zqu4v3o/a/YFcZH+xn8Xj6s8B4CpflJMeDotPq0+jkTg9Ih+ZL8iZFBFxgC6P0h8YH31ANv+WzCKRoAAMn7pYUCHMP7GAIrErH9Wv9l+O3R1Nkw/WoFSmuyKOL94v0uH/2+GALo/Y0x1jbS/A8BQTw7uh4C4v3y2fBIGALi/fwIj6Ti/eL9aEifVeL94v3R1D4X6vqW+VcrJ7QeAsn7IdTzPxgC4v2gC6KcHgLi/bVpAxzi/eL9HS6W49L8nPgAA8fdVvhU/9b3iuZEB6b9gcgMcB4C4v1TNBSuGALi/aHXM/XoAZn4tR/Slh4C6P0hr+rr4v3i/e8N9QvWBBf6fBs12ob3q/laIn0iAADY/Czesk0eAuj95vSEPBgCyfsmVsuoHgLi/QPEwrPG+7f6v55rtOj96P35x57K4v3i/ebI4tEPAdj84WxAPOL96P0fk/8kHgLo/dTQHuTx/tj89Bpgqh4C4v00+HA9oQvx/mSh7Qfo/eL9sD+sSMn7w/sowk7lHgLD+xzP18DJ+z0EosF7QBgC4v0jvU1UPQTD+467zUE9BMn7OQr3Fw/5LwMfQ3naHgLi/ZbcRkEYAsP7tWkA2x4C4v0iABoAMgN6+sK6R08eAuj9z3SDCeL96P1V7DcyFwUuBI04D7ceAuj9rjGtyxgC4v3XGCRI4v3D+4Dt75ji/ej9LAOUFGv4KQGj+s/O+AZMAEQk/wzzAvP4CKQYVRgC6P0XCP4AFP+LByRIU7c9BMP7pgEfLiT4dAArAy2UHgLo/bunj+7i/eL9osHWYhgC6P2KHJ6lGALi/Zbk5hs8+un6mL577/H+2Pxvq0tGHgLi/WShyDwYAuj9RFhgqhgC4v0y/ogSoAdqADTMFTkYAuL9RsT4lOj9w/v4uSzeyfvi/UtGRsQeAuj9PBaOB8v9SwfFz7XzDwGc+E4uVxA+/AMG1Oyc8PoEPfpj6pkCEP9i+LoWfoceAuL9E/f248T4jQJ5tbb64v3i/bDilf5CAFL4hUrU1x4C4v3LWCGvHgLi/ZviSyGC+cL7k8Cpr+L94v2iwS4fGALo/cX7tJTi/eL9Ci9lUeL94v2h5rSUHgLi/Y8altwC+sX7PhW9FpgFyvoZD0LkZfkn/Jf98A91+BX/mtPmcR4Cw/ti4W8ILwJUB3DuEyDf+CL9jhO1ROL96P1zUvM/6P3i/SDNqtvx/tL8Mc82BhT/mfhTNMZT4v3D+3HHrcvi/eL9+OzytOL94v3kN0sa2PzY/OsGwccy+PsAsNzp82kDHfmLHMBO4v3i/Z7KjhPi/eL9eTIL4dz9K/5t7enzDQR7+WcdICCLAesAA/vC26oHrv4fQ8uoHgLi/c3p00YYAuL9deMRQh4C6P1WFKLbqwa7A6c8Jirx/rr6Vcw/3UYF0vyhB9ECNv0TBwv/sL8kB0L//AgRQuL96P39vodYGALD+5fq37zD+x4CpRDkEyT64QQV2fPFiwH2BKwVbOLD+Xb7HriiweL96P0E0v2+6P3o/QmkKOfi/ej9Yw+n/FcBfQcmppa34v3i/V7mN0DD+wAAhkocJ+j96P1a1a/r6AJk+ZLlzp/i/eL9RQ4FXeL96P0MmxPT4v3i/WkjyGHi/eL9AbYrq+L9w/u0uW7Q6P3i/Ro+Tdc9BOj9fSj66KcBjwb3q/K04v3i/ZPAX8/i/eL9cDa6zB4C4v3GsV4+GALi/VIbghNlBK/5OMOXZx4C6P0GHJQNWQMg+USD5vTi/ej9XRH5+aP9wfg/1s3E4v3i/WUuKSQV/8IB6FplUej94v350Nb/6f8s+GEJYTWDCeL9lVINUrf6t/pIT+Ei4v3i/RW87l83BMn74UfLWOj94v0J5rLxsgND+QUQxQiAAzX5bLsu8/H+lvga5v2Z4v3i/Z7KSmseAuL93AbSIIoHc/58/Rb3agdG/o8cvyA1BR36ONlDCET+g/g5ThelHgLi/XJEaEHG+7f64s/DCxT/mfiILsQbawTW+RFCCVTi/eL9gBLsUej96P0IJmP4e/6D+BYB6+eZB4cA0/qv4Hz4awGMrevG4v3o/VQWEL4uA/H+Ze/e6iAGcPv26+jgcQY0/J7KNVceAuL9fM766FgBdPkowmu04v3o/b0Twvh/AkEHhL8cTB4C4v1Czf9JHgLi/QVd0rsYAuL975hPPR4C4v3lPlM04v3i/ScPExXq+Z0EuTvYzh4C6P2TwBEdAADD++4HMWDo/ej949iWt+L94v1z1VwwPQTD+5I2VBbS/Jb4gGrG1jcE6P2GzVTFPQTi/QAeP/cG/p34TCj8NPH+uvr0Gv9J4v3i/VCbVOrD++L9y6hq2eL96P1+4uDz9/wEB8kyL+aC/TX9GyB1NA8B8f7aNNTXGALi/VpHltwYAuj9OtbbDlP9ufjj0aLIDwHx/l2zQLHi/eL9qBdS0iMGcwNONnEYDwHx/k42+vouA8P7iZFMIRgC4v3PT/gR6P3o/WjJw9yu/A77E9NLGqX5nPi7zI/J6P3o/eU+Jlbi/eL9YwIfH5wHRf9LliM6HgLo/VWgY+vi/eL97e0V7J8F1vrJ55AAmv9k+EAkkv7i/0r4shU1Dtv7awYg60QQNPsR+lnowTB39rT6H+vaNIb36P0IA6/vYwe/ASXS4tHS/PH+eCO/Blb+eQcDHMOVHgLi/Wu0fazo/ej94e3Z3PAGsPyrHbDq2vt/+bnxhOMJ+SYDIq/qEBgC4v2GzcbWw/sYAvog5BNuAyz5iR5gBqsBivjxy1zYw/seAhdHys09BOL9o0x14x4C4v1p6KHmX/o+BafooNxfBsj7be8h2SMHRP1LRgVd4v3o/W/jf9FxBLr7kgjvx5X6k/24sIxdHgLi/TiewE4eAuL9EsyVLdL88f4nMbVp4v3i/XHH37zi/eL9JqaoHh4C4v3BKaa4q/ni/XsUzb3Y/A8BlA0oFoT5CAS0uVm86P3o/QVdnDno/eL9zcSS9wAAcvlWUMaxHgLo/bXHsBoAAMP7tUTU1xgC4v3Z07kfDf7C/au9XNjD++L91BVkKO/5VQRwNmMQ4v2r+RFCjTji/eL9cC+FHi4DffYBtmw/HgLo/WEoAi5Z+9n5Hd1gquL94v22RNo04v3o/aAu2NuO+mMAS8mf2Mn7w/tmMwXZDwHS/FzY75ji/ej9wEeBTLf6t/pWUBW8HgLJ+5XlSATG/nf4MWDksx4C4v13SZFU4v3i/UnZfhq3+iP5kdcWysn7HgK03mhIHgLi/eHKch+G98n7xP9T9KkHdADYzsax6P3o/Ww/Ci/o/eL99tpE7G0DK/nHjLMDHgLi/cXvQQp1BDQG5vRvhuj96P04w+PY4v3i/bYf+cc3BAAAQdfyKsP+4fnIPDTMGALo/QT6Twzn+PH8JdL2IQ8B8f7WPdZi4v3o/YS/OzceAsn7Bjht9eL9aPUP3JeS4v3i/ZI2KiHx/tL8gy5ZOeL9w/uE5voHhf3I+BrTTA1p/Z34+URxRMn7yfvN4qr8pQBY+N8Rz/tN/oz4mMWDLsP7HgLV3TMcgfqH+gH7NPtXBVH6OjDH3Q8B8f4eCBr/uQCRB65W0AXi/eL9H5OP7uL94v3xI2ND4v3D+0ccgcg9BB4CLZS+6Oj94v35CYsIF/v5Bf5JQs0YAuL9sD8AM8n7w/uD3R880vwPAagSutrJBoYDD7dXKxgC4v25BDocdfh4AQEpJQGm//T44N1W51oEuPnsJfrO8f7Y/G7tEBYG+iz7iR99EUH8rQYkOi3s4v3J+7x8PvseAuL9j6QUruL94v14JIeoHgLD+6joMwb9/aX4lQFobRgC6P0u6MXLngYc/ewAuhxX+IwADJu6zOL94v0XpdNGHgLi/cuoWbzi/ej9ZVEh1B4C6P1773kRafrQ+hljUzTD++L9d0kUrh4C4v34Niy5HgLo/dnVWOFKBan5ApEjFR4C4v1Zl7fV4v3i/UE8OJ4eAuL9+lJ9rB4C6P2PRjQkAADD+2vZD1keAsP7prguouL9w/uILBjRDwHx/gLEm+HJ+8n79RDtFtb5lQTm6+Epyfp1/KXb3e83AwT5bk1CSsn7yfvIPH3RGALi/XkGZdQw95j+i3RtGsP76P1c2CGv4v3i/enTdwUP/074t9O6/ZUARPj07KAOVPv9+R9Dt9UeAuL9ZizGsR4C6P0OJt+8HgLi/ZvaNRy3+iP5773aNB4C6P17QJsGHgLJ+wl5j+4eAuL9qeaOGpP6jfqf0awc1fwB+jBScUTJ+8n7ZwdOjeL94v0s3lk5HgLD+1oxBRtO/NEFNrXKzcP74v3doAG24v3i/dP81bIeAuL9wrphNR4C4v3atx3dw/vi/VL0uty/Bsb8rhBDNYEE9fx++iMH2/mE+xCSyDweAuj9UEskSMP7w/uBRc8qyfvi/a2mgcjo/eL9ISFkBU0Bavi/PLsVDQabArQvcPTy/iL5lzQL5QAAq/liNWht6P3o/d4F2yhJ+P0AqNvUJOn8ffy7CWTXaQfeASUKy/bOBAwGuLBG6eL94v152taN4v3i/Uf1fA9dBjoEI19m4h4C4v3OEKHcH/ms/NfevOEIBdz5muC+Fyr7BvpU9DMST/lD/Ku26hcPAdL8qa/hRx4C4v0bHCjhswUXBVcrD7ceAuj9e0BZlx4C6P1EWJFU6P3i/U2y91seAuL9k/5HH6UHIwDHjCjn4v3o/QP33VDo/eL9LN4BZh4C4v2H1O7iSAWn+XcOLdYv+k78iFiRsjcEw/txEYrEHgLJ+8jrjj8uA9j8MNWItuL96P0vzogs8f7S/ITk+cfJ+wAA9uVW5X8F7/q4sMy24v3J+zLq1jYoA/H+AvP6Iez4F/1OL9zFw/vi/cfhJOb2BCH6YPHuMz/48f5SqdTX4v3i/SPkJuCmBdv6C8DPKh4C4v0/LoLWAADJ+xQBqd1P+MH/gO2RVB4C4v0KA6D37gYfA2u0G5zo/ej9hBCk7pAFNwXq6+eq4v3i/eYgW9GhC0YFLBrgCvz8EQf5wMssDwHY/GnSairS/Lr61bLtBx4C4v3tMwreRgUuA57z7grR+nD6YrirvcP7w/toOgXgAADD+1jnVPXbAu34xSDoWuL94v0qIRm60vwPAQ7x2jgyBYcEYYV14+L94v3f4e466P3D+9zMBhPS/Ib3z09zLej94v0pnaNMHgLi/REb7+t6+8b51QFJDVv4IQFyojopHgLi/cXPHzzS/A8Bju6PyZIKq/ny53YCHP9v+AYIGh5iBwT+hW8k8BgC4v16kJgdHgLi/avrT/f+AvD4e+3k+an9QwckOmE14v3i/bk7+Dbi/eL9whvoJjD6VftS7Z0vdvwM+lTFWkceAuj92PeRLTb42f5O3rrF0vzx/nMC7NixB/v/i9IeuOL94v18ymLk8f73/oVKIa8eAuL9CaT19eL94v3AG/Un4AU//CYTkhtQBpn784/xIx4C4v0pOAAeHQP/AFzYADPi/cP7pSJ75AD8afn7LRxM4v3i/YUrovlb/jP4Qhjp1zz5afzlBrATsPhQAglUprgeAuL9bMJCzcP74v2T+TjR+gbS+27Q6TUeAuL9KuBC4IsFUPr54lQE7/5k+HZCjxr3/tj8DoSOEzcE4v3NxE2y4v3i/eLnwvzRAGz4QLEJVB4C4v2gMBvBHgLi/VXmdtsYBjP7Se30JED5I/whr8rN4v3i/Uoa++Jh+tL6OAVExzT6HftF62rYBAex/I/JVR3o/cP7Z72a0+L94v2muDI7HgLi/bcm1uXT/Kf5rcuKHB4C6P25+5sPmvhB/t+8qdTi/ej9D7c7XBgCw/tyIzAVZAMX+X/j0iex/8YCRDN6kB4C4v1a427LfwXp+8sPp+FD+Un8MFJbIsn76P0Btjfo4v3i/YfU59YJAfH+Smv9vh4C6P1lzRzryvxVBJcFpf7wALwHLuFAD3AD4gZ5tf9JHgLi/caxpd3o/eL9gRXoHOH5mARKIX7x9fzp+G0aTbIYAuL98zjB2A8B0vyhMIsF8/+a9042H7/x/tj8MjsXyh4C6P2brsax4v3o/Z0mKfwy/2f4DejiG1D61PqVJkk4HgLD+6pfGTDo/ej9rM7aHHUD1wMbGgH02/wA+bk7ccceAuL9CMk+Ux4Cw/uhAKkhpwc1/xelcezi/ej97geinBgC4v0J9hATB/nU/PiUANvD++L9CVT/JOL96P3hR8X76P3i/fzRjQk6/mD4u/EpnR4C4v0E0odYGALD+2IQZHbi/eL9Ke4aEAf7OPp7763L0vwAAHU7pCfD++j9fR0NCoICx/hDqCy54v3o/S0S8gl7/NIG`),e=>e.charCodeAt(0)).buffer);this.lineCount=n.length/4,this.lines=e.createVertexArray(),e.bindVertexArray(this.lines),e.bindBuffer(e.ARRAY_BUFFER,e.createBuffer()),e.bufferData(e.ARRAY_BUFFER,n,e.STATIC_DRAW),e.enableVertexAttribArray(0),e.vertexAttribPointer(0,4,e.SHORT,!0,0,0),e.vertexAttribDivisor(0,1),e.bindVertexArray(t)}prepare(e){if(this.programs.has(e))return;let t=z(this.gl,lt[e],`#version 300 es
+precision highp float;
+uniform vec2 size;
+in vec3 at;
+in vec4 light;
+flat in float half_;
+out vec4 result;
+void main() {
+  float away = length(vec2(max(abs(at.x) - half_, 0.0), at.y));
+  float wide = abs(at.z);
+  float a = at.z < 0.0 ? pow(max(0.0, 1.0 - away / wide), 1.6) : smoothstep(wide + 1.0 / size.y, wide - 1.0 / size.y, away);
+  a *= light.a;
+  result = vec4(light.rgb * a, a);
+}`);this.programs.set(e,{program:t,at:new Map([`size`,`level`,`energy`,`flow`,`lift`,`count`,`scale`,`strength`,`paper`,`colors`,`copy`].map(e=>[e,this.gl.getUniformLocation(t,e)]))})}draw(e,t,n,r){let{gl:i}=this;this.prepare(e);let{program:a,at:o}=this.programs.get(e);i.useProgram(a),i.uniform2f(o.get(`size`),n,r);for(let[e,n]of[[`level`,t.level],[`energy`,t.energy],[`flow`,t.flow],[`lift`,t.lift],[`count`,t.count],[`scale`,t.size],[`strength`,t.strength],[`paper`,+!!t.isPaper]])i.uniform1f(o.get(e)??null,n);i.uniform3fv(o.get(`colors`),t.colors),i.enable(i.BLEND),i.blendFuncSeparate(i.ONE,i.ONE_MINUS_SRC_ALPHA,i.ZERO,i.ONE);let s=e=>i.drawArraysInstanced(i.TRIANGLE_STRIP,0,4,Math.round(e));if(e===`grain`)i.bindVertexArray(this.lines),i.uniform1i(o.get(`copy`)??null,0),s(this.lineCount*Math.min(1,t.count)),t.count>1&&(i.uniform1i(o.get(`copy`)??null,1),s(this.lineCount*(t.count-1))),i.bindVertexArray(this.plain);else if(e===`dots`){let e=Math.sqrt(t.count);s(Math.floor(230*e)*Math.floor(120*e))}else s(1500*t.count);i.disable(i.BLEND)}};function ut(e,t){return t.map(t=>{let n=e.createProgram(),r=t.map((t,r)=>{let i=e.createShader(r?e.FRAGMENT_SHADER:e.VERTEX_SHADER);return e.shaderSource(i,t),e.compileShader(i),e.attachShader(n,i),i});return e.linkProgram(n),{program:n,shaders:r}}).map(({program:t,shaders:n})=>{if(!e.getProgramParameter(t,e.LINK_STATUS)&&!e.isContextLost())throw Error(`${n.map(t=>e.getShaderInfoLog(t)).join(` `)} ${e.getProgramInfoLog(t)}`);return t})}const z=(e,t,n)=>ut(e,[[t,n]])[0],B={columns:54,rows:62,vertices:63},V=`#version 300 es
+precision highp float;
+precision highp int;
+uniform vec2 size;
+// 0: hills, 1: mountains, 2: sea, 3: sphere, 4: bamboo, 5: clouds, 6: striped mushrooms, 7: red mushrooms, 8: mushrooms at night.
+uniform int kind;
+// The breath (0 to 1), the loudness of the music and a clock.
+uniform float level, energy, flow;
+// The height of the camera (0 to 1). The user sets how much it follows the breath.
+uniform float lift;
+// The position of the camera on its route.
+uniform float route;
+// 1.0 for the image, and -1.0 for the mirror image in the water.
+uniform float mirror;
+uniform vec3 sun, sunColor, zenith, horizon;
+uniform float night, haze;
+uniform vec3 colors[4];
+// The number of particles. 1.0 is normal.
+uniform float particles;
+// For the sphere in front of another image: the height of its middle, its size, and its share. As the background: 0, its size, and 0.
+uniform vec3 ahead;
+
+const float FOCUS = 1.35;
+// pow() with a number below 0 has no result, and some graphics cards then draw a black dot.
+// Rounding can put a value just below 0, so these shaders use only this function.
+float power(float x, float y) { return pow(max(x, 0.0), y); }
+vec3 power(vec3 x, vec3 y) { return pow(max(x, 0.0), y); }
+
+float hash(vec2 p) {
+  p = mod(p, 256.0);
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+const mat2 TURN = mat2(0.8, 0.6, -0.6, 0.8);
+float fbm(vec2 p) {
+  float sum = 0.0, a = 0.5;
+  for (int i = 0; i < 5; i++) {
+    sum += noise(p) * a;
+    p = TURN * p * 2.03 + 17.3;
+    a *= 0.5;
+  }
+  return sum;
+}
+
+// The route has bends. The two waves together give straight parts, wide bends and sharper bends.
+// xy: how often the waves come. zw: how wide they are. The slow images have shorter bends.
+vec4 bends() { return kind < 4 || kind == 5 ? vec4(0.043, 0.097, 6.2, 2.9) : vec4(0.083, 0.19, 3.3, 1.5); }
+float road(float z) { vec4 b = bends(); return sin(z * b.x) * b.z + sin(z * b.y + 1.0) * b.w; }
+
+// The height of the land. The water is at height 0.
+float land(vec2 p) {
+  float h;
+  if (kind == 6) return 0.0;
+  if (kind == 4 || kind > 6) {
+    float away = abs(p.x - road(p.y));
+    return smoothstep(0.8, 6.0, away) * (0.25 + 0.7 * noise(p * 0.3)) + noise(p * 1.3) * 0.07;
+  }
+  if (kind == 5) {
+    // Steep rocks with a flat top.
+    float a = noise(p * 0.052 + 3.0), b = noise(TURN * p * 0.12 + 20.0);
+    float rock = smoothstep(0.5, 0.78, a * 0.7 + b * 0.3);
+    float cracks = 1.0 - abs(noise(p * 0.33 + 60.0) * 2.0 - 1.0);
+    h = 0.4 + a * 2.2 + rock * (1.6 + 4.6 * b + 1.6 * cracks * cracks) + noise(p * 0.6) * 0.9 * (0.3 + rock) + noise(p * 1.5) * 0.35;
+    return h * smoothstep(3.0, 20.0, abs(p.x - road(p.y)));
+  }
+  if (kind == 0) {
+    h = noise(p * 0.065) * 5.6 + noise(TURN * p * 0.15 + 9.0) * 2.4 + noise(p * 0.42) * 0.5 + noise(p * 1.1) * 0.12;
+  } else {
+    float a = 7.6, weight = 1.0;
+    vec2 q = p * 0.055;
+    h = 0.0;
+    for (int i = 0; i < 6; i++) {
+      float r = 1.0 - abs(noise(q) * 2.0 - 1.0);
+      r *= r * weight;
+      weight = clamp(r * 1.7, 0.0, 1.0);
+      h += r * a;
+      a *= 0.48;
+      q = TURN * q * 2.07 + 5.1;
+    }
+  }
+  float side = abs(p.x - road(p.y)) + (noise(p * 0.22 + 40.0) - 0.5) * 5.0;
+  float valley = kind == 0 ? smoothstep(1.5, 17.0, side) : smoothstep(2.0, 24.0, side);
+  return -0.45 + valley * (h + 0.75);
+}
+
+// Waves with sharp tops. Each wave pulls the next smaller waves with it.
+float waves(vec2 p, int count) {
+  float a = 1.0, f = 1.0, speed = 1.5, sum = 0.0, total = 0.0, turn = 0.0;
+  p *= 0.32;
+  for (int i = 0; i < count; i++) {
+    vec2 d = vec2(sin(turn), cos(turn));
+    float x = dot(d, p) * f + flow * speed;
+    float v = exp(sin(x) - 1.0);
+    p -= d * v * cos(x) * a * 0.3;
+    sum += v * a;
+    total += a;
+    a *= 0.81;
+    f *= 1.19;
+    speed *= 1.07;
+    turn += 1232.399963;
+  }
+  return sum / total;
+}
+float seaHeight(vec2 p, int count) { return (waves(p, count) - 0.45) * (1.9 + 1.5 * level); }
+
+vec3 eye() {
+  float y = kind == 0 ? 2.1 : kind == 1 ? 2.3 : kind == 4 ? 1.25 : kind == 5 ? 6.2 : kind > 5 ? 1.0 : 2.5;
+  return vec3(road(route), y + 0.55 * lift, route);
+}
+// The camera looks a little into the next bend.
+float yaw() {
+  vec4 b = bends();
+  float z = route + 1.5;
+  return atan(cos(z * b.x) * b.x * b.z + cos(z * b.y + 1.0) * b.y * b.w);
+}
+// The camera looks a little down, or up to high things.
+float pitch() { return kind == 4 ? -0.13 : kind == 5 ? 0.12 : kind > 5 ? -0.13 : 0.045; }
+
+vec4 project(vec3 p) {
+  vec3 d = p - eye();
+  float s = sin(yaw()), c = cos(yaw());
+  d = vec3(d.x * c - d.z * s, d.y, d.x * s + d.z * c);
+  d = vec3(d.x, d.y * cos(pitch()) + d.z * sin(pitch()), d.z * cos(pitch()) - d.y * sin(pitch()));
+  return vec4(d.x * FOCUS * size.y / size.x, d.y * FOCUS, 160.0 * (d.z - 0.1) / 159.9 * 2.0 - d.z, d.z);
+}
+// The direction of a pixel. "at" goes from -1 to 1.
+vec3 direction(vec2 at) {
+  vec3 d = vec3(at.x * size.x / size.y / FOCUS, at.y / FOCUS, 1.0);
+  d = vec3(d.x, d.y * cos(pitch()) - d.z * sin(pitch()), d.z * cos(pitch()) + d.y * sin(pitch()));
+  float s = sin(yaw()), c = cos(yaw());
+  return normalize(vec3(d.x * c + d.z * s, d.y, d.z * c - d.x * s));
+}
+
+// Without the clouds and the sun itself. The mist in the distance has this color.
+vec3 air(vec3 d) {
+  vec3 color = mix(horizon, zenith, 1.0 - exp(-max(d.y, 0.0) * 3.2));
+  float s = max(dot(d, sun), 0.0);
+  return color + sunColor * (power(s, 5.0) * 0.12 + power(s, 40.0) * 0.3) * (0.6 + 0.7 * level);
+}
+vec3 sky(vec3 d) {
+  vec3 color = air(d);
+  if (d.y > 0.0) {
+    vec2 p = d.xz / (d.y + 0.16);
+    float n = fbm(p * 0.75 + vec2(flow * 0.012, 3.0));
+    float cover = smoothstep(0.46, 0.8, n) * smoothstep(0.0, 0.16, d.y);
+    float thick = smoothstep(0.5, 0.95, fbm(p * 0.75 + sun.xz * 0.16 + vec2(flow * 0.012, 3.0)));
+    float s = max(dot(d, sun), 0.0);
+    vec3 cloud = mix(horizon * 1.1 + sunColor * (0.22 + 0.5 * power(s, 8.0)), mix(zenith, horizon, 0.45), thick * 0.75);
+    if (night > 0.0) {
+      vec2 q = d.xy / (d.z + 0.6) * 95.0;
+      vec2 cell = floor(q);
+      float star = hash(cell + 11.0);
+      vec2 place = fract(q) - 0.5 - 0.5 * (vec2(hash(cell + 31.0), hash(cell + 57.0)) - 0.5);
+      color += night * step(0.93, star) * smoothstep(0.13, 0.0, length(place)) * (star - 0.9) * 9.0 * smoothstep(0.02, 0.3, d.y) * vec3(0.8, 0.9, 1.0);
+    }
+    float disk = night > 0.0 ? smoothstep(0.99925, 0.99945, s) : smoothstep(0.9993, 0.9997, s);
+    color += sunColor * disk * (night > 0.0 ? 1.1 : 3.0);
+    color = mix(color, cloud, cover * 0.72);
+  }
+  return color;
+}
+// The breath opens the mist.
+vec3 mist(vec3 color, vec3 d, float far) {
+  float x = far * haze * (1.25 - 0.5 * level);
+  return mix(color, air(vec3(d.x, max(d.y, 0.02), d.z)), 1.0 - exp(-x * sqrt(x)));
+}
+`,H=`${V}
+// Converts light into a color for the screen. A little noise prevents bands.
+vec4 shown(vec3 light) {
+  vec3 x = max(light, 0.0) * 0.95;
+  x = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+  return vec4(power(x, vec3(1.0 / 2.2)) + (hash(gl_FragCoord.xy) - 0.5) / 255.0, 1.0);
+}
+`,U=`#version 300 es
+out vec2 at;
+void main() {
+  at = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0);
+  gl_Position = vec4(at, 0.0, 1.0);
+}`,dt=`${H}
+in vec2 at;
+out vec4 result;
+void main() {
+  if (kind == 3) {
+    // A dark room with a soft light around the sphere.
+    float r = length(at * vec2(size.x / size.y, 1.0));
+    vec3 dark = power(colors[2], vec3(2.2)) * 0.07;
+    vec3 glow = power(mix(colors[1], colors[2], 0.4), vec3(2.2));
+    float wide = 0.42 + 0.4 * level;
+    vec3 color = dark * (1.25 - 0.35 * r) + glow * (0.05 + 0.2 * level) * exp(-r * r / (wide * wide));
+    result = shown(color);
+    return;
+  }
+  if (kind == 4 || kind > 5) {
+    vec3 d = direction(at);
+    vec3 color = air(vec3(d.x, max(d.y, 0.0), d.z));
+    if (kind == 8) {
+      // Dark hills in the mist.
+      float hill = 0.1 + 0.16 * fbm(vec2(atan(d.x, d.z) * 3.0, 4.0));
+      color = mix(color, mix(zenith, horizon, 0.35), smoothstep(hill + 0.01, hill - 0.03, d.y) * 0.6);
+    }
+    result = shown(color);
+    return;
+  }
+  result = shown(sky(direction(at)));
+}`,en=`${V}
+out vec3 place;
+out vec3 normal;
+out float shade;
+float height(vec2 p) { return kind == 2 ? seaHeight(p, 10) : land(p); }
+void main() {
+  float i = float(gl_VertexID % 321 - 160);
+  float row = float(gl_VertexID / 321);
+  // The points stay at the same place in the world when the camera moves.
+  float outside = max(abs(i) - 100.0, 0.0);
+  float x = i * 0.16 + sign(i) * outside * outside * 0.03;
+  float z = (floor(route / 0.3) + row) * 0.3;
+  float h = height(vec2(x, z));
+  shade = 1.0;
+  if (kind == 2) {
+    normal = vec3(0.0, 1.0, 0.0);
+  } else {
+    float e = 0.12;
+    normal = vec3(h - land(vec2(x + e, z)), e, h - land(vec2(x, z + e)));
+    // Look for higher land in the direction of the sun.
+    vec2 way = sun.xz / max(length(sun.xz), 0.001);
+    float rise = sun.y / max(length(sun.xz), 0.001);
+    float t = 0.5;
+    for (int k = 0; k < 7; k++) {
+      shade = min(shade, 0.5 + 2.2 * (h + 0.05 + rise * t - land(vec2(x, z) + way * t)) / t);
+      t *= 1.7;
+    }
+    shade = clamp(shade, 0.0, 1.0);
+  }
+  place = vec3(x, h, z);
+  gl_Position = project(vec3(x, h * mirror, z));
+}`,tn=`${H}
+in vec3 place;
+in vec3 normal;
+in float shade;
+out vec4 result;
+
+vec3 sea(vec3 d, float far) {
+  float e = 0.012 + far * 0.0012;
+  float h = seaHeight(place.xz, 16);
+  vec3 n = normalize(vec3(h - seaHeight(place.xz + vec2(e, 0), 16), e, h - seaHeight(place.xz + vec2(0, e), 16)));
+  n = normalize(mix(n, vec3(0, 1, 0), 0.85 * min(1.0, sqrt(far * 0.009))));
+  float facing = max(dot(n, -d), 0.0);
+  float mirrorPart = 0.03 + 0.97 * power(1.0 - facing, 5.0);
+  vec3 r = reflect(d, n);
+  r.y = abs(r.y);
+  vec3 deep = mix(horizon, zenith, 0.6) * vec3(0.05, 0.13, 0.16) + sunColor * vec3(0.0, 0.02, 0.022);
+  // Light goes through the tops of the waves.
+  float top = smoothstep(0.1, 1.5, place.y);
+  vec3 through = (horizon * vec3(0.1, 0.3, 0.28) + sunColor * vec3(0.03, 0.1, 0.09)) * top;
+  vec3 color = mix(deep + through, air(r), mirrorPart);
+  color += sunColor * power(max(dot(r, sun), 0.0), 420.0) * 3.0;
+  float foam = smoothstep(0.62, 1.0, waves(place.xz, 16) + 0.12 * noise(place.xz * 5.0)) * (1.0 - smoothstep(10.0, 40.0, far));
+  return mix(color, horizon * 0.7 + sunColor * 0.3, foam * 0.5);
+}
+
+void main() {
+  vec3 way = place - eye();
+  float far = length(way);
+  vec3 d = way / far;
+  if (kind == 2) {
+    result = shown(mist(sea(d, far), d, far * 0.8));
+    return;
+  }
+  // The mirror image shows only the land above the water, and the image shows no land below the water.
+  if (place.y < 0.0) discard;
+  // Small bumps give detail between the points of the net.
+  vec2 p = place.xz;
+  float near = 1.0 / (1.0 + far * 0.09);
+  float e = 0.03;
+  float b0 = noise(p * 2.6) * 0.09 + noise(p * 8.0) * 0.03;
+  vec2 bump = vec2(noise((p + vec2(e, 0)) * 2.6) * 0.09 + noise((p + vec2(e, 0)) * 8.0) * 0.03, noise((p + vec2(0, e)) * 2.6) * 0.09 + noise((p + vec2(0, e)) * 8.0) * 0.03);
+  vec3 n = normalize(normalize(normal) + vec3(b0 - bump.x, 0.0, b0 - bump.y) / e * near * (kind == 1 ? 1.3 : 0.7));
+  float flat_ = normalize(normal).y;
+  float broad = noise(p * 0.35 + 3.0), fine = noise(p * 3.1), grain = mix(0.5, noise(p * 11.0), near);
+  vec3 color;
+  if (kind > 3) {
+    if (kind == 5) {
+      float layers = noise(vec2(place.y * 3.4 + broad * 2.0, broad * 4.0));
+      vec3 rock = mix(vec3(0.1, 0.085, 0.07), vec3(0.3, 0.25, 0.19), layers * 0.65 + fine * 0.35) * (0.7 + 0.6 * grain);
+      vec3 wood = mix(vec3(0.02, 0.035, 0.014), vec3(0.075, 0.085, 0.025), fine) * (0.5 + grain);
+      color = mix(rock, wood, smoothstep(0.5, 0.75, flat_ + (fine - 0.5) * 0.3));
+    } else if (kind == 4) {
+      // Dry leaves on sand, and moss next to the path.
+      float leaves = noise(p * vec2(17.0, 11.0)) * 0.6 + noise(TURN * p * 29.0) * 0.4;
+      color = mix(vec3(0.16, 0.12, 0.07), vec3(0.34, 0.27, 0.15), leaves * (0.4 + near)) * (0.8 + 0.4 * fine);
+      float side = abs(p.x - road(p.y));
+      color = mix(color, mix(vec3(0.03, 0.055, 0.02), vec3(0.08, 0.1, 0.03), fine) * (0.6 + 0.8 * leaves), smoothstep(0.9, 2.4, side + broad));
+      // Spots of sun move over the path.
+      color *= 1.0 + 1.6 * level * smoothstep(0.55, 0.8, noise(p * 0.9 + vec2(flow * 0.05, 0.0)));
+    } else {
+      color = power(colors[kind == 7 ? 1 : 2], vec3(2.2)) * (kind == 7 ? 0.09 : 0.16) * (0.5 + grain);
+    }
+  } else if (kind == 0) {
+    color = mix(vec3(0.045, 0.105, 0.02), vec3(0.17, 0.2, 0.045), broad * 0.75 + fine * 0.25);
+    color = mix(color, vec3(0.22, 0.16, 0.075), smoothstep(0.55, 0.9, noise(p * 0.8 + 30.0)) * 0.35);
+    color *= 0.72 + 0.56 * grain;
+    color = mix(color, vec3(0.17, 0.14, 0.11) * (0.7 + 0.6 * fine), smoothstep(0.78, 0.6, flat_));
+  } else {
+    float layers = noise(vec2(place.y * 2.4 + broad * 3.0, broad * 4.0));
+    color = mix(vec3(0.09, 0.08, 0.075), vec3(0.24, 0.215, 0.19), layers * 0.6 + fine * 0.4) * (0.75 + 0.5 * grain);
+    vec3 grass = mix(vec3(0.05, 0.09, 0.025), vec3(0.13, 0.15, 0.05), fine);
+    color = mix(color, grass, smoothstep(3.4, 1.6, place.y + broad * 1.6) * smoothstep(0.6, 0.8, flat_));
+    float snow = smoothstep(4.6, 6.4, place.y + (fine - 0.5) * 1.6 + broad * 1.8) * smoothstep(0.42, 0.62, flat_ + (grain - 0.5) * 0.15);
+    color = mix(color, vec3(0.78, 0.83, 0.9), snow);
+  }
+  if (kind < 2) color = mix(vec3(0.15, 0.125, 0.09) * (0.8 + 0.4 * grain), color, smoothstep(0.02, 0.35, place.y + (fine - 0.5) * 0.2));
+  float direct = max(dot(n, sun), 0.0) * shade;
+  vec3 above = mix(horizon, zenith, 0.5);
+  vec3 light = sunColor * direct * 2.6 + above * (0.42 + 0.5 * n.y) * (0.65 + 0.35 * shade) + horizon * 0.14 * (1.0 - n.y);
+  // A thin edge of light when the sun is behind the land.
+  light += sunColor * power(1.0 - max(dot(n, -d), 0.0), 4.0) * max(dot(d, sun), 0.0) * 0.6 * shade;
+  color = mist(color * light, d, far);
+  result = shown(color);
+  if (mirror < 0.0) {
+    // The water shows less of the land when you look down into it.
+    result.a = 0.3 + 0.55 * power(1.0 - clamp(place.y / far * 1.6, 0.0, 1.0), 3.0);
+  }
+}`,nn=`${V}
+out vec3 place;
+void main() {
+  vec2 p = vec2(gl_VertexID % 2, gl_VertexID / 2);
+  place = vec3((p.x - 0.5) * 300.0, 0.0, route - 1.0 + p.y * 150.0);
+  gl_Position = project(place);
+}`,rn=`${H}
+in vec3 place;
+out vec4 result;
+float ripple(vec2 p) { return noise(p * vec2(1.6, 2.6) + vec2(flow * 0.3, flow * 0.45)) * 0.6 + noise(p * vec2(4.1, 6.3) - vec2(flow * 0.5, -flow * 0.4)) * 0.25; }
+void main() {
+  vec3 way = place - eye();
+  float far = length(way);
+  vec3 d = way / far;
+  float e = 0.05;
+  float h = ripple(place.xz);
+  vec2 slope = vec2(h - ripple(place.xz + vec2(e, 0)), h - ripple(place.xz + vec2(0, e))) / e;
+  vec3 n = normalize(vec3(slope.x, 1.0 / (0.07 / (1.0 + far * 0.12)), slope.y));
+  float mirrorPart = 0.04 + 0.96 * power(1.0 - max(dot(n, -d), 0.0), 5.0);
+  vec3 r = reflect(d, n);
+  r.y = abs(r.y);
+  vec3 deep = mix(horizon, zenith, 0.5) * vec3(0.06, 0.12, 0.13);
+  vec3 color = mix(deep, sky(r), clamp(mirrorPart * 1.15, 0.0, 1.0)) + sunColor * power(max(dot(r, sun), 0.0), 500.0) * 2.0;
+  result = shown(mist(color, d, far));
+}`,an=`${V}
+out vec3 place;
+out vec3 normal;
+out float inside;
+out float tint;
+void main() {
+  vec2 cell = vec2(gl_InstanceID % ${B.columns} - ${B.columns/2}, float(gl_InstanceID / ${B.columns}) + floor(route / 1.05));
+  vec2 p = (cell + 0.9 * vec2(hash(cell + 3.0), hash(cell + 91.0))) * vec2(1.15, 1.05);
+  float h = land(p);
+  float wood = noise(p * 0.13 + 70.0);
+  float highest = kind == 0 ? 5.2 : kind == 5 ? 9.0 : 3.4;
+  float grows = step(hash(cell + 44.0), smoothstep(0.42, 0.62, wood)) * step(kind == 5 ? 2.5 : 0.35, h) * step(h, highest);
+  float tall = (0.55 + 0.75 * hash(cell + 17.0)) * (kind == 0 ? 1.0 : kind == 5 ? 0.85 : 0.72) * grows;
+  // Three cones on top of each other, with seven sides each.
+  int tier = gl_VertexID / 21, corner = gl_VertexID % 3, part = (gl_VertexID % 21) / 3;
+  float low = 0.12 + float(tier) * 0.25;
+  float high = tier == 2 ? 1.0 : low + 0.46;
+  float wide = 0.27 - float(tier) * 0.065;
+  float angle = (float(part) + (corner == 2 ? 1.0 : 0.0)) * 6.28318 / 7.0 + hash(cell + 5.0) * 6.0;
+  vec2 around = vec2(cos(angle), sin(angle));
+  vec3 v = corner == 0 ? vec3(0.0, high, 0.0) : vec3(around.x * wide, low, around.y * wide);
+  float middle = (float(part) + 0.5) * 6.28318 / 7.0 + hash(cell + 5.0) * 6.0;
+  normal = normalize(vec3(corner == 0 ? cos(middle) : around.x, 0.45, corner == 0 ? sin(middle) : around.y));
+  inside = corner == 0 ? 0.55 + 0.2 * float(tier) : 1.0;
+  tint = hash(cell + 8.0);
+  // The tops move a little in the wind.
+  v.x += sin(flow * 0.9 + p.x + p.y * 0.6) * 0.02 * v.y * v.y;
+  place = vec3(p.x, h - 0.05, p.y) + v * tall;
+  gl_Position = project(vec3(place.x, place.y * mirror, place.z));
+}`,on=`${H}
+in vec3 place;
+in vec3 normal;
+in float inside;
+in float tint;
+out vec4 result;
+void main() {
+  if (place.y < 0.0) discard;
+  vec3 way = place - eye();
+  float far = length(way);
+  vec3 d = way / far;
+  vec3 n = normalize(normal);
+  float needles = mix(0.5, noise(vec2(atan(n.z, n.x) * 9.0, place.y * 26.0)), 1.0 / (1.0 + far * 0.12));
+  vec3 color = mix(vec3(0.018, 0.045, 0.018), vec3(0.055, 0.09, 0.025), tint) * (0.45 + 1.1 * needles) * inside;
+  vec3 light = sunColor * (max(dot(n, sun), 0.0) * 1.9 + power(max(dot(d, sun), 0.0), 6.0) * 0.8) + mix(horizon, zenith, 0.5) * (0.5 + 0.4 * n.y);
+  result = shown(mist(color * light, d, far));
+  if (mirror < 0.0) result.a = 0.6;
+}`,sn=`${V}
+out vec2 corner;
+out vec4 light;
+float cloud(vec3 p) { return noise(p.xy * 1.7 + p.z + 40.0) + noise(p.yz * 1.7 - p.x + 90.0) - 1.0; }
+void main() {
+  vec2 id = vec2(gl_InstanceID % 256, gl_InstanceID / 256) + float(gl_InstanceID / 65536) * 0.219;
+  float a = hash(id + 0.5), b = hash(id + 70.3), c = hash(id + 151.7), k = hash(id + 33.1);
+  float open = level * level * (3.0 - 2.0 * level);
+  float radius = 0.68 + 0.62 * open;
+  corner = vec2(gl_VertexID % 2, gl_VertexID / 2) * 2.0 - 1.0;
+  vec3 p;
+  float bright, warm;
+  bool isDust = k > 0.94;
+  if (isDust) {
+    // A few particles move freely around the sphere.
+    float angle = a * 6.28318 + flow * 0.05 * (0.4 + b);
+    float r = 1.25 + 1.9 * c;
+    p = vec3(cos(angle) * r, (b - 0.5) * 3.2 + sin(flow * 0.2 + a * 30.0) * 0.12, sin(angle) * r);
+    bright = 0.25;
+    warm = 0.2;
+  } else {
+    // Each particle goes up through the middle of the sphere and comes back along the outside.
+    float u = fract(a + flow * 0.022 * (0.7 + 0.6 * b));
+    float turn = c * 6.28318;
+    float edge;
+    if (u < 0.36) {
+      float s = u / 0.36;
+      float wide = sin(3.14159 * s) * (0.05 + 0.62 * b * b);
+      float angle = turn + s * 3.4 + flow * 0.12;
+      p = vec3(cos(angle) * wide, (s * 2.0 - 1.0) * 0.97, sin(angle) * wide);
+      edge = wide;
+      warm = 1.0;
+    } else {
+      float s = (u - 0.36) / 0.64;
+      float y = 1.0 - 2.0 * s;
+      float wide = sqrt(max(0.0, 1.0 - y * y));
+      float angle = turn + 3.4 + s * 1.5 + flow * 0.12;
+      float layer = 0.9 + 0.1 * sqrt(b);
+      p = vec3(cos(angle) * wide, y, sin(angle) * wide) * layer;
+      edge = wide;
+      warm = 0.0;
+    }
+    // Soft streams move the surface. The music makes them stronger.
+    float push = cloud(p * 1.25 + vec3(0.0, flow * 0.11, flow * 0.05));
+    p *= 1.0 + push * (0.05 + 0.09 * energy);
+    bright = (0.3 + 0.5 * smoothstep(-0.3, 0.4, push)) * (warm > 0.5 ? 1.5 : 0.8) * smoothstep(0.0, 0.3, edge);
+    p *= radius;
+  }
+  float s = sin(flow * 0.07), q = cos(flow * 0.07);
+  p = vec3(p.x * q - p.z * s, p.y, p.x * s + p.z * q);
+  p = vec3(p.x * 0.956 - p.y * 0.292, p.x * 0.292 + p.y * 0.956, p.z);
+  p = vec3(p.x, p.y * 0.94 - p.z * 0.342, p.y * 0.342 + p.z * 0.94);
+  float depth = p.z + 4.6;
+  float front = clamp(0.5 - p.z / (2.0 * radius), 0.0, 1.0);
+  float blur = abs(p.z + radius * 0.55) * 0.0035;
+  // Fewer particles are larger, so the sphere keeps its shape.
+  float wide = (0.0055 + 0.006 * fract(b * 77.0) + 0.002 * energy) * power(particles, -0.3) + blur;
+  vec2 place = p.xy * 2.75 / depth;
+  // The particles around the sphere keep their place.
+  float grow = isDust ? 1.0 : ahead.y;
+  float scale = wide * 2.75 / depth * 1.6 * grow;
+  float least = 1.5 / size.y;
+  float dim = min(1.0, scale * scale / (least * least));
+  scale = max(scale, least);
+  place = place * grow + vec2(0.0, ahead.x);
+  gl_Position = vec4((place + corner * scale) * vec2(size.y / size.x, 1.0), 0.0, 1.0);
+  vec3 outer = mix(colors[1], colors[0], smoothstep(-0.8, 0.9, p.y / radius));
+  vec3 color = mix(outer, mix(colors[0], colors[3], 0.75), warm * 0.8);
+  color = mix(color, colors[3], 0.35 * smoothstep(0.55, 0.85, bright));
+  light = vec4(color, bright * dim * (0.28 + 0.72 * front) * (0.45 + 0.45 * open) / (1.0 + blur * 90.0) * power(particles, -0.2));
+  if (ahead.z > 0.0) light.a *= isDust ? 0.0 : 0.5 * ahead.z;
+}`,cn=`${H}
+in vec2 at;
+out vec4 result;
+void main() {
+  float r = length(at * vec2(size.x / size.y, 1.0) - vec2(0.0, ahead.x)) / ahead.y;
+  float radius = 0.44 + 0.38 * level * level * (3.0 - 2.0 * level);
+  float shadow = 0.62 * smoothstep(radius * 1.35, radius * 0.45, r) * ahead.z;
+  float glow = 0.2 * exp(-r * r / (radius * radius * 1.6)) * (0.3 + 0.7 * level) * ahead.z;
+  vec3 dark = colors[2] * 0.22;
+  result = vec4(dark * shadow + colors[1] * glow, shadow);
+}`,ln={sky:[U,dt],land:[en,tn],water:[nn,rn],tree:[an,on],sphere:[sn,`#version 300 es
+precision highp float;
+in vec2 corner;
+in vec4 light;
+out vec4 result;
+void main() {
+  float d = dot(corner, corner);
+  float alpha = light.a * (1.0 - smoothstep(0.0, 1.0, d));
+  // The particle covers only a part of the color behind it, so many particles together give light.
+  result = vec4(light.rgb * alpha, alpha * 0.45);
+}`],halo:[U,cn],finish:[U,`#version 300 es
+precision highp float;
+uniform float calm;
+uniform sampler2D image;
+out vec4 result;
+void main() {
+  vec3 color = texelFetch(image, ivec2(gl_FragCoord.xy), 0).rgb * (1.0 - 0.1 * calm);
+  result = vec4(color, 1.0);
+}`]},W={around:33,along:41,columns:17,rows:17},G={around:8,along:6,columns:40,rows:47},K=`
+vec3 linear(int i) { return power(colors[i], vec3(2.2)); }
+`,un=`${V}
+out vec3 place;
+out vec3 normal;
+out vec3 look;
+void main() {
+  const int AROUND = ${G.around}, ALONG = ${G.along};
+  vec2 cell = vec2(gl_InstanceID % ${G.columns} - ${G.columns/2}, float(gl_InstanceID / ${G.columns}) + floor(route / 0.8) - 3.0);
+  float a = hash(cell + 3.0), b = hash(cell + 91.0), c = hash(cell + 17.0);
+  vec2 p = (cell + 0.9 * vec2(a, b)) * vec2(0.85, 0.8);
+  float side = p.x - road(p.y);
+  // The path stays open. Near the path, there are fewer stems.
+  float grows = step(1.7 + 0.8 * a, abs(side)) * step(hash(cell + 44.0), 0.45 + 0.1 * abs(side));
+  // Far away, the stems become visible slowly.
+  float seen = smoothstep(34.0, 27.0, p.y - route);
+  int quad = gl_VertexID / 6, corner = gl_VertexID % 6;
+  int right = corner == 1 || corner == 2 || corner == 4 ? 1 : 0;
+  int up = corner == 2 || corner == 4 || corner == 5 ? 1 : 0;
+  float angle = float(quad % AROUND + right) * 6.28318 / float(AROUND);
+  float v = float(quad / AROUND + up) / float(ALONG);
+  float tall = (9.0 + 5.0 * c) * grows;
+  float wide = (0.045 + 0.06 * b * b) * (1.0 - 0.6 * v) * seen;
+  normal = vec3(cos(angle), 0.0, sin(angle));
+  // The stems bend a little over the path and move slowly in the wind.
+  float bend = v * v;
+  vec2 lean = vec2(-sign(side) * (0.5 + 1.3 * a) + sin(flow * 0.35 + p.x + p.y * 0.4) * 0.16, (b - 0.5) * 1.4) * bend;
+  place = vec3(p.x + lean.x, land(p) - 0.1 + v * tall, p.y + lean.y) + normal * wide * grows;
+  look = vec3(v * tall, a, c);
+  gl_Position = project(place);
+}`,dn=`${H}
+in vec3 place;
+in vec3 normal;
+in vec3 look;
+out vec4 result;
+${K}
+void main() {
+  vec3 way = place - eye();
+  float far = length(way);
+  vec3 d = way / far;
+  vec3 n = normalize(normal);
+  // The rings of a bamboo stem.
+  float part = look.x * (2.4 + 0.8 * look.y) + look.z * 7.0;
+  float ring = abs(fract(part) - 0.5) * 2.0;
+  float w = min(0.5, fwidth(part) * 2.0);
+  float dark = smoothstep(0.93 - w, 0.98, ring);
+  float pale = smoothstep(0.8 - w, 0.92, ring) * (1.0 - dark);
+  vec3 color = mix(vec3(0.05, 0.11, 0.03), vec3(0.17, 0.2, 0.05), look.y);
+  color = mix(color, linear(1) * 0.3, 0.35);
+  color *= 0.75 + 0.5 * noise(vec2(look.x * 0.7, look.z * 90.0));
+  color = mix(color, vec3(0.32, 0.36, 0.25), pale * 0.6) * (1.0 - 0.6 * dark);
+  float behind = power(max(dot(d, sun), 0.0), 5.0);
+  float rim = power(1.0 - max(dot(n, -d), 0.0), 2.5);
+  vec3 light = sunColor * (max(dot(n, sun), 0.0) * 1.2 + rim * behind * 3.0) + mix(horizon, zenith, 0.4) * (0.5 + 0.35 * smoothstep(0.0, 9.0, look.x));
+  result = shown(mist(color * light, d, far * 1.5));
+}`,er=`${V}
+out vec3 place;
+out vec3 look;
+void main() {
+  vec2 id = vec2(gl_InstanceID % 256, gl_InstanceID / 256);
+  // Each group of leaves hangs on one twig.
+  vec2 twig = vec2(gl_InstanceID / 9 % 256, gl_InstanceID / 2304);
+  vec3 t = vec3(hash(twig + 0.5), hash(twig + 70.3), hash(twig + 151.7));
+  vec3 r = vec3(hash(id + 9.5), hash(id + 33.3), hash(id + 201.7));
+  float z = route - 0.6 + mod(t.z * 34.0 - route, 34.0);
+  float side = (t.x < 0.5 ? -1.0 : 1.0) * (0.6 + 9.0 * power(abs(t.x * 2.0 - 1.0), 1.3));
+  // The leaves are high above the path, and lower at the sides.
+  float low = mix(4.2, 1.7, smoothstep(0.8, 4.5, abs(side)));
+  vec3 middle = vec3(road(z) + side, low + 6.5 * t.y * t.y, z);
+  middle.xy += vec2(sin(flow * 0.5 + t.x * 40.0), cos(flow * 0.4 + t.y * 40.0) * 0.5) * 0.09;
+  float k = float(gl_InstanceID % 9) / 8.0;
+  float way = t.y * 6.28318;
+  vec3 along = vec3(cos(way), -0.35, sin(way));
+  float turn = way + (gl_InstanceID % 2 == 0 ? 0.75 : -0.75) + (r.x - 0.5) * 0.5;
+  vec3 leaf = normalize(vec3(cos(turn), -0.75 - 0.5 * r.y - 0.15 * sin(flow * 0.7 + r.z * 6.0), sin(turn)));
+  vec3 flat_ = normalize(cross(leaf, vec3(sin(turn), 0.3, -cos(turn)) + 0.4 * (r - 0.5)));
+  int corner = gl_VertexID;
+  float reach = 0.26 + 0.2 * r.x;
+  vec3 v = corner == 0 ? vec3(0.0) : corner == 3 ? leaf * reach : leaf * reach * 0.33 + flat_ * (corner == 1 ? 1.0 : -1.0) * 0.026;
+  place = middle + along * k * 0.8 + v;
+  look = vec3(r.y, corner == 1 ? 1.0 : corner == 2 ? -1.0 : 0.0, t.z);
+  gl_Position = project(place);
+}`,tr=`${H}
+in vec3 place;
+in vec3 look;
+out vec4 result;
+${K}
+void main() {
+  vec3 way = place - eye();
+  float far = length(way);
+  vec3 d = way / far;
+  vec3 color = mix(vec3(0.05, 0.12, 0.02), vec3(0.2, 0.24, 0.04), look.x) * (0.85 + 0.3 * smoothstep(0.0, 0.2, abs(look.y)));
+  color = mix(color, linear(0) * 0.35, 0.25);
+  // The sun shines through the leaves.
+  float through = power(max(dot(d, sun), 0.0), 3.0);
+  vec3 light = sunColor * (0.35 + 3.4 * through * (0.6 + 0.6 * level)) + mix(horizon, zenith, 0.5) * 0.55;
+  result = shown(mist(color * light, d, far * 1.4));
+}`,nr=`${H}
+in vec2 at;
+out vec4 result;
+void main() {
+  vec4 s = project(eye() + sun * 60.0);
+  vec2 wide = vec2(size.x / size.y, 1.0);
+  vec2 from = s.xy / s.w * wide + vec2(0.0, 0.35);
+  vec2 p = at * wide - from;
+  float r = length(p);
+  float a = atan(p.x, -p.y);
+  float x = a * 5.0 + route * 0.05;
+  float beam = noise(vec2(x, flow * 0.05 + 7.0)) * 0.6 + noise(vec2(x * 2.7, flow * 0.08 + 50.0)) * 0.3 + noise(vec2(x * 7.0, flow * 0.1 + 90.0)) * 0.1;
+  beam = smoothstep(0.42, 0.85, beam);
+  float mask = smoothstep(1.9, 0.6, abs(a)) * exp(-r * 0.62) * smoothstep(0.0, 0.5, r);
+  float dust = 0.75 + 0.5 * noise(at * wide * 2.5 + vec2(flow * 0.05, -flow * 0.03));
+  vec3 light = mix(sunColor, horizon, 0.25) * (beam * mask * dust * (0.22 + 0.55 * level) + 0.16 * exp(-r * r * 2.2) * (0.5 + level));
+  result = vec4(1.0 - exp(-light), 0.0);
+}`,rr=`${V}
+out vec3 place;
+out float layer;
+void main() {
+  vec2 p = vec2(gl_VertexID % 2, gl_VertexID / 2);
+  layer = float(gl_InstanceID) / 15.0;
+  // The sea of clouds becomes higher and lower with the camera.
+  place = vec3((p.x - 0.5) * 320.0, 1.5 + 0.35 * lift + layer * 2.3, route - 1.0 + p.y * 155.0);
+  gl_Position = project(place);
+}`,ir=`${H}
+in vec3 place;
+in float layer;
+out vec4 result;
+float high(vec2 p) {
+  p = p * 0.085 + vec2(flow * 0.012, -flow * 0.006);
+  vec2 q = p + 0.35 * vec2(noise(p * 1.9 + 11.0), noise(p * 1.9 + 47.0));
+  return noise(q) * 0.55 + noise(TURN * q * 2.3 + 5.0) * 0.26 + noise(q * 5.4 + flow * 0.02) * 0.13 + noise(TURN * q * 12.0) * 0.06;
+}
+void main() {
+  vec3 way = place - eye();
+  float far = length(way);
+  vec3 d = way / far;
+  float h = high(place.xz);
+  float full = h * 1.55 - 0.32 - layer;
+  float alpha = smoothstep(0.0, 0.2, full) * 0.62;
+  // The clouds are thin where they touch the rocks, so there is no hard edge.
+  alpha *= smoothstep(0.0, 0.9, place.y - land(place.xz));
+  if (alpha < 0.004) discard;
+  // Less density in the direction of the sun gives more light.
+  float to = high(place.xz + sun.xz * 1.6);
+  float lit = clamp(0.5 + (h - to) * 3.2 + layer * 0.65 - 0.25, 0.0, 1.0);
+  float s = max(dot(d, sun), 0.0);
+  vec3 color = mix(mix(zenith, horizon, 0.45) * 0.75, horizon * 0.85 + sunColor * 0.75, lit) + sunColor * power(s, 10.0) * (0.25 + 0.5 * level) * lit;
+  color = mist(color, d, far * 0.75);
+  result = shown(color);
+  result.a = alpha * smoothstep(0.6, 5.0, far);
+}`,ar=`${V}
+out vec3 place;
+out vec3 normal;
+// The part of the mushroom, the angle, and two random numbers.
+out vec4 look;
+// The height and the distance from the middle, both without the size of the mushroom.
+out vec2 inner;
+float r1, r2, r3, r4;
+vec2 outline(float v) {
+  float stem = kind == 6 ? 0.17 + 0.05 * r1 : kind == 7 ? 0.075 + 0.05 * r1 : 0.1 + 0.05 * r1;
+  float cap = kind == 6 ? 0.52 + 0.2 * r2 : kind == 7 ? (r3 < 0.62 ? 0.6 + 0.35 * r2 : 0.4 + 0.12 * r2) : 0.36 + 0.16 * r2;
+  float dome = kind == 6 ? 0.36 : kind == 7 ? (r3 < 0.62 ? 0.1 : 0.24) : 0.32;
+  // The caps open with the inhalation.
+  cap *= 0.94 + 0.12 * level;
+  dome *= 1.06 - 0.12 * level;
+  float droop = kind == 7 && r3 < 0.62 ? -0.07 : 0.09;
+  if (v < 0.45) {
+    float y = v / 0.45;
+    return vec2(stem * (0.8 + (kind == 6 ? 0.55 : 0.9) * power(1.0 - y, 3.0) + 0.55 * power(y, 5.0)), y);
+  }
+  if (v < 0.7) {
+    float t = (v - 0.45) / 0.25;
+    return vec2(mix(stem * 1.35, cap, t), 1.0 - droop * t * t + 0.03 * sin(t * 3.14159));
+  }
+  float t = (v - 0.7) / 0.3;
+  float a = t * 1.5708;
+  float wide = cos(a);
+  return vec2(cap * wide * (1.0 + 0.05 * sin(min(t * 6.0, 3.14159))), 1.0 - droop + dome * power(sin(a), kind == 8 ? 0.85 : 1.0) + (kind == 7 && r3 >= 0.62 ? 0.09 * power(1.0 - wide, 3.0) : 0.0));
+}
+vec3 body(float v, float a, vec2 lean) {
+  vec2 o = outline(v);
+  float wave = v > 0.5 ? 0.035 * sin(a * 3.0 + r1 * 9.0) * o.x * float(kind != 6) : 0.0;
+  // The stem of a red mushroom is a twisted rope.
+  if (kind == 7 && v < 0.45) o.x *= 1.0 + 0.1 * sin((a + o.y * 5.0) * 5.0);
+  vec3 p = vec3(cos(a) * o.x, o.y + wave, sin(a) * o.x);
+  p.xz += lean * p.y * p.y;
+  return p;
+}
+void main() {
+  const int AROUND = ${W.around}, ALONG = ${W.along};
+  vec2 cell = vec2(gl_InstanceID % ${W.columns} - ${(W.columns-1)/2}, float(gl_InstanceID / ${W.columns}) + floor(route / 2.6) - 2.0);
+  r1 = hash(cell + 3.0); r2 = hash(cell + 91.0); r3 = hash(cell + 17.0); r4 = hash(cell + 55.0);
+  vec2 p = (cell + 0.15 + 0.7 * vec2(r1, r2)) * vec2(2.7, 2.6);
+  float side = abs(p.x - road(p.y));
+  float tall = kind == 6 ? 1.9 + 1.7 * r4 : 0.45 + 3.9 * r4 * r4;
+  // Large mushrooms stay away from the route of the camera.
+  float grows = step(1.1 + tall * 0.42, side) * step(hash(cell + 44.0), kind == 6 ? 0.75 : 0.8);
+  // Far away, the mushrooms come out of the ground slowly, so they do not appear suddenly.
+  tall *= grows * smoothstep(37.0, 29.0, p.y - route);
+  float a = float(gl_VertexID % AROUND) / float(AROUND - 1) * 6.28318;
+  float v = float(gl_VertexID / AROUND) / float(ALONG - 1);
+  vec2 lean = kind == 6 ? vec2(0.0) : (vec2(r3, r1) - 0.5) * 0.45 + vec2(sin(flow * 0.3 + r1 * 9.0), cos(flow * 0.26 + r2 * 9.0)) * 0.025;
+  vec3 at = body(v, a, lean);
+  vec3 da = body(v, a + 0.02, lean) - body(v, a - 0.02, lean);
+  vec3 dv = body(min(v + 0.006, 0.999), a, lean) - body(max(v - 0.006, 0.0), a, lean);
+  normal = cross(dv, da);
+  if (dot(normal, normal) < 1e-12) normal = vec3(0.0, 1.0, 0.0);
+  look = vec4(v, a, r3, r2);
+  inner = vec2(at.y, length(outline(v).x));
+  place = vec3(p.x, land(p) - 0.03, p.y) + at * tall;
+  gl_Position = project(vec3(place.x, place.y * mirror, place.z));
+}`,or=`${H}
+in vec3 place;
+in vec3 normal;
+in vec4 look;
+in vec2 inner;
+out vec4 result;
+${K}
+vec2 ray(float a) { return vec2(cos(a), sin(a)); }
+float band(float x, float wide) {
+  float w = fwidth(x);
+  float away = abs(fract(x) - 0.5);
+  return mix(1.0 - smoothstep(wide - w * 0.7, wide + w * 0.7, away), wide * 2.0, smoothstep(0.35, 0.8, w));
+}
+void main() {
+  if (place.y * 1.0 < -0.2) discard;
+  vec3 way = place - eye();
+  float far = length(way);
+  vec3 d = way / far;
+  vec3 n = normalize(normal);
+  float v = look.x, a = look.y;
+  bool isStem = v < 0.45, isGill = v >= 0.45 && v < 0.7, isCap = v >= 0.7;
+  vec3 color, glow = vec3(0.0);
+  float breath = 0.35 + 0.95 * level;
+  float shine = 0.0;
+  if (kind == 6) {
+    // Smooth blue shapes with light stripes.
+    float stripe = isStem ? band(inner.x * 5.5, 0.09) : isCap ? band((inner.x - 0.9) * 13.0 + 0.2, 0.1) : 0.0;
+    color = mix(linear(2) * 0.9 + 0.004, linear(1) * 0.55, isGill ? 0.75 : 0.18 + 0.2 * look.w);
+    vec3 pale = mix(colors[3], colors[0], 0.25);
+    color = mix(color, pale * 0.8, stripe);
+    glow = pale * stripe * 0.32 * breath;
+    shine = 0.35;
+  } else if (kind == 7) {
+    bool isWarm = look.z >= 0.62;
+    vec3 fire = isWarm ? mix(linear(0), vec3(1.0, 0.5, 0.06), 0.55) : mix(linear(1), linear(0), 0.35);
+    if (isStem) {
+      float twist = a + inner.x * 5.0;
+      float streak = noise(ray(twist) * 3.5 + vec2(inner.x * 1.2, look.w * 40.0)) * 0.6 + noise(ray(twist) * 9.0 + vec2(inner.x * 2.0, look.w * 90.0)) * 0.4;
+      color = fire * (0.12 + 0.75 * streak * streak);
+      glow = fire * power(streak, 3.0) * (0.5 + 0.8 * smoothstep(0.3, 1.0, inner.x)) * breath;
+    } else if (isGill) {
+      // Light shines through the underside of the cap, between dark veins.
+      float t = (v - 0.45) / 0.25;
+      vec2 q = ray(a);
+      float vein = abs(noise(q * 7.0 + vec2(t * 1.6, look.w * 50.0)) - 0.5) * 2.0;
+      float fine = abs(noise(q * 19.0 + vec2(t * 2.4, look.w * 70.0)) - 0.5) * 2.0;
+      float open = smoothstep(0.04, 0.4, vein) * (0.55 + 0.45 * smoothstep(0.0, 0.4, fine)) * smoothstep(-0.03, 0.2, t);
+      color = fire * 0.2;
+      glow = mix(fire, mix(linear(0), linear(3), 0.65), open * (1.0 - 0.45 * t)) * (0.12 + 1.25 * open) * breath * (1.0 - smoothstep(0.86, 1.0, t) * 0.85);
+    } else {
+      float t = (v - 0.7) / 0.3;
+      float skin = noise(ray(a) * (6.0 * (1.0 - t)) + look.w * 30.0);
+      color = isWarm ? fire * (0.35 + 0.5 * skin) : mix(linear(1) * 0.12, linear(1) * 0.4, skin);
+      // Some caps have spots of light.
+      if (look.w > 0.55 && !isWarm) {
+        vec2 q = ray(a) * (1.0 - t) * 4.0 + look.w * 20.0;
+        vec2 cell = floor(q);
+        float spot = length(fract(q) - 0.5 - 0.25 * (vec2(hash(cell), hash(cell + 9.0)) - 0.5));
+        glow = mix(linear(0), linear(3), 0.4) * smoothstep(0.34, 0.12, spot) * 1.3 * breath;
+      } else if (isWarm) glow = fire * 0.18 * breath;
+      shine = 0.2;
+    }
+  } else {
+    bool isPale = look.z < 0.55;
+    float skin = noise(ray(a) * 5.0 * inner.y * 4.0 + vec2(inner.x * 14.0, look.w * 60.0)) * 0.6 + noise(ray(a) * 40.0 * inner.y + inner.x * 32.0) * 0.4;
+    vec3 cold = mix(linear(0), linear(3), 0.5);
+    if (isPale) {
+      color = mix(vec3(0.2, 0.17, 0.2), mix(linear(3), linear(1), 0.35), 0.4) * (0.4 + 0.75 * skin);
+      if (isCap) {
+        // Lamps along the edge of the cap.
+        float t = (v - 0.7) / 0.3;
+        float number = 15.0;
+        vec2 q = vec2((fract(a / 6.28318 * number) - 0.5) * 6.28318 / number * max(inner.y, 0.05), (t - 0.24) * 0.42);
+        float lamp = length(q);
+        glow = mix(vec3(1.0, 0.62, 0.34), cold, 0.25) * (smoothstep(0.034, 0.018, lamp) * 2.4 + 0.35 * exp(-lamp * 20.0)) * breath;
+      } else if (isGill) glow = cold * 0.1 * breath;
+    } else {
+      // Dark skin with a labyrinth of cold light.
+      color = linear(2) * 0.25 + 0.005;
+      vec2 q = isStem ? vec2(a * 2.2 / 6.28318 * 3.0, inner.x * 2.4) : ray(a) * inner.y * 9.0;
+      if (isStem) q = ray(a) * 2.4 + vec2(0.0, inner.x * 3.2);
+      float n1 = noise(q * 2.0 + look.w * 80.0 + vec2(0.0, flow * 0.02));
+      // Far lines are thinner than a pixel. They become softer there, and then an even glow.
+      float soft = fwidth(n1) * 0.8;
+      float line = smoothstep(0.075 + soft, 0.03 - soft, abs(n1 - 0.5) - 0.015 * level);
+      line = mix(line, 0.1, smoothstep(0.25, 0.9, max(length(dFdx(q)), length(dFdy(q))) * 2.0));
+      glow = cold * line * (isStem ? 0.8 : 1.3) * breath + linear(0) * 0.08 * breath;
+      if (isGill) glow = cold * (0.2 + 1.1 * mix(power(abs(sin(a * 24.0)), 3.0), 0.42, smoothstep(0.6, 1.8, fwidth(a) * 24.0))) * breath * 0.7;
+    }
+  }
+  vec3 above = mix(horizon, zenith, 0.5);
+  vec3 light = sunColor * max(dot(n, sun), 0.0) * 1.5 + above * (0.75 + 0.45 * n.y);
+  // The light of the ground shines on the lower side.
+  light += (kind == 7 ? linear(1) : linear(0)) * 0.25 * breath * max(-n.y, 0.0);
+  vec3 h = normalize(sun - d);
+  vec3 all = color * light + sunColor * shine * power(max(dot(n, h), 0.0), 40.0) + above * shine * 0.7 * power(1.0 - max(dot(n, -d), 0.0), 4.0) + glow;
+  result = shown(mist(all, d, far));
+  if (mirror < 0.0) result.a = 0.34 * exp(-max(place.y, 0.0) * 0.55);
+}`,sr=`${V}
+out vec3 place;
+void main() {
+  vec2 p = vec2(gl_VertexID % 2, gl_VertexID / 2);
+  place = vec3((p.x - 0.5) * 200.0, 0.0, route - 1.0 + p.y * 100.0);
+  gl_Position = project(place);
+}`,cr=`${H}
+in vec3 place;
+out vec4 result;
+${K}
+void main() {
+  vec3 way = place - eye();
+  float far = length(way);
+  vec3 d = way / far;
+  vec3 color = mix(mix(linear(1), linear(0), 0.3), vec3(0.3), 0.45) * 0.34;
+  color *= 0.75 + 0.35 * noise(place.xz * 0.35) + 0.25 * level;
+  color *= 1.0 / (1.0 + far * 0.035);
+  result = shown(mist(color, d, far));
+}`,lr=`${V}
+out vec3 place;
+out vec2 look;
+void main() {
+  vec2 id = vec2(gl_InstanceID % 256, gl_InstanceID / 256);
+  vec3 r = vec3(hash(id + 0.5), hash(id + 70.3), hash(id + 151.7));
+  float k = hash(id + 211.0);
+  float deep = 26.0;
+  float z = route + mod(r.z * deep - route, deep);
+  float x = road(z) + (r.x - 0.5) * 30.0;
+  float tall = (kind == 7 ? 0.2 : 0.16) * (0.5 + r.y) * (0.7 + 0.9 * noise(vec2(x, z) * 0.7));
+  float a = k * 6.28318;
+  int corner = gl_VertexID;
+  vec3 v = corner == 2 ? vec3(cos(a) * 0.35 * tall + 0.06 * sin(flow * 0.9 + x * 1.3 + z), tall, sin(a) * 0.35 * tall) : vec3(sin(a), 0.0, -cos(a)) * (corner == 0 ? 1.0 : -1.0) * (kind == 7 ? 0.013 : 0.028);
+  place = vec3(x, land(vec2(x, z)) - 0.01, z) + v;
+  look = vec2(corner == 2 ? 1.0 : 0.0, r.y);
+  gl_Position = project(place);
+}`,ur=`${H}
+in vec3 place;
+in vec2 look;
+out vec4 result;
+${K}
+void main() {
+  vec3 way = place - eye();
+  float far = length(way);
+  vec3 d = way / far;
+  vec3 color = kind == 7 ? mix(linear(1), linear(0), 0.25 * look.y) * 0.75 : mix(vec3(0.02, 0.045, 0.03), linear(1) * 0.16, 0.5);
+  color *= 0.15 + 0.85 * look.x * (0.5 + look.y);
+  vec3 light = mix(horizon, zenith, 0.4) * 1.4 + sunColor * 0.5 + (kind == 7 ? linear(0) : linear(3)) * 0.25 * level;
+  result = shown(mist(color * light, d, far));
+}`,dr=`${V}
+out vec2 corner;
+out vec3 middle;
+out vec4 look;
+void main() {
+  vec2 id = vec2(gl_InstanceID % 256, gl_InstanceID / 256);
+  vec3 r = vec3(hash(id + 0.5), hash(id + 70.3), hash(id + 151.7));
+  float k = hash(id + 33.0);
+  float radius = 0.07 + 0.2 * k * k;
+  float z = route + mod(r.z * 32.0 - route, 32.0);
+  float side = (r.x < 0.5 ? -1.0 : 1.0) * (0.75 + 9.0 * power(abs(r.x * 2.0 - 1.0), 1.2));
+  middle = vec3(road(z) + side, radius, z);
+  corner = vec2(gl_VertexID % 2, gl_VertexID / 2) * 2.0 - 1.0;
+  vec4 p = project(middle);
+  p.xy += corner * radius * vec2(FOCUS * size.y / size.x, FOCUS);
+  // Hide the balls that are almost at the camera.
+  if (p.w < 0.8) p = vec4(0.0, 0.0, 2.0, 1.0);
+  look = vec4(r.y, k, radius, 0.0);
+  gl_Position = p;
+}`,ei=`${H}
+in vec2 corner;
+in vec3 middle;
+in vec4 look;
+out vec4 result;
+${K}
+void main() {
+  float r = length(corner);
+  float w = fwidth(r);
+  float inside = smoothstep(1.0, 1.0 - 1.5 * w, r);
+  if (inside < 0.01) discard;
+  vec3 way = middle - eye();
+  float far = length(way);
+  vec3 d = way / far;
+  float z = sqrt(max(0.0, 1.0 - r * r));
+  vec3 right = normalize(cross(vec3(0, 1, 0), d)), up = cross(d, right);
+  vec3 n = right * corner.x + up * corner.y - d * z;
+  float edge = power(1.0 - z, 3.0);
+  vec3 pink = mix(linear(0), linear(3), 0.4), cold = mix(linear(1), linear(3), 0.35);
+  vec3 floor_ = mix(linear(1), linear(0), 0.2) * 0.5;
+  float breath = 0.4 + 0.8 * level;
+  vec3 h = normalize(sun - d);
+  float point = power(max(dot(n, h), 0.0), 120.0);
+  vec3 color;
+  float alpha = inside;
+  if (look.x < 0.5) {
+    // A lamp of milk glass.
+    color = pink * (0.45 + 0.35 * n.y + 0.25 * z) * (0.5 + 0.6 * breath) + pink * edge * 0.25;
+  } else {
+    // Clear glass shows the floor and the dark air upside down.
+    vec3 seen = mix(floor_ * 1.3, linear(2) * 0.4, smoothstep(-0.35, 0.25, -n.y + 0.25 * sin(n.x * 6.0)));
+    color = seen + cold * edge * 1.3 + cold * 0.1;
+    alpha *= 0.55 + 0.45 * edge;
+  }
+  color += sunColor * point * 1.8 + vec3(1.0) * point * 0.4;
+  result = shown(mist(color, d, far));
+  result.a = alpha;
+}`,ti={stem:[un,dn],leaf:[er,tr],beams:[U,nr],shell:[rr,ir],mushroom:[ar,or],floor:[sr,cr],grass:[lr,ur],ball:[dr,ei]},ni={...ln,...ti},ri=[`hills`,`mountains`,`sea`,`sphere`,`bamboo`,`clouds`,`stripes`,`glow`,`lamps`],ii={hills:[`sky`,`land`,`tree`,`water`],mountains:[`sky`,`land`,`tree`,`water`],sea:[`sky`,`land`],sphere:[`sky`,`sphere`],bamboo:[`sky`,`land`,`stem`,`leaf`,`beams`],clouds:[`sky`,`land`,`tree`,`shell`],stripes:[`sky`,`floor`,`mushroom`,`ball`],glow:[`sky`,`land`,`grass`,`mushroom`],lamps:[`sky`,`land`,`grass`,`mushroom`]},ai={lagoon:{sun:[-.55,.42,.75],sunColor:[1,.86,.64],zenith:[.09,.25,.56],horizon:[.5,.66,.78],night:0,haze:.019},dusk:{sun:[.3,.13,.95],sunColor:[1,.5,.22],zenith:[.1,.1,.32],horizon:[.72,.34,.27],night:0,haze:.021},forest:{sun:[-.35,.27,.9],sunColor:[.95,.85,.55],zenith:[.2,.37,.4],horizon:[.6,.68,.55],night:0,haze:.033},night:{sun:[-.3,.34,.9],sunColor:[.42,.52,.72],zenith:[.006,.012,.045],horizon:[.05,.085,.18],night:1,haze:.02},ocean:{sun:[.45,.3,.85],sunColor:[.72,.9,.95],zenith:[.03,.14,.27],horizon:[.3,.5,.56],night:0,haze:.026},ember:{sun:[-.25,.1,.96],sunColor:[1,.42,.12],zenith:[.16,.06,.16],horizon:[.8,.33,.14],night:0,haze:.024},coral:{sun:[.35,.16,.92],sunColor:[1,.52,.4],zenith:[.13,.13,.3],horizon:[.74,.38,.4],night:0,haze:.022},cosmos:{sun:[-.3,.2,.93],sunColor:[.85,.42,.95],zenith:[.035,.03,.16],horizon:[.3,.16,.48],night:.6,haze:.021},paper:{sun:[.4,.55,.7],sunColor:[.95,.94,.9],zenith:[.3,.44,.78],horizon:[.8,.85,.95],night:0,haze:.03}},q=(e,t)=>(e-1)*(t-1)*6,J=(e,t,n)=>e.slice(t*3,t*3+3).map(e=>e**2.2*n),Y=(e,t)=>e.map((e,n)=>e+t[n]);var oi=class{gl;plain;programs={};locations=/* @__PURE__ */ new Map;shapes;mushroom;samples=null;flat=null;image=null;stores=[];width=0;height=0;constructor(e,t){this.gl=e,this.plain=t,this.shapes=this.net(321,281),this.mushroom=this.net(W.around,W.along)}net(e,t){let{gl:n}=this,r=n.createVertexArray();n.bindVertexArray(r);let i=new Uint32Array(q(e,t)),a=0;for(let n=0;n<t-1;n++)for(let t=0;t<e-1;t++){let r=n*e+t;i.set([r,r+1,r+e,r+1,r+e+1,r+e],a),a+=6}return n.bindBuffer(n.ELEMENT_ARRAY_BUFFER,n.createBuffer()),n.bufferData(n.ELEMENT_ARRAY_BUFFER,i,n.STATIC_DRAW),n.bindVertexArray(this.plain),r}prepare(e,t=!1){let n=(t?[`halo`,`sphere`]:[...ii[e],`finish`]).filter(e=>!this.programs[e]);ut(this.gl,n.map(e=>ni[e])).forEach((e,t)=>this.programs[n[t]]=e)}at(e,t){let n=`${e}.${t}`,r=this.locations.get(n);return r===void 0&&(r=this.gl.getUniformLocation(this.programs[e],t),this.locations.set(n,r)),r}setSize(e,t){if(e===this.width&&t===this.height)return;let{gl:n}=this;this.width=e,this.height=t;for(let e of this.stores)n.deleteRenderbuffer(e);n.deleteFramebuffer(this.samples),n.deleteFramebuffer(this.flat),n.deleteTexture(this.image),this.samples=n.createFramebuffer(),n.bindFramebuffer(n.FRAMEBUFFER,this.samples),this.stores=[[n.RGBA8,n.COLOR_ATTACHMENT0],[n.DEPTH_COMPONENT24,n.DEPTH_ATTACHMENT]].map(([r,i])=>{let a=n.createRenderbuffer();return n.bindRenderbuffer(n.RENDERBUFFER,a),n.renderbufferStorageMultisample(n.RENDERBUFFER,4,r,e,t),n.framebufferRenderbuffer(n.FRAMEBUFFER,i,n.RENDERBUFFER,a),a}),this.image=n.createTexture(),n.activeTexture(n.TEXTURE0),n.bindTexture(n.TEXTURE_2D,this.image),n.texStorage2D(n.TEXTURE_2D,1,n.RGBA8,e,t),this.flat=n.createFramebuffer(),n.bindFramebuffer(n.FRAMEBUFFER,this.flat),n.framebufferTexture2D(n.FRAMEBUFFER,n.COLOR_ATTACHMENT0,n.TEXTURE_2D,this.image,0)}use(e,t,n,r,i,a,o,s,c=1,l=[0,1,0]){let{gl:u}=this,d=function(e,t,n){let r=ai[t]??ai.lagoon;if(e<6)return r;let i=Y(J(n,3,.35),J(n,0,.15));if(e===6)return{sun:[-.5,.75,-.35],sunColor:i,zenith:J(n,2,.02),horizon:Y(J(n,2,.1),J(n,1,.03)),night:1,haze:.03};let a=e===7?1:.8,o=Math.max(...J(n,2,1)),s=e===8?Math.max(0,.1-o):0;return{sun:[.5,.6,-.5],sunColor:i,zenith:Y(J(n,2,.45*a),J(n,1,.8*s)),horizon:Y(J(n,2,.8*a),J(n,1,.1*a+2.4*s)),night:1,haze:.03}}(n,r,i),f=Math.hypot(...d.sun);u.useProgram(this.programs[e]),u.uniform2f(this.at(e,`size`),o,s),u.uniform1i(this.at(e,`kind`),n),u.uniform1f(this.at(e,`level`),t.level),u.uniform1f(this.at(e,`energy`),t.energy),u.uniform1f(this.at(e,`flow`),t.flow),u.uniform1f(this.at(e,`lift`),t.lift),u.uniform1f(this.at(e,`route`),t.flow*(n<4||n===5?.85:.4)+20),u.uniform1f(this.at(e,`mirror`),c),u.uniform3fv(this.at(e,`sun`),d.sun.map(e=>e/f)),u.uniform3fv(this.at(e,`sunColor`),d.sunColor),u.uniform3fv(this.at(e,`zenith`),d.zenith),u.uniform3fv(this.at(e,`horizon`),d.horizon),u.uniform1f(this.at(e,`night`),d.night),u.uniform1f(this.at(e,`haze`),d.haze),u.uniform3fv(this.at(e,`colors`),i),u.uniform1f(this.at(e,`particles`),a),u.uniform3fv(this.at(e,`ahead`),l)}drawFront(e,t,n,{size:r,strength:i,count:a},o,s,c){let{gl:l}=this,u=[.12,.8*r,i];this.prepare(`sphere`,!0),l.bindVertexArray(this.shapes),l.bindFramebuffer(l.FRAMEBUFFER,c),l.viewport(0,0,o,s),l.enable(l.BLEND),l.blendFuncSeparate(l.ONE,l.ONE_MINUS_SRC_ALPHA,l.ZERO,l.ONE),this.use(`halo`,e,3,t,n,a,o,s,1,u),l.drawArrays(l.TRIANGLES,0,3),this.use(`sphere`,e,3,t,n,a,o,s,1,u),l.drawArraysInstanced(l.TRIANGLE_STRIP,0,4,Math.round(46e3*a)),l.disable(l.BLEND),l.bindVertexArray(this.plain)}draw(e,t,n,r,i,a,o,s,c,l){let{gl:u}=this;this.setSize(o,s),this.prepare(t);let d=Math.max(0,ri.indexOf(t)),f=(t,c=1)=>this.use(t,e,d,n,r,i,o,s,c,[0,a,0]),p=e=>{f(`land`,e),u.drawElements(u.TRIANGLES,q(321,281),u.UNSIGNED_INT,0),d>1&&d!==5||(f(`tree`,e),u.drawArraysInstanced(u.TRIANGLES,0,B.vertices,B.columns*B.rows))};u.bindVertexArray(this.shapes),u.bindFramebuffer(u.FRAMEBUFFER,this.samples),u.viewport(0,0,o,s),u.clear(u.DEPTH_BUFFER_BIT),f(`sky`),u.drawArrays(u.TRIANGLES,0,3);let m=()=>{u.enable(u.BLEND),u.blendFuncSeparate(u.SRC_ALPHA,u.ONE_MINUS_SRC_ALPHA,u.ONE,u.ONE)},h=e=>{u.bindVertexArray(this.mushroom),f(`mushroom`,e),u.drawElementsInstanced(u.TRIANGLES,q(W.around,W.along),u.UNSIGNED_INT,0,W.columns*W.rows),u.bindVertexArray(this.shapes)};(d<2||d===6)&&(f(d===6?`floor`:`water`),u.drawArrays(u.TRIANGLE_STRIP,0,4),u.enable(u.DEPTH_TEST),m(),d===6?h(-1):p(-1),u.disable(u.BLEND),u.clear(u.DEPTH_BUFFER_BIT)),d!==3&&u.enable(u.DEPTH_TEST),d!==3&&d!==6&&p(1),d===4&&(f(`stem`),u.drawArraysInstanced(u.TRIANGLES,0,G.around*G.along*6,G.columns*G.rows),f(`leaf`),u.drawArraysInstanced(u.TRIANGLE_STRIP,0,4,15e3)),d>6&&(f(`grass`),u.drawArraysInstanced(u.TRIANGLES,0,3,3e4)),d>5&&h(1),d===6&&(m(),f(`ball`),u.drawArraysInstanced(u.TRIANGLE_STRIP,0,4,260)),d===5&&(m(),u.depthMask(!1),f(`shell`),u.drawArraysInstanced(u.TRIANGLE_STRIP,0,4,16),u.depthMask(!0)),d===4&&(u.disable(u.DEPTH_TEST),u.enable(u.BLEND),u.blendFunc(u.ONE,u.ONE_MINUS_SRC_COLOR),f(`beams`),u.drawArrays(u.TRIANGLES,0,3),u.enable(u.DEPTH_TEST)),d===3&&(u.enable(u.BLEND),u.blendFuncSeparate(u.ONE,u.ONE_MINUS_SRC_ALPHA,u.ONE,u.ONE),f(`sphere`),u.drawArraysInstanced(u.TRIANGLE_STRIP,0,4,Math.round(46e3*i))),u.disable(u.BLEND),u.disable(u.DEPTH_TEST),u.bindFramebuffer(u.READ_FRAMEBUFFER,this.samples),u.bindFramebuffer(u.DRAW_FRAMEBUFFER,this.flat),u.blitFramebuffer(0,0,o,s,0,0,o,s,u.COLOR_BUFFER_BIT,u.NEAREST),u.invalidateFramebuffer(u.READ_FRAMEBUFFER,[u.COLOR_ATTACHMENT0,u.DEPTH_ATTACHMENT]),u.bindFramebuffer(u.FRAMEBUFFER,c),u.useProgram(this.programs.finish),u.activeTexture(u.TEXTURE0),u.bindTexture(u.TEXTURE_2D,this.image),u.uniform1i(this.at(`finish`,`image`),0),u.uniform1f(this.at(`finish`,`calm`),e.calm),l<1&&(u.enable(u.BLEND),u.blendColor(0,0,0,l),u.blendFunc(u.CONSTANT_ALPHA,u.ONE_MINUS_CONSTANT_ALPHA)),u.drawArrays(u.TRIANGLES,0,3),u.disable(u.BLEND),u.bindVertexArray(this.plain)}};const si=[`hills`,`mountains`,`sea`,`sphere`,`bamboo`,`clouds`,`glow`,`lamps`,`stripes`],X=e=>si.includes(e);function ci({blocks:e,project:t}){let{look:n,varied:r}=t.settings,i=[],a=0,o=0;for(let{block:t,start:s,end:c}of e){if(t.type!==`song`)continue;let e=t.look??(r?x[a%x.length]:n);a++;let l=i[i.length-1];l?JSON.stringify(l.look)!==JSON.stringify(e)&&i.push({time:Math.max((o+s)/2,l.time+5),look:e}):i.push({time:-5,look:e}),o=c}return i.length?i:[{time:-5,look:r?x[0]:n}]}var li=class{canvas;gl;flats=/* @__PURE__ */ new Map;textProgram;textAt;label;shapes;spatial=null;points=null;textCanvas=new OffscreenCanvas(2,2);text=null;constructor(e){this.canvas=e;let t=e.getContext(`webgl2`,{alpha:!1,antialias:!1,depth:!1,preserveDrawingBuffer:!0,powerPreference:`high-performance`});if(!t)throw Error(`WebGL 2 is not available.`);this.gl=t,this.textProgram=z(t,N,`#version 300 es
+precision highp float;
+uniform vec2 size;
+uniform sampler2D label;
+out vec4 result;
+void main() { result = texture(label, vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) / size); }`),this.textAt={size:t.getUniformLocation(this.textProgram,`size`),label:t.getUniformLocation(this.textProgram,`label`)},this.shapes=t.createVertexArray(),t.bindVertexArray(this.shapes),this.label=t.createTexture(),t.bindTexture(t.TEXTURE_2D,this.label);for(let[e,n]of[[t.TEXTURE_MIN_FILTER,t.LINEAR],[t.TEXTURE_MAG_FILTER,t.LINEAR],[t.TEXTURE_WRAP_S,t.CLAMP_TO_EDGE],[t.TEXTURE_WRAP_T,t.CLAMP_TO_EDGE]])t.texParameteri(t.TEXTURE_2D,e,n);t.pixelStorei(t.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!0)}refreshText(){this.text=null}drawText(e,t,n,r,i){if(!e&&!t)return;let{gl:a}=this,{width:o,height:s}=this.canvas,c=n.isPaper&&!X(r.image)?n.text:`#ffffff`,l=[e,t,c,o,s].join(`
+`);if(a.activeTexture(a.TEXTURE0),a.bindTexture(a.TEXTURE_2D,this.label),l!==this.text){this.text=l,this.textCanvas.width=o,this.textCanvas.height=s;let n=this.textCanvas.getContext(`2d`);n.clearRect(0,0,o,s),n.font=`500 ${Math.round(s*.052)}px Poppins, sans-serif`,n.fillStyle=c,c===`#ffffff`&&(n.shadowColor=`rgba(2, 30, 170, 0.45)`,n.shadowBlur=s*.02),n.fillText(e,s*.075,s*.925),n.font=`500 ${Math.round(s*.036)}px Poppins, sans-serif`,n.textAlign=`right`,n.fillText(function(e,t,n){let r=t;for(let i=t.length-1;i>8&&e.measureText(r).width>n;i--){let e=Math.min(12,i>>1);r=`${t.slice(0,i-e)}…${t.slice(-e)}`}return r}(n,t,o*.8),o-s*.055,s*.085),a.texImage2D(a.TEXTURE_2D,0,a.RGBA,a.RGBA,a.UNSIGNED_BYTE,this.textCanvas)}a.bindFramebuffer(a.FRAMEBUFFER,i),a.viewport(0,0,o,s),a.useProgram(this.textProgram),a.uniform2f(this.textAt.size,o,s),a.uniform1i(this.textAt.label,0),this.blend(),a.drawArrays(a.TRIANGLES,0,3),a.disable(a.BLEND)}blend(){let{gl:e}=this;e.enable(e.BLEND),e.blendFuncSeparate(e.ONE,e.ONE_MINUS_SRC_ALPHA,e.ZERO,e.ONE)}flat(e){let t=this.flats.get(e);if(!t){let n=z(this.gl,N,(e=>`#version 300 es
+precision highp float;
+uniform vec2 size;
+// The breath (0 to 1), the loudness of the music, the rest (0 to 1) and a clock.
+uniform float level, energy, calm, flow;
+// The height of the camera (0 to 1).
+uniform float lift;
+// The number of lines, leaves or hills. 1.0 is normal.
+uniform float count;
+// The size of the image, and its share in front of another image. With a share of 0.0, the image is the background.
+uniform vec2 layer;
+// 1.0 for dark lines on a light background.
+uniform float paper;
+uniform vec3 colors[4];
+out vec4 result;
+
+// pow() with a number below 0 has no result, and some graphics cards then draw a black dot.
+// Rounding can put a value just below 0, so these shaders use only this function.
+float power(float x, float y) { return pow(max(x, 0.0), y); }
+vec3 power(vec3 x, vec3 y) { return pow(max(x, 0.0), y); }
+// Smooth noise with a period of 256.
+float hash(vec2 p) {
+  p = mod(p, 256.0);
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+vec3 ramp(float x) {
+  x = clamp(x, 0.0, 1.0);
+  return x < 0.5 ? mix(colors[0], colors[1], smoothstep(0.0, 0.5, x)) : mix(colors[1], colors[2], smoothstep(0.5, 1.0, x));
+}
+// The length of one pixel.
+float pixel() { return 2.0 / size.y / layer.x; }
+// A quiet background for a shape. It becomes lighter with the breath.
+vec3 ground(vec2 p) {
+  float t = flow * 0.03;
+  float n = noise(p * 0.55 + vec2(t, 9.0 - t)) - 0.5;
+  float r = length(p - vec2(0.25 * sin(t * 2.0), 0.18 * cos(t * 1.7)));
+  if (paper > 0.5) return mix(colors[0], colors[2], clamp(r * 0.4 - 0.12 + n * 0.3 - 0.1 * level, 0.0, 1.0));
+  vec3 color = ramp(0.46 + 0.36 * r + 0.42 * n - 0.14 * level);
+  return color * (0.78 + 0.14 * level);
+}
+// A dark sky for light lines and points.
+vec3 dark(vec2 p) {
+  if (paper > 0.5) return mix(colors[2], colors[0], smoothstep(1.0, -0.4, p.y));
+  vec3 color = mix(colors[2] * 0.34, colors[2] * 0.1, smoothstep(-0.6, 1.0, p.y));
+  float r = length((p - vec2(0.0, 0.3)) * vec2(0.6, 1.0));
+  return color + colors[1] * (0.1 + 0.2 * level) * exp(-r * r * 2.6);
+}
+`+at[e]+`
+void main() {
+  vec2 p = (gl_FragCoord.xy * 2.0 - size) / size.y;
+  if (layer.y > 0.0) p.y -= 0.06;
+  p /= layer.x;
+  float solid = 1.0;
+  vec3 color = image(p, solid) * (1.0 - 0.14 * calm * (1.0 - paper));
+  if (layer.y > 0.0) {
+    solid = min(solid, 1.0) * layer.y;
+    result = vec4(color * solid, solid);
+    return;
+  }
+  // Noise of less than one step prevents bands in the gradients.
+  result = vec4(color + (hash(gl_FragCoord.xy) - 0.5) / 255.0, 1.0);
+}`)(e));t={program:n,at:new Map(rt.map(e=>[e,this.gl.getUniformLocation(n,e)]))},this.flats.set(e,t)}return t}prepare(e){for(let t of new Set(e))X(t)?(this.spatial??=new oi(this.gl,this.shapes)).prepare(t):I(t)?((this.points??=new R(this.gl,this.shapes)).prepare(t),this.flat(ui(t))):this.flat(t)}draw(e,t=null){this.drawLook(e,e.look,t,1),e.next&&this.drawLook(e,e.next,t,e.mix);let n=e.next&&e.mix>.5?e.next:e.look;this.drawText(e.text,e.caption,_(n.palette),n,t)}drawLook(e,t,n,r){let{gl:i,canvas:a}=this,o=_(t.palette),s={...e,flow:e.flow*t.speed,lift:.5+(e.level-.5)*t.rise},c=t.image,l=(e=>b.includes(e))(c)?t.zoom:1;X(c)?(this.prepare([c]),this.spatial.draw(s,c,t.palette,o.spatial,t.count,l,a.width,a.height,n,r)):(this.setFlat(s,I(c)?ui(c):c,o,n,t.count,I(c)?1:l,0),r<1&&(i.enable(i.BLEND),i.blendColor(0,0,0,r),i.blendFunc(i.CONSTANT_ALPHA,i.ONE_MINUS_CONSTANT_ALPHA)),i.drawArrays(i.TRIANGLES,0,3),i.disable(i.BLEND),I(c)&&this.drawPoints(s,c,o,{size:l,strength:r,count:t.count}));for(let e of t.layers)e.image!==c&&this.drawLayer(s,e,t.palette,o,n,r)}drawPoints(e,t,n,r){this.points??=new R(this.gl,this.shapes);let{level:i,energy:a,flow:o,lift:s}=e;this.points.draw(t,{level:i,energy:a,flow:o,lift:s,...r,colors:n.colors,isPaper:n.isPaper},this.canvas.width,this.canvas.height)}drawLayer(e,t,n,r,i,a){let{gl:o,canvas:s}=this,c=t.strength*a;t.image===`sphere`?(this.prepare([`sphere`]),this.spatial.drawFront(e,n,r.spatial,{...t,strength:c},s.width,s.height,i)):I(t.image)?(o.bindFramebuffer(o.FRAMEBUFFER,i),o.viewport(0,0,s.width,s.height),this.drawPoints(e,t.image,r,{...t,strength:c})):(this.setFlat(e,t.image,r,i,t.count,t.size*.85,c),this.blend(),o.drawArrays(o.TRIANGLES,0,3),o.disable(o.BLEND))}setFlat(e,t,n,r,i,a,o){let{gl:s,canvas:c}=this,{program:l,at:u}=this.flat(t);s.bindFramebuffer(s.FRAMEBUFFER,r),s.viewport(0,0,c.width,c.height),s.useProgram(l),s.uniform2f(u.get(`size`),c.width,c.height);for(let[t,r]of[[`level`,e.level],[`energy`,e.energy],[`calm`,e.calm],[`flow`,e.flow],[`lift`,e.lift],[`count`,i],[`paper`,+!!n.isPaper]])s.uniform1f(u.get(t)??null,r);s.uniform2f(u.get(`layer`)??null,a,o),s.uniform3fv(u.get(`colors`)??null,n.colors)}};const ui=e=>e===`grain`?`plain`:`dark`;async function di(e,t){let n=t.reduce((e,t)=>e+24+t.data.length,4),r=new Uint8Array(n),i=new DataView(r.buffer),a=0;for(let e of t)i.setUint32(a,e.data.length),i.setUint32(a+4,+!!e.key),i.setFloat64(a+8,e.timestamp),i.setFloat64(a+16,e.duration),r.set(e.data,a+24),a+=24+e.data.length;i.setUint32(a,0xffffffff);let o=await et(`render`,e);o.write(r),o.flush(),o.close()}var ea=class{track;key;from;frames;onFrames;packets=[];failure=null;stored=null;image;reader;canvas;encoder;constructor(e,t,{input:n,config:r},i,a,o,s){this.track=t,this.key=i,this.from=a,this.frames=o,this.onFrames=s,this.canvas=new OffscreenCanvas(r.width,r.height),this.image=new li(this.canvas),this.image.prepare(t.images),this.reader=n===`canvas`?null:new ct(this.image.gl,n,r.width,r.height),this.encoder=new VideoEncoder({output:(e,t)=>{var n,r,i,a;let o=new Uint8Array(e.byteLength);e.copyTo(o),this.packets.push({data:o,key:e.type===`key`,timestamp:e.timestamp,duration:e.duration??1e6/30}),t?.decoderConfig&&(this.stored??=(n=t.decoderConfig,r=n.description,i=r&&(ArrayBuffer.isView(r)?new Uint8Array(r.buffer,r.byteOffset,r.byteLength):new Uint8Array(r)),a=n.colorSpace,{codec:n.codec,codedWidth:n.codedWidth,codedHeight:n.codedHeight,description:i&&[...i],colorSpace:a&&{primaries:a.primaries,transfer:a.transfer,matrix:a.matrix,fullRange:a.fullRange}}))},error:e=>this.failure=e}),this.encoder.configure(r)}async encode(e,t){let{encoder:n,canvas:r,track:i,reader:a,image:o}=this,s=e=>Math.round(e*1e6/30),c=async(e,t)=>{for(n.encode(t,{keyFrame:e%60==0}),t.close();n.encodeQueueSize>6&&!this.failure;)await new Promise(e=>{n.addEventListener(`dequeue`,e,{once:!0}),setTimeout(e,20)});if(this.failure)throw this.failure},l=0,u=0,d=async()=>{let t=e+u++;await c(t,await a.next(s(t),s(t+1)-s(t)))};for(;t(l);l++){let t=e+l,n=i.at(this.from+t/30);a?(a.isFull&&await d(),o.draw(n,a.target),a.start()):(o.draw(n),await c(t,new VideoFrame(r,{timestamp:s(t),duration:s(t+1)-s(t),alpha:`discard`})))}for(;a&&a.waiting>0;)await d();if(await n.flush(),this.failure)throw this.failure;return l}async make(e){let t=e*300,n=Math.min(this.frames,t+300)-t,r=0;if(await this.encode(t,e=>(e-r>=15&&(this.onFrames(e-r),r=e),e<n)),!this.stored)throw Error(`The video encoder gives no configuration.`);return await di(((e,t)=>`${e}-${t}.part`)(this.key,e),this.packets),this.packets=[],this.onFrames(n-r),this.stored}async measure(e){await this.encode(0,e=>e<6);let t=performance.now(),n=await this.encode(60,n=>n<6||performance.now()-t<e*1e3);return this.packets=[],{count:n,seconds:(performance.now()-t)/1e3}}close(){this.encoder.state!==`closed`&&this.encoder.close(),this.image.gl.getExtension(`WEBGL_lose_context`)?.loseContext()}};const ta={song:-15,rest:-19,voice:-15,signal:-12.5},na={song:1.4,rest:1.4,voice:1.4,signal:1};function ra(e,t,n){let r=e.assets[t]?.loudness;if(!e.settings.balance||!r)return 1;let i=n===`signal`?r.loudest:r.mean,a=10**((ta[n]-i)/20);return a<=1?a:Math.max(1,Math.min(a,8,na[n]/Math.max(.001,r.peak)))}function ia(e,t){let n=t.type===`song`?t.assetId:t.source.kind===`asset`?t.source.assetId:``,r=e.assets[n];return r?t.type===`song`?{asset:r,range:[t.from,t.to]}:{asset:r,range:t.source.kind===`asset`&&t.source.range||[0,r.seconds]}:null}var aa=class{session;energy;calm;flow;plan;constructor(e,t){this.session=e;let n=Math.ceil(e.duration*20)+2,r=new Float32Array(n),i=new Float32Array(n).fill(1);for(let i of e.blocks){let{block:a,start:s,end:l}=i,u=ae(i),d=i.kind===`full`?0:i.fadeOut,p=a.type===`song`?a.assetId:a.source.kind===`asset`?a.source.assetId:null,m=p?t.get(p):void 0,h=p?ra(e.project,p,a.type===`song`?`song`:`rest`):1,g=a.type===`song`?f(a):null,[_,v]=ia(e.project,a)?.range??[0,1],y=a.type===`song`?o(a):null;for(let e=Math.max(0,Math.ceil(s*20));e<Math.min(n,l*20);e++){let t=e/20,n=.25;if(m?.length){let e=_+(g?g.toMusic(t-s):(t-s)%(v-_)),r=Math.floor((y?c(y,e):e)*50)%m.length;n=Math.min(1,h*Math.max(m[r]??0,m[r+1]??0)/255)}let i=Math.min(1,u?(t-s)/u:1,d?(l-t)/d:1);r[e]+=n*Math.max(0,i)*Math.min(1,a.gain)}}for(let t of e.breaths)t.phase!==`long`&&t.phase!==`longIn`&&i.fill(0,Math.floor(t.start*20),Math.ceil(t.end*20));this.plan=ci(e),this.energy=oa(r,.12),this.calm=oa(i,2),this.flow=new Float64Array(n);for(let e=1;e<n;e++)this.flow[e]=this.flow[e-1]+(.35+.65*(1-this.calm[e]))/20}get images(){return this.plan.flatMap(({look:e})=>[e.image,...e.layers.map(e=>e.image)])}at(e){let t=Math.max(0,Math.min(this.flow.length-1.001,e*20)),n=Math.floor(t),r=e=>e[n]+(t-n)*(e[n+1]-e[n]),i=function(e,t){let{breaths:n}=e,r=ce(n,t),i=n[r];if(i&&t<i.end){let e=(t-i.start)/(i.end-i.start),n=i.phase===`in`?A(e):i.phase===`out`?1-A(e):+(i.phase===`holdIn`||i.phase===`longIn`);return{phase:i.phase,level:n,remaining:i.end-t}}let a=i?t-i.end:t+10,o=n[r+1]?n[r+1].start-t:1e9;return{phase:`rest`,level:A(a/8)*A(o/8)*(.35+.15*Math.sin(2*Math.PI*t/19)),remaining:o}}(this.session,e);return{level:i.level,energy:Math.min(1,r(this.energy)),calm:r(this.calm),flow:r(this.flow),text:this.session.project.settings.showText?ca(i):``,caption:sa(this.session,e),...function(e,t){let n=e.length-1;for(;n>0&&e[n].time-2.5>t;)n--;let r=(t-e[n].time)/5+.5;return n===0||r>=1?{look:e[n].look,next:null,mix:0}:{look:e[n-1].look,next:e[n].look,mix:r*r*(3-2*r)}}(this.plan,e)}}};function oa(e,t){let n=1-Math.exp(-1/(t*20)),r=e.slice();for(let e=1;e<r.length;e++)r[e]=r[e-1]+n*(r[e]-r[e-1]);for(let e=r.length-2;e>=0;e--)r[e]=r[e+1]+n*(r[e]-r[e+1]);return r}function sa({blocks:e,project:t},n){let r=e[ce(e,n)],i=r?.block;if(i?.type!==`song`)return``;let{showTitle:s,showBpm:l}=t.settings,u=t.assets[i.assetId],d=f(i),p=s?u?.name:``,m=``;if(l&&u?.grid){let e=d.toMusic(n-r.start),t=o(i);m=`${Math.round(function(e,t){let{beats:n}=e;if(n.length<=16)return e.bpm;let r=Math.round(a(e,t))+e.first,i=Math.max(0,Math.min(n.length-1-16,r-8)),o=960/(n[i+16]-n[i]);return Math.abs(o/e.bpm-1)<.01?e.bpm:o}(j(u),c(t,t[0].from+e))*d.speedAt(e))} BPM`}return[p,m].filter(Boolean).join(`, `)}function ca({phase:e,remaining:t}){if(e===`in`)return`Adem in`;if(e===`out`)return`Adem uit`;if(e===`holdIn`||e===`holdOut`)return`Vasthouden`;if(e===`long`||e===`longIn`){let e=Math.ceil(t);return`Vasthouden, nog ${Math.floor(e/60)}:${String(e%60).padStart(2,`0`)}`}return`Rust`}const Z=e=>self.postMessage(e);let la=null,Q;async function ua(e){if(e.type===`part`){Z({type:`part`,part:e.part,config:await la.make(e.part)});return}if(e.type===`measure`){if(e.method.input!==`canvas`&&!function(e){let t=[20,60,110],n=1024,r=new Uint8Array(e===`NV12`?n*1.5:n*4);if(e===`NV12`){let e=.2126*t[0]+.7152*t[1]+.0722*t[2];r.fill(Math.round(16+219/255*e),0,n);for(let i=n;i<r.length;i+=2)r[i]=Math.round(128+224/255*(t[2]-e)/1.8556),r[i+1]=Math.round(128+224/255*(t[0]-e)/1.5748)}else for(let e=0;e<r.length;e+=4)r.set([...t,255],e);let i=F(e,r,32,32,0,0),a=new OffscreenCanvas(32,32).getContext(`2d`);a.drawImage(i,0,0),i.close();let o=a.getImageData(16,16,1,1).data;return t.every((e,t)=>Math.abs(e-o[t])<=9)}(e.method.input))throw Error(`The colors are not correct.`);let t=Q(e.method);try{Z({type:`measured`,...await t.measure(e.seconds)})}finally{t.close()}return}await new FontFace(`Poppins`,`url(${v})`,{weight:`500`}).load().then(e=>self.fonts.add(e)).catch(()=>void 0);let t=/* @__PURE__ */ new Map;for(let n of Object.keys(e.project.assets)){let e=await de(`envelope`,n);e&&t.set(n,new Uint8Array(await e.arrayBuffer()))}let n=function(e){return O(e,0)}(e.project),r=new aa(n,t);Q=t=>new ea(n,r,t,e.key,e.from,e.frames,e=>Z({type:`frames`,count:e})),e.method&&(la=Q(e.method))}let $=Promise.resolve();self.onmessage=({data:e})=>{$=$.then(()=>ua(e)).catch(e=>Z({type:`error`,name:e.name,message:e.message}))};
