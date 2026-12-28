@@ -3042,7 +3042,8 @@ void main() {
   scale = max(scale, kind == 3 ? 0.0 : least);
   at = corner;
   vec2 reach = corner * scale;
-  if (kind == 0) light = vec4(sunlight, 0.85 * seen);
+  // Snow is always lighter than the sky behind it, also at night.
+  if (kind == 0) light = vec4(max(sunlight, vec3(0.62, 0.67, 0.78)), 0.85 * seen);
   else if (kind == 1) {
     float blink = power(0.5 + 0.5 * sin(flow * (0.7 + h.w) + h.x * 50.0), 3.0);
     light = vec4(vec3(1.0, 0.86, 0.36), seen * (0.12 + 0.88 * blink) * (0.55 + 0.45 * now.z));
