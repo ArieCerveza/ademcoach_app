@@ -1047,12 +1047,11 @@ out vec4 result;
 void main() {
   float r = length(at * vec2(size.x / size.y, 1.0) - vec2(0.0, ahead.x)) / ahead.y;
   float radius = 0.44 + 0.38 * level * level * (3.0 - 2.0 * level);
-  float shadow = 0.62 * smoothstep(radius * 1.35, radius * 0.45, r) * ahead.z;
   float glow = 0.2 * exp(-r * r / (radius * radius * 1.6)) * (0.3 + 0.7 * level) * ahead.z;
-  vec3 dark = colors[2] * 0.22;
-  result = vec4(dark * shadow + colors[1] * glow, shadow);
+  result = vec4(colors[1] * glow, glow);
 }`,ei={sky:[N,rr],land:[ir,ar],water:[or,sr],tree:[cr,lr],sphere:[ur,`#version 300 es
 precision highp float;
+uniform vec3 ahead;
 in vec2 corner;
 in vec4 light;
 out vec4 result;
@@ -1060,7 +1059,8 @@ void main() {
   float d = dot(corner, corner);
   float alpha = light.a * (1.0 - smoothstep(0.0, 1.0, d));
   // The particle covers only a part of the color behind it, so many particles together give light.
-  result = vec4(light.rgb * alpha, alpha * 0.45);
+  // In front of another image it covers more, because on a light sky the sum becomes white.
+  result = vec4(light.rgb * alpha, alpha * mix(0.45, 0.92, ahead.z));
 }`],halo:[N,dr],finish:[N,`#version 300 es
 precision highp float;
 uniform float calm;
@@ -1359,9 +1359,8 @@ out vec4 result;
 void main() {
   float r = dot(corner, corner);
   float soft = power(1.0 - min(r, 1.0), 2.0) * light.a;
-  float shadow = ahead.z > 0.0 ? (travel > 0.0 ? 0.22 : 0.4) * soft * ahead.z : 0.0;
   float glow = soft * (0.07 + 0.13 * level) * (self == 17 ? 0.5 : self == 18 ? 1.7 : 1.0) * (ahead.z > 0.0 ? 0.6 * ahead.z : 1.0);
-  result = vec4(colors[2] * 0.2 * shadow + light.rgb * glow + (hash(gl_FragCoord.xy) - 0.5) / 255.0 * step(0.001, soft), shadow);
+  result = vec4(light.rgb * glow + (hash(gl_FragCoord.xy) - 0.5) / 255.0 * step(0.001, soft), 0.0);
 }`,ea=`${M}
 in vec2 at;
 out vec4 result;
@@ -1483,11 +1482,16 @@ vec3 film(float thick, float facing) {
   return wave * wave;
 }
 float thickness(vec3 n) {
-  // The soap moves down, so the film is thin at the top. Slow streams move the colors.
-  vec2 p = n.xy * 1.5 + own.xy * 40.0 + n.z * 0.6;
-  vec2 bend = vec2(noise(p + vec2(flow * 0.1, 0.0)), noise(p + vec2(30.0, flow * 0.08))) * 1.9;
-  float stream = noise(p * vec2(1.1, 2.3) + bend + vec2(0.0, flow * 0.05));
-  return 330.0 - 190.0 * n.y + 300.0 * (stream - 0.5) + 60.0 * own.z;
+  // The soap moves down, so the film is thin at the top. Streams fold into each other and mix the colors all the time.
+  float t = flow * (0.8 + 0.4 * own.y) + own.x * 60.0;
+  float turn = 0.5 * sin(t * 0.11) + n.z * 0.5;
+  vec2 p = vec2(n.x * cos(turn) - n.y * sin(turn), n.x * sin(turn) + n.y * cos(turn)) * 1.2 + own.xy * 40.0;
+  vec2 bend = vec2(noise(p + vec2(t * 0.17, 7.0)), noise(p + vec2(30.0, -t * 0.14))) - 0.5;
+  vec2 fold = vec2(noise(p * 1.4 + bend * 2.6 + vec2(60.0, t * 0.2)), noise(p * 1.4 + bend * 2.6 + vec2(-t * 0.16, 90.0))) - 0.5;
+  float stream = noise(p * vec2(1.0, 1.6) + fold * 3.0 + vec2(t * 0.06, t * 0.1)) - 0.5;
+  // The whole film also becomes thicker and thinner, so each bubble slowly gets other colors.
+  float swell = sin(t * 0.23) + 0.6 * sin(t * 0.137 + 2.0);
+  return 370.0 - 150.0 * n.y + 340.0 * stream + 130.0 * fold.x + 55.0 * swell + 60.0 * own.z;
 }
 // The reflection of a bright part of the sky, with soft edges.
 float window(vec3 n, vec2 middle, vec2 half_) {
