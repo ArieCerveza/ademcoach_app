@@ -66,17 +66,30 @@ async function until(code, ms, ...args) {
 /** Finds the first visible element with this text. */
 const FIND = `const [selector, text] = arguments; const isShown = (e) => e.getClientRects().length > 0 && !e.closest('details:not([open]) > :not(summary)');
   return [...document.querySelectorAll(selector)].find((e) => isShown(e) && (!text || e.textContent.trim().startsWith(text) || e.ariaLabel === text)) ?? null;`;
-/**
- * Clicks as a user does. Safari permits sound only after a real click.
- * A simulated iPhone is so slow that a tap becomes a long press, which gives no click. There, the page itself makes the click at the end of the tap.
- */
+/** Clicks as a user does. Safari permits sound only after a real click. */
 async function click(selector, text = '') {
   if (!(await until(FIND.replace('?? null', '!== undefined'), 30000, selector, text))) throw new Error(`Not found: ${selector} ${text}`);
   const element = await run(FIND, selector, text);
-  if (isPhone) await run(`const [e] = arguments; const end = (event) => { event.preventDefault(); removeEventListener('touchend', end, true); e.click(); };
-    addEventListener('touchend', end, { capture: true, passive: false });`, element);
-  await send('POST', `${base}/element/${element[KEY]}/click`, {});
-  if (isPhone) await wait(1000);
+  // Taps do not arrive reliably on the slow simulated iPhone, so there the page makes the click.
+  if (isPhone) await run('arguments[0].click()', element);
+  else await send('POST', `${base}/element/${element[KEY]}/click`, {});
+}
+/** Starts the sound. On an iPhone, this can need a real tap. The page then makes the click at the end of that tap. */
+async function play() {
+  await click('.play');
+  if (!isPhone) return;
+  if (await until(`return document.querySelector('.play').ariaLabel === 'Pauzeer'`, 8000)) return console.log('     The sound starts without a tap');
+  await run(`window.touches = []; const b = document.querySelector('.play');
+    for (const t of ['touchstart', 'touchend', 'touchcancel', 'pointerup', 'click']) addEventListener(t, (e) => {
+      touches.push(t + ' ' + Math.round(performance.now()) + ' ' + e.target.className);
+      if (t === 'touchend') { e.preventDefault(); if (b.ariaLabel !== 'Pauzeer') b.click(); }
+    }, { capture: true, passive: false });`);
+  const element = await run(FIND, '.play', '');
+  for (let i = 0; i < 4; i++) {
+    await send('POST', `${base}/element/${element[KEY]}/click`, {});
+    if (await until(`return document.querySelector('.play').ariaLabel === 'Pauzeer'`, 20000)) break;
+  }
+  console.log(`     Taps: ${await run(`return touches.join(', ')`)}, message "${await message()}"`);
 }
 /** Clicks until the page shows the result. A simulated iPhone is slow: a tap can arrive some seconds later. */
 async function clickFor(selector, text, result) {
@@ -165,7 +178,7 @@ try {
   await picture('1-template');
 
   let start = Date.now();
-  await click('.play');
+  await play();
   const isStarted = await moves(90000);
   check(`plays, after ${((Date.now() - start) / 1000).toFixed(1)} s`, isStarted && (await isPlaying()));
   await picture('2-plays');
@@ -173,7 +186,7 @@ try {
   if (isPhone) {
     // The user goes to a different app and comes back.
     for (const away of [5, 40]) {
-      if (!(await isPlaying())) await click('.play');
+      if (!(await isPlaying())) await play();
       const before = await seconds();
       execFileSync('xcrun', ['simctl', 'launch', phone, 'com.apple.Preferences']);
       await wait(away * 1000);
@@ -181,7 +194,7 @@ try {
       await wait(4000);
       const isBack = await moves(20000);
       console.log(`     ${away} s away: from ${before} s to ${await seconds()} s, plays ${await isPlaying()}, message "${await message()}"`);
-      if (!isBack && !(await isPlaying())) await click('.play');
+      if (!isBack && !(await isPlaying())) await play();
       check(`plays after ${away} s in the background${isBack ? '' : ', after one tap'}`, isBack || (await moves(60000)));
       await picture(`3-back-${away}`);
     }
