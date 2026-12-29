@@ -48,7 +48,7 @@ const base = `/session/${session.sessionId}`;
 console.log(`${session.capabilities.browserName} ${session.capabilities.browserVersion} ${session.capabilities.platformName} ${session.capabilities['safari:platformVersion'] ?? ''}`);
 
 const run = (code, ...args) => send('POST', `${base}/execute/sync`, { script: code, args });
-const picture = async (name) => writeFileSync(`pictures/${name}.png`, Buffer.from(await send('GET', `${base}/screenshot`), 'base64'));
+const picture = async (name) => writeFileSync(`pictures/${isPhone ? 'iphone' : 'mac'}-${name}.png`, Buffer.from(await send('GET', `${base}/screenshot`), 'base64'));
 function check(name, isGood) {
   console.log(`${isGood ? 'ok  ' : 'FAIL'} ${name}`);
   if (!isGood) process.exitCode = 1;
@@ -59,7 +59,7 @@ async function until(code, ms, ...args) {
 }
 
 /** Finds the first visible element with this text. */
-const FIND = `const [selector, text] = arguments; const isShown = (e) => e.getClientRects().length > 0;
+const FIND = `const [selector, text] = arguments; const isShown = (e) => e.getClientRects().length > 0 && !e.closest('details:not([open]) > :not(summary)');
   return [...document.querySelectorAll(selector)].find((e) => isShown(e) && (!text || e.textContent.trim().startsWith(text) || e.ariaLabel === text)) ?? null;`;
 /** Clicks as a user does. Safari permits sound only after a real click. */
 async function click(selector, text = '') {
@@ -78,16 +78,24 @@ async function moves(ms = 20000) {
 
 /** Selects a background and gives its colors: 16 x 9 points. */
 async function background(id) {
-  await run(`const id = arguments[0]; const all = (s) => [...document.querySelectorAll(s)];
-    all('.image-tabs button').find((e) => e.textContent.includes('Achtergrond')).click();`);
-  await wait(300);
-  for (let i = 0; i < 8; i++) {
-    const isFound = await run(`const picture = document.querySelector('.pictures [data-image="' + arguments[0] + '"]');
-      if (picture && !document.querySelector('[role=group][aria-label="Kant-en-klare combinatie"]')) { picture.click(); return true; }
-      document.querySelectorAll('[role=group][aria-label="Soort achtergrond"] button')[arguments[1]]?.click(); return false;`, id, i);
-    if (isFound) break;
+  // Each group of backgrounds has its own pictures, so look in all groups.
+  for (let i = 0; i < 24; i++) {
+    const isChosen = await run(`const [id, i] = arguments; const find = (s) => [...document.querySelectorAll(s)];
+      const tab = find('.image-tabs button').find((e) => e.textContent.includes('Achtergrond'));
+      if (tab?.ariaPressed !== 'true' && tab?.ariaSelected !== 'true') tab?.click();
+      const picture = document.querySelector('.pictures [data-image="' + id + '"]');
+      if (picture && !document.querySelector('[role=group][aria-label="Kant-en-klare combinatie"]')) {
+        if (picture.ariaPressed === 'true') return true;
+        picture.click();
+        return false;
+      }
+      const groups = find('[role=group][aria-label="Soort achtergrond"] button');
+      groups[i % groups.length]?.click();
+      return false;`, id, i);
+    if (isChosen) return;
     await wait(300);
   }
+  throw new Error(`Not found: the background ${id}`);
 }
 const colors = () => run(`const c = document.querySelector('.preview canvas'); const small = document.createElement('canvas'); small.width = 16; small.height = 9;
   const pen = small.getContext('2d'); pen.drawImage(c, 0, 0, 16, 9); return [...pen.getImageData(0, 0, 16, 9).data].filter((_, i) => i % 4 < 3);`);
@@ -101,7 +109,7 @@ try {
     console.log(`     The page is not open: ${await run('return location.href')}`);
   }
   // The app asks for its password only one time.
-  await run(`localStorage.setItem('password', 'lp2652')`);
+  await run(`localStorage.setItem('password', 'lp2652'); localStorage.setItem('pin', '2652')`);
   await send('POST', `${base}/refresh`, {});
   await run(`window.faults = []; addEventListener('error', (e) => faults.push(e.message)); addEventListener('unhandledrejection', (e) => faults.push(String(e.reason)));`);
   await click('button', 'Kies een template');
@@ -145,7 +153,7 @@ try {
   await click('.image-block');
   if (isPhone) await run(`[...document.querySelectorAll('button')].find((e) => e.textContent.trim() === 'Beeld')?.click()`);
   let last = await colors();
-  for (const id of ['hills', 'sea', 'valley', 'reef', 'starLake', 'hills']) {
+  for (const id of ['sea', 'hills', 'valley', 'reef', 'starLake', 'hills']) {
     await background(id);
     let now = last;
     const isNew = () => now.some((v, i) => Math.abs(v - last[i]) > 12) && now.some((v) => v > 24);

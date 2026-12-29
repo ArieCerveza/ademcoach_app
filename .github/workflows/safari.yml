@@ -11,37 +11,36 @@ concurrency:
   cancel-in-progress: true
 jobs:
   test:
-    name: ${{ matrix.device }}
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        # The Macs with an Intel chip have a shorter queue.
-        include:
-          - { device: mac, runner: macos-26-intel }
-          - { device: iphone, runner: macos-26 }
+    # One Mac does both tests, because there is often a queue for a Mac.
+    runs-on: macos-26
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - name: Start an iPhone
-        if: matrix.device == 'iphone'
+      - name: Start the driver
         run: |
-          xcrun simctl list devices available | grep -E "^--|iPhone"
+          sudo safaridriver --enable
+          nohup safaridriver -p 4444 > /dev/null 2>&1 &
+      - name: Safari on a Mac
+        id: mac
+        continue-on-error: true
+        run: node .github/safari/test.mjs mac
+      - name: Start an iPhone
+        run: |
           id=$(xcrun simctl list devices available | grep -oE "iPhone 1[0-9] Pro \([0-9A-F-]+\)" | tail -1 | grep -oE "[0-9A-F-]{36}")
           echo "PHONE=$id" >> "$GITHUB_ENV"
           xcrun simctl boot "$id"
-          xcrun simctl bootstatus "$id" -b
-      - name: Test in Safari
-        run: |
-          sudo safaridriver --enable
-          safaridriver -p 4444 > /dev/null 2>&1 &
-          node .github/safari/test.mjs ${{ matrix.device }}
+          xcrun simctl bootstatus "$id" -b | tail -1
+      - name: Safari on an iPhone
+        run: node .github/safari/test.mjs iphone
       - name: Keep the pictures
         if: always()
         uses: actions/upload-artifact@v5
         with:
-          name: pictures-${{ matrix.device }}
+          name: pictures
           path: pictures
           retention-days: 7
+      - name: Result of the Mac
+        if: always() && steps.mac.outcome != 'success'
+        run: exit 1
