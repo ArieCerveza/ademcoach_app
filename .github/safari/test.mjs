@@ -1,0 +1,154 @@
+/** Tests the website in the real Safari, through the WebDriver of Apple. */
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+
+const isPhone = process.argv[2] === 'iphone';
+const phone = process.env.PHONE;
+const KEY = 'element-6066-11e4-a52e-4f735466cecf';
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+mkdirSync('pictures', { recursive: true });
+
+async function send(method, path, body) {
+  const reply = await fetch(`http://localhost:4444${path}`, { method, body: body && JSON.stringify(body), headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(240000) });
+  const { value } = await reply.json();
+  if (value?.error) throw new Error(`${path}: ${value.error} ${value.message}`);
+  return value;
+}
+
+const capabilities = isPhone
+  ? { browserName: 'safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': phone }
+  : { browserName: 'safari' };
+let session;
+// The first start of a simulated iPhone takes some time.
+for (let i = 0; !session; i++) {
+  try {
+    session = await send('POST', '/session', { capabilities: { alwaysMatch: capabilities } });
+  } catch (error) {
+    console.log(`Start ${i + 1}: ${error.message}`);
+    if (i === 4) process.exit(1);
+    await wait(10000);
+  }
+}
+const base = `/session/${session.sessionId}`;
+console.log(`${session.capabilities.browserName} ${session.capabilities.browserVersion} ${session.capabilities.platformName} ${session.capabilities['safari:platformVersion'] ?? ''}`);
+
+const run = (code, ...args) => send('POST', `${base}/execute/sync`, { script: code, args });
+const picture = async (name) => writeFileSync(`pictures/${name}.png`, Buffer.from(await send('GET', `${base}/screenshot`), 'base64'));
+function check(name, isGood) {
+  console.log(`${isGood ? 'ok  ' : 'FAIL'} ${name}`);
+  if (!isGood) process.exitCode = 1;
+}
+async function until(code, ms, ...args) {
+  for (const end = Date.now() + ms; Date.now() < end; await wait(300)) if (await run(code, ...args)) return true;
+  return false;
+}
+
+/** Finds the first visible element with this text. */
+const FIND = `const [selector, text] = arguments; const isShown = (e) => e.getClientRects().length > 0;
+  return [...document.querySelectorAll(selector)].find((e) => isShown(e) && (!text || e.textContent.trim().startsWith(text) || e.ariaLabel === text)) ?? null;`;
+/** Clicks as a user does. Safari permits sound only after a real click. */
+async function click(selector, text = '') {
+  if (!(await until(FIND.replace('?? null', '!== undefined'), 30000, selector, text))) throw new Error(`Not found: ${selector} ${text}`);
+  const element = await run(FIND, selector, text);
+  await send('POST', `${base}/element/${element[KEY]}/click`, {});
+}
+const seconds = () => run(`return document.querySelector('.time').textContent.trim().split(' ')[0].split(':').reduce((sum, x) => sum * 60 + Number(x), 0)`);
+const isPlaying = () => run(`return document.querySelector('.play').ariaLabel === 'Pauzeer'`);
+const message = () => run(`return document.querySelector('.message')?.textContent ?? ''`);
+async function moves(ms = 20000) {
+  const start = await seconds();
+  for (const end = Date.now() + ms; Date.now() < end; await wait(300)) if ((await seconds()) >= start + 2) return true;
+  return false;
+}
+
+/** Selects a background and gives its colors: 16 x 9 points. */
+async function background(id) {
+  await run(`const id = arguments[0]; const all = (s) => [...document.querySelectorAll(s)];
+    all('.image-tabs button').find((e) => e.textContent.includes('Achtergrond')).click();`);
+  await wait(300);
+  for (let i = 0; i < 8; i++) {
+    const isFound = await run(`const picture = document.querySelector('.pictures [data-image="' + arguments[0] + '"]');
+      if (picture && !document.querySelector('[role=group][aria-label="Kant-en-klare combinatie"]')) { picture.click(); return true; }
+      document.querySelectorAll('[role=group][aria-label="Soort achtergrond"] button')[arguments[1]]?.click(); return false;`, id, i);
+    if (isFound) break;
+    await wait(300);
+  }
+}
+const colors = () => run(`const c = document.querySelector('.preview canvas'); const small = document.createElement('canvas'); small.width = 16; small.height = 9;
+  const pen = small.getContext('2d'); pen.drawImage(c, 0, 0, 16, 9); return [...pen.getImageData(0, 0, 16, 9).data].filter((_, i) => i % 4 < 3);`);
+
+try {
+  if (!isPhone) await send('POST', `${base}/window/rect`, { x: 0, y: 0, width: 1440, height: 900 });
+  await send('POST', `${base}/url`, { url: 'http://localhost:8080/' });
+  await run(`window.faults = []; addEventListener('error', (e) => faults.push(e.message)); addEventListener('unhandledrejection', (e) => faults.push(String(e.reason)));`);
+  if (isPhone) await click('summary', 'Menu');
+  await click(isPhone ? '.menu[open] button' : 'header button', 'Kies een template');
+  await click('button', 'Twee golven');
+  check('opens a template', await until(`return document.querySelectorAll('.block-button').length === 5`, 30000));
+  check(`shows its version: ${await run(`return [...document.querySelectorAll('.version, .states')].map((e) => e.textContent).join(' ').match(/v\\d+/)?.[0]`)}`, true);
+  if (isPhone) check('fits on the screen', await run('return document.documentElement.scrollWidth <= innerWidth'));
+  await picture('1-template');
+
+  let start = Date.now();
+  await click('.play');
+  const isStarted = await moves(30000);
+  check(`plays, after ${((Date.now() - start) / 1000).toFixed(1)} s`, isStarted && (await isPlaying()));
+  await picture('2-plays');
+
+  if (isPhone) {
+    // The user goes to a different app and comes back.
+    for (const away of [5, 40]) {
+      if (!(await isPlaying())) await click('.play');
+      const before = await seconds();
+      execFileSync('xcrun', ['simctl', 'launch', phone, 'com.apple.Preferences']);
+      await wait(away * 1000);
+      execFileSync('xcrun', ['simctl', 'launch', phone, 'com.apple.mobilesafari']);
+      await wait(4000);
+      const isBack = await moves(10000);
+      console.log(`     ${away} s away: from ${before} s to ${await seconds()} s, plays ${await isPlaying()}, message "${await message()}"`);
+      if (!isBack && !(await isPlaying())) await click('.play');
+      check(`plays after ${away} s in the background${isBack ? '' : ', after one tap'}`, isBack || (await moves(15000)));
+      await picture(`3-back-${away}`);
+    }
+  }
+  if (await isPlaying()) await click('.play');
+
+  // The images. A black image has no light colors.
+  await click('.image-block');
+  if (isPhone) await run(`[...document.querySelectorAll('button')].find((e) => e.textContent.trim() === 'Beeld')?.click()`);
+  let last = await colors();
+  for (const id of ['hills', 'sea', 'valley', 'reef', 'starLake', 'hills']) {
+    await background(id);
+    let now = last;
+    const isNew = () => now.some((v, i) => Math.abs(v - last[i]) > 12) && now.some((v) => v > 24);
+    for (const end = Date.now() + 40000; Date.now() < end && !isNew(); await wait(500)) now = await colors();
+    await wait(1500);
+    now = await colors();
+    check(`shows ${id}, light ${Math.round(now.reduce((a, b) => a + b) / now.length)}`, isNew());
+    await picture(`4-${id}`);
+    last = now;
+  }
+
+  const files = () => { try { return readdirSync(`${homedir()}/Downloads`).map((f) => [f, statSync(`${homedir()}/Downloads/${f}`).size]); } catch { return []; } };
+  await click('button', 'Genereer');
+  for (const [kind, format] of [['Alleen audio', 'MP3'], ['Video met audio', 'HD (720p)']]) {
+    await click('dialog button', kind);
+    await click('dialog button', format);
+    start = Date.now();
+    await click('dialog button', 'Test 30 seconden');
+    await until(`return !!document.querySelector('dialog .success, dialog [role=alert]')`, 420000);
+    const result = await run(`return document.querySelector('dialog .success, dialog [role=alert]')?.textContent ?? document.querySelector('dialog').textContent`);
+    check(`makes ${format} in ${Math.round((Date.now() - start) / 1000)} s: ${result.slice(0, 160)}`, await run(`return !!document.querySelector('dialog .success')`));
+    await picture(`5-${format.slice(0, 3)}`);
+  }
+  await wait(2000);
+  if (!isPhone) console.log(`     Files: ${JSON.stringify(files())}`);
+  const faults = await run('return window.faults');
+  check(`has no page errors ${faults.join(', ')}`, faults.length === 0);
+} catch (error) {
+  check(`completes the test: ${error.message}`, false);
+  await picture('9-error').catch(() => undefined);
+} finally {
+  await send('DELETE', base).catch(() => undefined);
+}

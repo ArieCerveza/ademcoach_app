@@ -1,0 +1,46 @@
+# Tests each new version of the website in the real Safari of a Mac and of a simulated iPhone.
+# A public repository uses the standard Macs of GitHub for free. Never use a runner with "large" in its name.
+name: Safari
+on:
+  push:
+    branches: [main, 'claude/**']
+permissions:
+  contents: read
+concurrency:
+  group: safari-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    name: ${{ matrix.device }}
+    runs-on: macos-26
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [mac, iphone]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Start an iPhone
+        if: matrix.device == 'iphone'
+        run: |
+          xcrun simctl list devices available | grep -E "^--|iPhone"
+          id=$(xcrun simctl list devices available | grep -oE "iPhone 1[0-9] Pro \([0-9A-F-]+\)" | tail -1 | grep -oE "[0-9A-F-]{36}")
+          echo "PHONE=$id" >> "$GITHUB_ENV"
+          xcrun simctl boot "$id"
+          xcrun simctl bootstatus "$id" -b
+      - name: Test in Safari
+        run: |
+          sudo safaridriver --enable
+          python3 -m http.server 8080 --bind 127.0.0.1 > /dev/null 2>&1 &
+          safaridriver -p 4444 > /dev/null 2>&1 &
+          sleep 3
+          node .github/safari/test.mjs ${{ matrix.device }}
+      - name: Keep the pictures
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: pictures-${{ matrix.device }}
+          path: pictures
+          retention-days: 7
