@@ -1,0 +1,49 @@
+# Tests each new version of the website in the real Safari of a Mac and of a simulated iPhone.
+# A public repository uses the standard Macs of GitHub for free. Never use a runner with "large" in its name.
+name: Safari
+on:
+  push:
+    branches: [main, 'claude/**']
+permissions:
+  contents: read
+concurrency:
+  group: safari-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    name: ${{ matrix.device }} on ${{ matrix.runner }}
+    # On macos-26, Safari showed a white page.
+    # A Mac with an Intel chip has a short queue but no graphics card. The other Macs have one, but there is often no free Mac.
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    continue-on-error: ${{ matrix.runner == 'macos-15' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { device: mac, runner: macos-15-intel }
+          - { device: mac, runner: macos-15 }
+          - { device: iphone, runner: macos-15 }
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Start an iPhone
+        if: matrix.device == 'iphone'
+        run: |
+          id=$(xcrun simctl list devices available | grep -oE "iPhone 1[0-9] Pro \([0-9A-F-]+\)" | tail -1 | grep -oE "[0-9A-F-]{36}")
+          echo "PHONE=$id" >> "$GITHUB_ENV"
+          xcrun simctl boot "$id"
+          xcrun simctl bootstatus "$id" -b | tail -1
+      - name: Test in Safari
+        run: |
+          sudo safaridriver --enable
+          safaridriver -p 4444 > /dev/null 2>&1 &
+          node .github/safari/test.mjs ${{ matrix.device }}
+      - name: Keep the pictures
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: pictures-${{ matrix.device }}-${{ matrix.runner }}
+          path: pictures
+          retention-days: 7
