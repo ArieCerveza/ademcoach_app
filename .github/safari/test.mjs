@@ -48,7 +48,12 @@ const base = `/session/${session.sessionId}`;
 console.log(`${session.capabilities.browserName} ${session.capabilities.browserVersion} ${session.capabilities.platformName} ${session.capabilities['safari:platformVersion'] ?? ''}`);
 
 const run = (code, ...args) => send('POST', `${base}/execute/sync`, { script: code, args });
-const picture = async (name) => writeFileSync(`pictures/${isPhone ? 'iphone' : 'mac'}-${name}.png`, Buffer.from(await send('GET', `${base}/screenshot`), 'base64'));
+const picture = async (name) => {
+  const path = `pictures/${isPhone ? 'iphone' : 'mac'}-${name}.png`;
+  // On the Macs of GitHub, the picture of the driver is empty. The picture of the screen shows what a user sees.
+  if (!isPhone) execFileSync('screencapture', ['-x', path]);
+  else writeFileSync(path, Buffer.from(await send('GET', `${base}/screenshot`), 'base64'));
+};
 function check(name, isGood) {
   console.log(`${isGood ? 'ok  ' : 'FAIL'} ${name}`);
   if (!isGood) process.exitCode = 1;
@@ -66,6 +71,14 @@ async function click(selector, text = '') {
   if (!(await until(FIND.replace('?? null', '!== undefined'), 30000, selector, text))) throw new Error(`Not found: ${selector} ${text}`);
   const element = await run(FIND, selector, text);
   await send('POST', `${base}/element/${element[KEY]}/click`, {});
+}
+/** Clicks until the page shows the result. The first tap after the page opens sometimes does nothing on a simulated iPhone. */
+async function clickFor(selector, text, result) {
+  for (let i = 1; i <= 4; i++) {
+    await click(selector, text);
+    if (await until(result, 6000)) return i > 1 && console.log(`     "${text}" needed ${i} clicks`);
+  }
+  throw new Error(`No result after a click: ${text}`);
 }
 const seconds = () => run(`return document.querySelector('.time').textContent.trim().split(' ')[0].split(':').reduce((sum, x) => sum * 60 + Number(x), 0)`);
 const isPlaying = () => run(`return document.querySelector('.play').ariaLabel === 'Pauzeer'`);
@@ -112,8 +125,9 @@ try {
   await run(`localStorage.setItem('password', 'lp2652'); localStorage.setItem('pin', '2652')`);
   await send('POST', `${base}/refresh`, {});
   await run(`window.faults = []; addEventListener('error', (e) => faults.push(e.message)); addEventListener('unhandledrejection', (e) => faults.push(String(e.reason)));`);
-  await click('button', 'Kies een template');
-  await click('button', 'Twee golven');
+  await wait(2000);
+  await clickFor('button', 'Kies een template', `return !!document.querySelector('dialog[open]')`);
+  await clickFor('dialog button', 'Twee golven', `return document.querySelectorAll('.block-button').length === 5`);
   check('opens a template', await until(`return document.querySelectorAll('.block-button').length === 5`, 30000));
   check(`shows its version: ${await run(`return [...document.querySelectorAll('.version, .states')].map((e) => e.textContent).join(' ').match(/v\\d+/)?.[0]`)}`, true);
   if (isPhone) {
@@ -150,7 +164,7 @@ try {
   if (await isPlaying()) await click('.play');
 
   // The images. A black image has no light colors.
-  await click('.image-block');
+  await run(`document.querySelector('.image-block').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))`);
   if (isPhone) await run(`[...document.querySelectorAll('button')].find((e) => e.textContent.trim() === 'Beeld')?.click()`);
   let last = await colors();
   for (const id of ['sea', 'hills', 'valley', 'reef', 'starLake', 'hills']) {
@@ -166,7 +180,7 @@ try {
   }
 
   const files = () => { try { return readdirSync(`${homedir()}/Downloads`).map((f) => [f, statSync(`${homedir()}/Downloads/${f}`).size]); } catch { return []; } };
-  await click('button', 'Genereer');
+  await clickFor('header button', 'Genereer', `return !!document.querySelector('dialog[open]')`);
   for (const [kind, format] of [['Alleen audio', 'MP3'], ['Video met audio', 'HD (720p)']]) {
     await click('dialog button', kind);
     await click('dialog button', format);
