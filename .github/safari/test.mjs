@@ -80,7 +80,12 @@ const colors = () => run(`const c = document.querySelector('.preview canvas'); c
 
 try {
   if (!isPhone) await send('POST', `${base}/window/rect`, { x: 0, y: 0, width: 1440, height: 900 });
-  await send('POST', `${base}/url`, { url: 'http://localhost:8080/' });
+  const isOpen = `return location.port === '8080' && document.readyState === 'complete'`;
+  for (let i = 0; i < 5; i++) {
+    await send('POST', `${base}/url`, { url: 'http://localhost:8080/' });
+    if (await until(isOpen, 10000)) break;
+    console.log(`     The page is not open: ${await run('return location.href')}`);
+  }
   // The app asks for its code only one time.
   await run(`localStorage.setItem('pin', '2652')`);
   await send('POST', `${base}/refresh`, {});
@@ -156,6 +161,7 @@ try {
   check(`has no page errors ${faults.join(', ')}`, faults.length === 0);
 } catch (error) {
   check(`completes the test: ${error.message}`, false);
+  console.log(`     ${await run(`return location.href + ' ' + document.body.innerText.slice(0, 300)`).catch((e) => e.message)}`);
   await picture('9-error').catch(() => undefined);
 } finally {
   await send('DELETE', base).catch(() => undefined);
