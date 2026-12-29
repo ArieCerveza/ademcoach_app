@@ -12,15 +12,17 @@ concurrency:
 jobs:
   test:
     name: ${{ matrix.device }} on ${{ matrix.runner }}
-    # On macos-26, Safari showed a white page. A Mac with an Intel chip has a shorter queue.
+    # On macos-26, Safari showed a white page.
+    # A Mac with an Intel chip has a short queue but no graphics card. The other Macs have one, but there is often no free Mac.
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
+    continue-on-error: ${{ matrix.runner == 'macos-15' }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - { device: mac, runner: macos-15-intel }
-          - { device: iphone, runner: macos-15-intel }
+          - { device: mac, runner: macos-15 }
           - { device: iphone, runner: macos-15 }
     steps:
       - uses: actions/checkout@v5
