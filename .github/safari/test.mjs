@@ -81,12 +81,20 @@ const colors = () => run(`const c = document.querySelector('.preview canvas'); c
 try {
   if (!isPhone) await send('POST', `${base}/window/rect`, { x: 0, y: 0, width: 1440, height: 900 });
   await send('POST', `${base}/url`, { url: 'http://localhost:8080/' });
+  // The app asks for its code only one time.
+  await run(`localStorage.setItem('pin', '2652')`);
+  await send('POST', `${base}/refresh`, {});
   await run(`window.faults = []; addEventListener('error', (e) => faults.push(e.message)); addEventListener('unhandledrejection', (e) => faults.push(String(e.reason)));`);
-  if (isPhone) await click('summary', 'Menu');
-  await click(isPhone ? '.menu[open] button' : 'header button', 'Kies een template');
+  await click('button', 'Kies een template');
   await click('button', 'Twee golven');
   check('opens a template', await until(`return document.querySelectorAll('.block-button').length === 5`, 30000));
   check(`shows its version: ${await run(`return [...document.querySelectorAll('.version, .states')].map((e) => e.textContent).join(' ').match(/v\\d+/)?.[0]`)}`, true);
+  if (isPhone) {
+    await click('summary', 'Menu');
+    check('opens the menu', await until(`return !!document.querySelector('.menu[open] .version')`, 3000));
+    await picture('1-menu');
+    if (await run(`return !!document.querySelector('.menu[open]')`)) await click('summary', 'Menu');
+  }
   if (isPhone) check('fits on the screen', await run('return document.documentElement.scrollWidth <= innerWidth'));
   await picture('1-template');
 
