@@ -21,7 +21,7 @@ const server = createServer((request, response) => {
     response.writeHead(404).end();
   }
 });
-await new Promise((done) => server.listen(8080, done));
+await new Promise((done) => server.listen(4173, done));
 
 async function send(method, path, body) {
   const reply = await fetch(`http://localhost:4444${path}`, { method, body: body && JSON.stringify(body), headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(240000) });
@@ -94,9 +94,9 @@ const colors = () => run(`const c = document.querySelector('.preview canvas'); c
 
 try {
   if (!isPhone) await send('POST', `${base}/window/rect`, { x: 0, y: 0, width: 1440, height: 900 });
-  const isOpen = `return location.port === '8080' && document.readyState === 'complete'`;
+  const isOpen = `return location.port === '4173' && document.readyState === 'complete'`;
   for (let i = 0; i < 5; i++) {
-    await send('POST', `${base}/url`, { url: 'http://localhost:8080/' });
+    await send('POST', `${base}/url`, { url: 'http://localhost:4173/' });
     if (await until(isOpen, 10000)) break;
     console.log(`     The page is not open: ${await run('return location.href')}`);
   }
