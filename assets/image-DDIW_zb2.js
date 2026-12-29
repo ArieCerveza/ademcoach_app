@@ -594,13 +594,14 @@ float weatherHash(vec2 p) {
   q += dot(q, q.yzx + 33.33);
   return fract((q.x + q.y) * q.z);
 }
-// The rings that drops of rain make on the water: how much each ring changes the slope. "p" is in metres, and "far" is the distance.
-vec2 rings(vec2 p, float time, float far) {
+// The rings that drops of rain make on the water: how much each ring changes the slope. "p" is in metres, and "pixel" is the size of one pixel on the water in metres.
+vec2 rings(vec2 p, float time, float pixel) {
   vec2 sum = vec2(0.0);
-  float seen = smoothstep(30.0, 8.0, far);
-  if (weathered.y <= 0.0 || seen <= 0.0) return sum;
+  if (weathered.y <= 0.0 || pixel > 0.12) return sum;
   for (int i = 0; i < 4; i++) {
-    float size = 0.42 + 0.11 * float(i);
+    // A ring that is smaller than a few pixels would give loose dots, so it goes away.
+    float size = 0.46 + 0.13 * float(i), seen = smoothstep(0.24, 0.1, pixel / size);
+    if (seen <= 0.0) continue;
     vec2 q = mat2(0.8, 0.6, -0.6, 0.8) * p / size + float(i) * 17.3, cell = floor(q);
     float own = weatherHash(cell + float(i) * 71.0), t = time * (1.1 + 0.3 * own) + own * 37.0, turn = floor(t);
     // Each cell has a new drop at a new place, again and again.
@@ -608,11 +609,11 @@ vec2 rings(vec2 p, float time, float far) {
     if (weatherHash(cell + turn * 1.9 + 50.0) > weathered.y) continue;
     vec2 d = fract(q) - place;
     float r = length(d), age = t - turn, front = age * 0.3;
-    float wave = sin((r - front) * 62.0) * smoothstep(0.07, 0.0, abs(r - front)) * (1.0 - age) * smoothstep(0.0, 0.06, age);
-    sum += transpose(mat2(0.8, 0.6, -0.6, 0.8)) * d / max(r, 0.01) * wave;
+    float wave = sin((r - front) * 40.0) * smoothstep(0.11, 0.0, abs(r - front)) * (1.0 - age) * smoothstep(0.02, 0.2, age);
+    sum += transpose(mat2(0.8, 0.6, -0.6, 0.8)) * d / max(r, 0.04) * wave * seen;
     p = p.yx + 3.1;
   }
-  return sum * seen * 0.55;
+  return sum * 0.5;
 }
 // The share of a place that is under snow. "up" is 1.0 for flat land, and "uneven" is a random number from 0 to 1.
 float snowOn(float up, float uneven) {
@@ -882,10 +883,9 @@ vec3 foggy(vec3 color, vec3 d, float far) {
 vec3 mist(vec3 color, vec3 d, float far) {
   float x = far * haze * (1.25 - 0.5 * level);
   color = mix(color, air(vec3(d.x, max(d.y, 0.02), d.z)), 1.0 - exp(-x * sqrt(x)));
-  // The water below a mirror image already has the mist of the user.
-  return mirror < 0.0 ? color : foggy(color, d, far);
+  return foggy(color, d, far);
 }
-// The part of a mirror image that you see through the mist between the camera and the water.
+// The part of a mirror image that you see through the mist between the camera and the water. The water below it already has this mist.
 float mirrorSeen(vec3 place) {
   if (fog.x <= 0.0) return 1.0;
   vec3 way = vec3(place.x, -place.y, place.z) - eye();
@@ -989,7 +989,7 @@ vec3 sea(vec3 d, float far) {
   float h = seaHeight(place.xz, 16);
   vec3 n = normalize(vec3(h - seaHeight(place.xz + vec2(e, 0), 16), e, h - seaHeight(place.xz + vec2(0, e), 16)));
   n = normalize(mix(n, vec3(0, 1, 0), 0.85 * min(1.0, sqrt(far * 0.009))));
-  vec2 drops = rings(place.xz / 0.35, flow, far / 0.35);
+  vec2 drops = rings(place.xz / 0.35, flow, max(length(dFdx(place.xz)), length(dFdy(place.xz))) / 0.35);
   n = normalize(n - vec3(drops.x, 0.0, drops.y));
   float facing = max(dot(n, -d), 0.0);
   float mirrorPart = 0.03 + 0.97 * power(1.0 - facing, 5.0);
@@ -1086,7 +1086,7 @@ void main() {
   vec3 d = way / far;
   float e = 0.05;
   float h = ripple(place.xz);
-  vec2 slope = vec2(h - ripple(place.xz + vec2(e, 0)), h - ripple(place.xz + vec2(0, e))) / e * waveSize - 3.0 * rings(place.xz / 0.35, flow, far / 0.35);
+  vec2 slope = vec2(h - ripple(place.xz + vec2(e, 0)), h - ripple(place.xz + vec2(0, e))) / e * waveSize - 3.0 * rings(place.xz / 0.35, flow, max(length(dFdx(place.xz)), length(dFdy(place.xz))) / 0.35);
   vec3 n = normalize(vec3(slope.x, 1.0 / (0.07 / (1.0 + far * 0.12)), slope.y));
   float mirrorPart = 0.04 + 0.96 * power(1.0 - max(dot(n, -d), 0.0), 5.0);
   vec3 r = reflect(d, n);
@@ -3669,7 +3669,7 @@ void main() {
   }
   // Noise of less than one step prevents bands in the gradients.
   result = vec4(color + (hash(gl_FragCoord.xy) - 0.5) / 255.0, 1.0);
-}`)(e));t={program:n,at:new Map(ai.map(e=>[e,this.gl.getUniformLocation(n,e)]))},this.flats.set(e,t)}return t}async load(e){for(let t of new Set(e))T(t)&&await s1(this.realLoads,t,()=>this.loadReal(t))}async loadReal(e){let t=await s1(this.valleyLoads,`valley`,async()=>{let{ValleyImage:e}=await import(`./valley-BoP0lsya.js`),t=new e(this.gl,{...es,grainsOf:so,once:s1},()=>this.restore());return this.restore(),t});await t.add(e),this.valley=t}restore(){let{gl:e}=this;e.bindVertexArray(this.shapes),e.pixelStorei(e.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!0),e.pixelStorei(e.UNPACK_FLIP_Y_WEBGL,!1),e.pixelStorei(e.UNPACK_ALIGNMENT,4),e.disable(e.DEPTH_TEST),e.disable(e.CULL_FACE),e.disable(e.BLEND),e.depthMask(!0),e.activeTexture(e.TEXTURE0)}drawReal(e,t,n,r,i,a,o,s){let{gl:c,canvas:l}=this,u=this.valley.draw(e,t,n,l.width,l.height,function(e,t){return t.filter(t=>lt(e,t)).map(({image:e,size:t,away:n,high:r,strength:i})=>({size:t,away:n,high:r,strength:(e0[e]??0)*i})).sort((e,t)=>t.strength-e.strength)[0]??null}(e,n.layers),n.layers.length?e=>{this.restore(),a({...k,...e})}:null,o,s,oc(nc(n,t)));if(this.restore(),!this.valleyFinish){let e=A(c,L,`#version 300 es
+}`)(e));t={program:n,at:new Map(ai.map(e=>[e,this.gl.getUniformLocation(n,e)]))},this.flats.set(e,t)}return t}async load(e){for(let t of new Set(e))T(t)&&await s1(this.realLoads,t,()=>this.loadReal(t))}async loadReal(e){let t=await s1(this.valleyLoads,`valley`,async()=>{let{ValleyImage:e}=await import(`./valley--_T6v7DS.js`),t=new e(this.gl,{...es,grainsOf:so,once:s1},()=>this.restore());return this.restore(),t});await t.add(e),this.valley=t}restore(){let{gl:e}=this;e.bindVertexArray(this.shapes),e.pixelStorei(e.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!0),e.pixelStorei(e.UNPACK_FLIP_Y_WEBGL,!1),e.pixelStorei(e.UNPACK_ALIGNMENT,4),e.disable(e.DEPTH_TEST),e.disable(e.CULL_FACE),e.disable(e.BLEND),e.depthMask(!0),e.activeTexture(e.TEXTURE0)}drawReal(e,t,n,r,i,a,o,s){let{gl:c,canvas:l}=this,u=this.valley.draw(e,t,n,l.width,l.height,function(e,t){return t.filter(t=>lt(e,t)).map(({image:e,size:t,away:n,high:r,strength:i})=>({size:t,away:n,high:r,strength:(e0[e]??0)*i})).sort((e,t)=>t.strength-e.strength)[0]??null}(e,n.layers),n.layers.length?e=>{this.restore(),a({...k,...e})}:null,o,s,oc(nc(n,t)));if(this.restore(),!this.valleyFinish){let e=A(c,L,`#version 300 es
 precision highp float;
 uniform sampler2D image;
 uniform float amount, calm;

@@ -4744,7 +4744,7 @@ void main() {
   // The water is calmer near the side.
   calm *= mix(0.4, 1.0, smoothstep(0.1, 1.3, deep)) * (0.62 + 0.25 * level + 0.2 * energy) * waveSize * CALM.x;
   vec2 broad, s = slope(place.xz, far, broad) * calm;
-  if (weathered.y > 0.0) s += rings(place.xz, flow, far);
+  if (weathered.y > 0.0) s += rings(place.xz, flow, max(length(dFdx(place.xz)), length(dFdy(place.xz))));
   vec3 n = normalize(vec3(-s.x, 1.0, -s.y));
   float facing = max(dot(n, -d), 0.0);
   float share = 0.02 + 0.98 * power(1.0 - facing, 5.0);
@@ -4812,7 +4812,7 @@ ${fy}void main() {
   vec3 d = way / far;
   vec3 a = texture(slopes0, still / LONGS.x).xyz, b = texture(slopes1, still / LONGS.y).xyz, c = texture(slopes2, still / LONGS.z).xyz;
   vec2 s = (a.xy + b.xy + c.xy) * big;
-  if (weathered.y > 0.0) s += rings(still, flow, far);
+  if (weathered.y > 0.0) s += rings(still, flow, max(length(dFdx(still)), length(dFdy(still))));
   // Waves that are smaller than a pixel make the water rough instead.
   float rough = (max(a.z - dot(a.xy, a.xy), 0.0) + max(b.z - dot(b.xy, b.xy), 0.0) + max(c.z - dot(c.xy, c.xy), 0.0)) * big * big * 0.5 + 0.0007 + 0.004 * weathered.y;
   vec3 n = normalize(vec3(-s.x, 1.0, -s.y));
@@ -5533,7 +5533,7 @@ void main() {
     // Water stays in the low parts of the path.
     vec3 d = way / far;
     float pool = smoothstep(0.6, 0.72, noise(p * 0.8 + 21.0) + 0.12 * (noise(p * 5.0) - 0.5)) * bare * weathered.x * (1.0 - snow);
-    vec2 s = rings(p, flow, far) * pool;
+    vec2 s = rings(p, flow, max(length(dFdx(p)), length(dFdy(p)))) * pool;
     vec3 flat_ = normalize(mix(n, vec3(-s.x, 1.0, -s.y), pool)), r = reflect(d, flat_);
     float edge = 0.03 + 0.97 * power(1.0 - max(dot(flat_, -d), 0.0), 5.0);
     vec3 above = mix(vec3(0.2, 0.26, 0.15), vec3(0.62, 0.74, 0.6), smoothstep(0.05, 0.6, abs(r.y)) * (0.5 + 0.5 * noise(r.xz * 9.0 + p * 0.6))) * mix(skyLow, skyHigh, 0.5);
@@ -6037,7 +6037,7 @@ void main() {
   float quick = smoothstep(0.42, 0.78, noise(vec2(q.x * 0.5, q.y * 0.23) + 3.0)) * smoothstep(0.02, 0.14, deep);
   float seen = 1.0 / (1.0 + far * 0.09), t = tide * 0.9;
   vec2 s = waves(q, t, 1.0) * 0.05 * (0.4 + quick) + waves(q, t * 1.4, 3.3) * 0.032 * (0.25 + 1.5 * quick) * seen + waves(q, t * 1.9, 8.0) * 0.016 * (0.3 + 1.6 * quick) * seen * seen;
-  s = s * waveSize + rings(p, flow, far);
+  s = s * waveSize + rings(p, flow, max(length(dFdx(p)), length(dFdy(p))));
   vec3 n = normalize(vec3(-s.x, 1.0, s.y));
   float facing = max(dot(n, -d), 0.0), share = 0.02 + 0.98 * power(1.0 - facing, 5.0);
   vec2 at = screen.xy / screen.w * 0.5 + 0.5, move = vec2(s.x, abs(s.y) * 1.3 + s.y * 0.4) * vec2(0.5, 0.6) / (1.0 + far * 0.03);
