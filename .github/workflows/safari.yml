@@ -25,7 +25,7 @@ jobs:
       - name: Safari on a Mac
         id: mac
         continue-on-error: true
-        run: node .github/safari/test.mjs mac
+        run: node .github/safari/probe.mjs mac
       - name: Start an iPhone
         run: |
           id=$(xcrun simctl list devices available | grep -oE "iPhone 1[0-9] Pro \([0-9A-F-]+\)" | tail -1 | grep -oE "[0-9A-F-]{36}")
@@ -33,7 +33,7 @@ jobs:
           xcrun simctl boot "$id"
           xcrun simctl bootstatus "$id" -b | tail -1
       - name: Safari on an iPhone
-        run: node .github/safari/test.mjs iphone
+        run: node .github/safari/probe.mjs iphone
       - name: Keep the pictures
         if: always()
         uses: actions/upload-artifact@v5
