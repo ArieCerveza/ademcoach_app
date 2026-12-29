@@ -66,17 +66,23 @@ async function until(code, ms, ...args) {
 /** Finds the first visible element with this text. */
 const FIND = `const [selector, text] = arguments; const isShown = (e) => e.getClientRects().length > 0 && !e.closest('details:not([open]) > :not(summary)');
   return [...document.querySelectorAll(selector)].find((e) => isShown(e) && (!text || e.textContent.trim().startsWith(text) || e.ariaLabel === text)) ?? null;`;
-/** Clicks as a user does. Safari permits sound only after a real click. */
+/**
+ * Clicks as a user does. Safari permits sound only after a real click.
+ * A simulated iPhone is so slow that a tap becomes a long press, which gives no click. There, the page itself makes the click at the end of the tap.
+ */
 async function click(selector, text = '') {
   if (!(await until(FIND.replace('?? null', '!== undefined'), 30000, selector, text))) throw new Error(`Not found: ${selector} ${text}`);
   const element = await run(FIND, selector, text);
+  if (isPhone) await run(`const [e] = arguments; const end = (event) => { event.preventDefault(); removeEventListener('touchend', end, true); e.click(); };
+    addEventListener('touchend', end, { capture: true, passive: false });`, element);
   await send('POST', `${base}/element/${element[KEY]}/click`, {});
+  if (isPhone) await wait(1000);
 }
 /** Clicks until the page shows the result. A simulated iPhone is slow: a tap can arrive some seconds later. */
 async function clickFor(selector, text, result) {
   for (let i = 1; i <= 4; i++) {
     await click(selector, text);
-    if (await until(result, isPhone ? 30000 : 6000)) return i > 1 && console.log(`     "${text}" needed ${i} clicks`);
+    if (await until(result, isPhone ? 20000 : 6000)) return i > 1 && console.log(`     "${text}" needed ${i} clicks`);
   }
   throw new Error(`No result after a click: ${text}`);
 }
@@ -110,8 +116,8 @@ async function background(id) {
   }
   throw new Error(`Not found: the background ${id}`);
 }
-const colors = () => run(`const c = document.querySelector('.preview canvas'); const small = document.createElement('canvas'); small.width = 16; small.height = 9;
-  const pen = small.getContext('2d'); if (c?.width && c.height) pen.drawImage(c, 0, 0, 16, 9); return [...pen.getImageData(0, 0, 16, 9).data].filter((_, i) => i % 4 < 3);`);
+const colors = () => run(`try { const c = document.querySelector('.preview canvas'); const small = document.createElement('canvas'); small.width = 16; small.height = 9;
+  const pen = small.getContext('2d'); if (c?.width && c.height) pen.drawImage(c, 0, 0, 16, 9); return [...pen.getImageData(0, 0, 16, 9).data].filter((_, i) => i % 4 < 3); } catch (e) { const c = document.querySelector('.preview canvas'); faults.push('No colors: ' + e.message + ' ' + [c.width, c.height, c.clientWidth, c.getContext('webgl2')?.isContextLost()]); return Array(432).fill(0); }`);
 
 /** Shows some landscapes. A black image has no light colors. */
 async function testImages() {
@@ -133,7 +139,7 @@ async function testImages() {
 }
 
 try {
-  if (!isPhone) await send('POST', `${base}/window/rect`, { x: 0, y: 0, width: 1440, height: 900 });
+  if (!isPhone) await send('POST', `${base}/window/rect`, await run('return { x: 0, y: 0, width: Math.min(1440, screen.availWidth), height: Math.min(900, screen.availHeight) }'));
   const isOpen = `return location.port === '4173' && document.readyState === 'complete'`;
   for (let i = 0; i < 5; i++) {
     await send('POST', `${base}/url`, { url: 'http://localhost:4173/' });
@@ -193,7 +199,7 @@ try {
     await click('dialog button', kind);
     await click('dialog button', format);
     start = Date.now();
-    await click('dialog button', 'Test 30 seconden');
+    await clickFor('dialog button', 'Test 30 seconden', `return !!document.querySelector('dialog progress')`);
     await until(`return !!document.querySelector('dialog .success, dialog [role=alert]')`, 420000);
     const result = await run(`return document.querySelector('dialog .success, dialog [role=alert]')?.textContent ?? document.querySelector('dialog').textContent`);
     check(`makes ${format} in ${Math.round((Date.now() - start) / 1000)} s: ${result.slice(0, 160)}`, await run(`return !!document.querySelector('dialog .success')`));
