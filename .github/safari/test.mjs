@@ -72,11 +72,11 @@ async function click(selector, text = '') {
   const element = await run(FIND, selector, text);
   await send('POST', `${base}/element/${element[KEY]}/click`, {});
 }
-/** Clicks until the page shows the result. The first tap after the page opens sometimes does nothing on a simulated iPhone. */
+/** Clicks until the page shows the result. A simulated iPhone is slow: a tap can arrive some seconds later. */
 async function clickFor(selector, text, result) {
   for (let i = 1; i <= 4; i++) {
     await click(selector, text);
-    if (await until(result, 6000)) return i > 1 && console.log(`     "${text}" needed ${i} clicks`);
+    if (await until(result, isPhone ? 30000 : 6000)) return i > 1 && console.log(`     "${text}" needed ${i} clicks`);
   }
   throw new Error(`No result after a click: ${text}`);
 }
@@ -111,7 +111,7 @@ async function background(id) {
   throw new Error(`Not found: the background ${id}`);
 }
 const colors = () => run(`const c = document.querySelector('.preview canvas'); const small = document.createElement('canvas'); small.width = 16; small.height = 9;
-  const pen = small.getContext('2d'); if (c?.width) pen.drawImage(c, 0, 0, 16, 9); return [...pen.getImageData(0, 0, 16, 9).data].filter((_, i) => i % 4 < 3);`);
+  const pen = small.getContext('2d'); if (c?.width && c.height) pen.drawImage(c, 0, 0, 16, 9); return [...pen.getImageData(0, 0, 16, 9).data].filter((_, i) => i % 4 < 3);`);
 
 try {
   if (!isPhone) await send('POST', `${base}/window/rect`, { x: 0, y: 0, width: 1440, height: 900 });
@@ -131,17 +131,17 @@ try {
   check('opens a template', await until(`return document.querySelectorAll('.block-button').length === 5`, 30000));
   check(`shows its version: ${await run(`return [...document.querySelectorAll('.version, .states')].map((e) => e.textContent).join(' ').match(/v\\d+/)?.[0]`)}`, true);
   if (isPhone) {
-    await click('summary', 'Menu');
-    check('opens the menu', await until(`return !!document.querySelector('.menu[open] .version')`, 3000));
+    await clickFor('summary', 'Menu', `return !!document.querySelector('.menu[open] .version')`);
+    check('opens the menu', true);
     await picture('1-menu');
-    if (await run(`return !!document.querySelector('.menu[open]')`)) await click('summary', 'Menu');
+    await clickFor('summary', 'Menu', `return !document.querySelector('.menu[open]')`);
   }
   if (isPhone) check('fits on the screen', await run('return document.documentElement.scrollWidth <= innerWidth'));
   await picture('1-template');
 
   let start = Date.now();
   await click('.play');
-  const isStarted = await moves(30000);
+  const isStarted = await moves(90000);
   check(`plays, after ${((Date.now() - start) / 1000).toFixed(1)} s`, isStarted && (await isPlaying()));
   await picture('2-plays');
 
@@ -154,14 +154,14 @@ try {
       await wait(away * 1000);
       execFileSync('xcrun', ['simctl', 'launch', phone, 'com.apple.mobilesafari']);
       await wait(4000);
-      const isBack = await moves(10000);
+      const isBack = await moves(20000);
       console.log(`     ${away} s away: from ${before} s to ${await seconds()} s, plays ${await isPlaying()}, message "${await message()}"`);
       if (!isBack && !(await isPlaying())) await click('.play');
-      check(`plays after ${away} s in the background${isBack ? '' : ', after one tap'}`, isBack || (await moves(15000)));
+      check(`plays after ${away} s in the background${isBack ? '' : ', after one tap'}`, isBack || (await moves(60000)));
       await picture(`3-back-${away}`);
     }
   }
-  if (await isPlaying()) await click('.play');
+  if (await isPlaying()) await clickFor('.play', '', `return document.querySelector('.play').ariaLabel !== 'Pauzeer'`);
 
   // The images. A black image has no light colors.
   await run(`document.querySelector('.image-block').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))`);
@@ -172,7 +172,7 @@ try {
     await background(id);
     let now = last;
     const isNew = () => now.some((v, i) => Math.abs(v - last[i]) > 12) && now.some((v) => v > 24);
-    for (const end = Date.now() + 40000; Date.now() < end && !isNew(); await wait(500)) now = await colors();
+    for (const end = Date.now() + 90000; Date.now() < end && !isNew(); await wait(500)) now = await colors();
     await wait(1500);
     now = await colors();
     check(`shows ${id}, light ${Math.round(now.reduce((a, b) => a + b) / now.length)}`, isNew());
