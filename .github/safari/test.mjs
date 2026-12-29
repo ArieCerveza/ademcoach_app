@@ -100,8 +100,8 @@ try {
     if (await until(isOpen, 10000)) break;
     console.log(`     The page is not open: ${await run('return location.href')}`);
   }
-  // The app asks for its code only one time.
-  await run(`localStorage.setItem('pin', '2652')`);
+  // The app asks for its password only one time.
+  await run(`localStorage.setItem('password', 'lp2652')`);
   await send('POST', `${base}/refresh`, {});
   await run(`window.faults = []; addEventListener('error', (e) => faults.push(e.message)); addEventListener('unhandledrejection', (e) => faults.push(String(e.reason)));`);
   await click('button', 'Kies een template');

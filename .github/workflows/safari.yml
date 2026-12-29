@@ -12,12 +12,15 @@ concurrency:
 jobs:
   test:
     name: ${{ matrix.device }}
-    runs-on: macos-26
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        device: [mac, iphone]
+        # The Macs with an Intel chip have a shorter queue.
+        include:
+          - { device: mac, runner: macos-26-intel }
+          - { device: iphone, runner: macos-26 }
     steps:
       - uses: actions/checkout@v5
         with:
