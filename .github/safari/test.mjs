@@ -111,7 +111,7 @@ async function background(id) {
   throw new Error(`Not found: the background ${id}`);
 }
 const colors = () => run(`const c = document.querySelector('.preview canvas'); const small = document.createElement('canvas'); small.width = 16; small.height = 9;
-  const pen = small.getContext('2d'); pen.drawImage(c, 0, 0, 16, 9); return [...pen.getImageData(0, 0, 16, 9).data].filter((_, i) => i % 4 < 3);`);
+  const pen = small.getContext('2d'); if (c?.width) pen.drawImage(c, 0, 0, 16, 9); return [...pen.getImageData(0, 0, 16, 9).data].filter((_, i) => i % 4 < 3);`);
 
 try {
   if (!isPhone) await send('POST', `${base}/window/rect`, { x: 0, y: 0, width: 1440, height: 900 });
@@ -166,6 +166,7 @@ try {
   // The images. A black image has no light colors.
   await run(`document.querySelector('.image-block').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))`);
   if (isPhone) await run(`[...document.querySelectorAll('button')].find((e) => e.textContent.trim() === 'Beeld')?.click()`);
+  await wait(2000);
   let last = await colors();
   for (const id of ['sea', 'hills', 'valley', 'reef', 'starLake', 'hills']) {
     await background(id);
