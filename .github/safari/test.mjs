@@ -14,6 +14,7 @@ mkdirSync('pictures', { recursive: true });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.wasm': 'application/wasm', '.json': 'application/json', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4' };
 const server = createServer((request, response) => {
   const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+  if (path === '/plain') return response.writeHead(200, { 'content-type': 'text/html' }).end('<!doctype html><title>Plain</title><canvas id="flat" width="200" height="100"></canvas><canvas id="deep" width="200" height="100"></canvas>');
   try {
     const data = readFileSync(`.${path.endsWith('/') ? `${path}index.html` : path}`);
     response.writeHead(200, { 'content-type': TYPES[extname(path)] ?? (path.endsWith('/') ? 'text/html' : 'application/octet-stream') }).end(data);
@@ -151,9 +152,27 @@ async function testImages() {
   }
 }
 
+/** Draws on a page without the app. This shows if Safari can draw on this device. */
+async function canDraw(when) {
+  await send('POST', `${base}/url`, { url: 'http://localhost:4173/plain' });
+  await until(`return location.pathname === '/plain' && document.readyState === 'complete'`, 20000);
+  const result = await run(`const out = {};
+    const test = (name, f) => { try { out[name] = f(); } catch (e) { out[name] = e.name + ': ' + e.message; } };
+    test('flat', () => { const pen = document.querySelector('#flat').getContext('2d'); pen.fillStyle = 'rgb(200, 100, 50)'; pen.fillRect(0, 0, 200, 100); return [...pen.getImageData(5, 5, 1, 1).data].join(); });
+    test('deep', () => { const gl = document.querySelector('#deep').getContext('webgl2', { preserveDrawingBuffer: true }); if (!gl) return 'no webgl2';
+      gl.clearColor(200 / 255, 100 / 255, 50 / 255, 1); gl.clear(gl.COLOR_BUFFER_BIT); const p = new Uint8Array(4); gl.readPixels(5, 5, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p);
+      const info = gl.getExtension('WEBGL_debug_renderer_info'); out.card = gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER); out.lost = gl.isContextLost(); return [...p].join(); });
+    test('copy', () => { const c = document.createElement('canvas'); c.width = c.height = 4; const pen = c.getContext('2d'); pen.drawImage(document.querySelector('#deep'), 0, 0, 4, 4); return [...pen.getImageData(1, 1, 1, 1).data].join(); });
+    return out;`);
+  await picture(`0-plain-${when}`);
+  console.log(`     Page without the app, ${when}: ${JSON.stringify(result)}`);
+  return ['flat', 'deep', 'copy'].every((name) => result[name] === '200,100,50,255');
+}
+
 try {
   if (!isPhone) await send('POST', `${base}/window/rect`, await run('return { x: 0, y: 0, width: Math.min(1440, screen.availWidth), height: Math.min(900, screen.availHeight) }'));
-  const isOpen = `return location.port === '4173' && document.readyState === 'complete'`;
+  const isDrawn = await canDraw('before');
+  const isOpen = `return location.port === '4173' && location.pathname === '/' && document.readyState === 'complete'`;
   for (let i = 0; i < 5; i++) {
     await send('POST', `${base}/url`, { url: 'http://localhost:4173/' });
     if (await until(isOpen, 10000)) break;
@@ -202,9 +221,9 @@ try {
   if (await isPlaying()) await clickFor('.play', '', `return document.querySelector('.play').ariaLabel !== 'Pauzeer'`);
 
   // Some Macs of GitHub have no graphics card. There, the app shows a message in the place of the image.
-  const hasImage = await run(`return !document.querySelector('.preview-error') && !!document.createElement('canvas').getContext('webgl2')`);
+  const hasImage = isDrawn && await run(`return !document.querySelector('.preview-error') && !!document.createElement('canvas').getContext('webgl2')`);
   if (hasImage) await testImages();
-  else console.log(`     No graphics card, so no test of the images and the video: "${await run(`return document.querySelector('.preview').innerText`)}"`);
+  else console.log(`     Safari cannot draw on this device, so no test of the images and the video: "${await run(`return document.querySelector('.preview').innerText`)}"`);
 
   const files = () => { try { return readdirSync(`${homedir()}/Downloads`).map((f) => [f, statSync(`${homedir()}/Downloads/${f}`).size]); } catch { return []; } };
   await clickFor('header button', 'Genereer', `return !!document.querySelector('dialog[open]')`);
@@ -224,6 +243,7 @@ try {
   if (!isPhone) console.log(`     Files: ${JSON.stringify(files())}`);
   const faults = await run('return window.faults');
   check(`has no page errors ${faults.join(', ')}`, faults.length === 0);
+  if (hasImage) await canDraw('after');
 } catch (error) {
   check(`completes the test: ${error.message}`, false);
   console.log(`     ${await run(`return location.href + ' ' + document.body.innerText.slice(0, 300)`).catch((e) => e.message)}`);
