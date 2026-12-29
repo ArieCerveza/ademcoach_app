@@ -207,20 +207,14 @@ try {
   else console.log(`     No graphics card, so no test of the images and the video: "${await run(`return document.querySelector('.preview').innerText`)}"`);
 
   const files = () => { try { return readdirSync(`${homedir()}/Downloads`).map((f) => [f, statSync(`${homedir()}/Downloads/${f}`).size]); } catch { return []; } };
-  // Shows if a click arrives at the button, and what the dialog shows then.
-  await run(`window.clicks = []; for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'click']) addEventListener(t, (e) => clicks.push([Math.round(performance.now()), t, e.target.tagName, e.target.textContent.trim().slice(0, 24), e.target.disabled ?? '', Math.round(e.clientX), Math.round(e.clientY)].join(' ')), true);
-    new MutationObserver(() => { const d = document.querySelector('dialog[open]'); const now = d ? [d.querySelector('h2')?.textContent, [...d.querySelectorAll('.hint, .error, [role=status]')].map((e) => e.textContent.slice(0, 60)).join('/'), Math.round(d.getBoundingClientRect().top), [...d.querySelectorAll('button')].filter((b) => b.disabled).map((b) => b.textContent.slice(0, 12)).join('/')].join(' ; ') : 'no dialog'; if (now !== window.lastDialog) { window.lastDialog = now; clicks.push(Math.round(performance.now()) + ' DIALOG ' + now); } }).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });`);
   await clickFor('header button', 'Genereer', `return !!document.querySelector('dialog[open]')`);
   for (const [kind, format] of [['Alleen audio', 'MP3'], ...(hasImage ? [['Video met audio', 'HD (720p)']] : [])]) {
     await click('dialog button', kind);
     await click('dialog button', format);
     start = Date.now();
-    await run(`clicks.push(Math.round(performance.now()) + ' NOW')`);
-    try {
-      await clickFor('dialog button', 'Test 30 seconden', `return !!document.querySelector('dialog progress')`);
-    } finally {
-      console.log(`     ${(await run('return clicks')).slice(0, 60).join('\n     ')}`);
-    }
+    // The button is not active while the app loads sounds. The dialog tells this to the user.
+    if (!(await until(`return [...document.querySelectorAll('dialog[open] button')].some((b) => b.textContent.startsWith('Test 30') && !b.disabled)`, 180000))) throw new Error('The app does not complete the loading of the sounds.');
+    await clickFor('dialog button', 'Test 30 seconden', `return !!document.querySelector('dialog progress')`);
     await until(`return !!document.querySelector('dialog .success, dialog [role=alert]')`, 420000);
     const result = await run(`return document.querySelector('dialog .success, dialog [role=alert]')?.textContent ?? document.querySelector('dialog').textContent`);
     check(`makes ${format} in ${Math.round((Date.now() - start) / 1000)} s: ${result.slice(0, 160)}`, await run(`return !!document.querySelector('dialog .success')`));
