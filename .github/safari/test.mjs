@@ -1,13 +1,27 @@
 /** Tests the website in the real Safari, through the WebDriver of Apple. */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { homedir } from 'node:os';
+import { extname } from 'node:path';
 
 const isPhone = process.argv[2] === 'iphone';
 const phone = process.env.PHONE;
 const KEY = 'element-6066-11e4-a52e-4f735466cecf';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 mkdirSync('pictures', { recursive: true });
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.wasm': 'application/wasm', '.json': 'application/json', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4' };
+const server = createServer((request, response) => {
+  const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+  try {
+    const data = readFileSync(`.${path.endsWith('/') ? `${path}index.html` : path}`);
+    response.writeHead(200, { 'content-type': TYPES[extname(path)] ?? (path.endsWith('/') ? 'text/html' : 'application/octet-stream') }).end(data);
+  } catch {
+    response.writeHead(404).end();
+  }
+});
+await new Promise((done) => server.listen(8080, done));
 
 async function send(method, path, body) {
   const reply = await fetch(`http://localhost:4444${path}`, { method, body: body && JSON.stringify(body), headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(240000) });
@@ -165,4 +179,6 @@ try {
   await picture('9-error').catch(() => undefined);
 } finally {
   await send('DELETE', base).catch(() => undefined);
+  server.close();
+  server.closeAllConnections();
 }
