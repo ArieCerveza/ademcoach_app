@@ -4417,6 +4417,11 @@ vec3 skyAt(vec3 d, float blur) {
   vec3 c = textureLod(sky, vec2((turn + 93.0) / 186.0, clamp((high + 3.0) / 73.0, 0.004, 0.996)), blur).rgb;
   return c * c * 3.0 * mix(skyLow, skyHigh, smoothstep(0.02, 0.6, d.y));
 }
+// How much of the sun or a star you see between the clouds.
+float skyOpen(vec3 d) {
+  float high = asin(clamp(d.y, -1.0, 1.0)) * 180.0 / PI, turn = atan(d.x, -d.z) * 180.0 / PI;
+  return textureLod(sky, vec2((turn + 93.0) / 186.0, clamp((high + 3.0) / 73.0, 0.004, 0.996)), 0.0).a;
+}
 // The light that a shape in front of the landscape lets through.
 float shaded(vec2 p) {
   vec2 d = (p - shadow.xy) / shadow.z;
@@ -4424,9 +4429,19 @@ float shaded(vec2 p) {
 }
 // The color of the mist compared with the sky.
 const vec3 MIST_COLOR = MIST_TINT;
+// The part of the sunlight that comes through the clouds of the user.
+uniform sampler2D cloudShade;
+uniform vec4 cloudMap;
+float clouded(vec2 p) { return textureLod(cloudShade, p * cloudMap.xy + cloudMap.zw, 0.0).r; }
 //FOG
 // The layer of mist that the user adds.
 vec3 foggy(vec3 color, vec3 d, float far) {
+  if (weathered.w > 0.0) {
+    // Rain and snow that are far away look like a soft grey air. They fall from clouds that are not very high.
+    float way = min(far, 900.0 / max(d.y, 0.3));
+    color = mix(color, skyAt(normalize(vec3(d.x, 0.12 + 0.6 * max(d.y, 0.0), d.z)), 7.0), 1.0 - exp(-weathered.w * way));
+  }
+  color = rainbow(color, d, far);
   if (fog.x <= 0.0) return color;
   vec2 seen = fogBefore(eye, d, far);
   // Two places next to each other hide the pixels of the small photo.
@@ -4466,7 +4481,7 @@ in vec3 way;
 void main() {
   vec3 d = normalize(way);
   float s = max(dot(d, SUN), 0.0);
-  vec3 color = skyAt(d, 0.0) * 0.86 + vec3(1.0, 0.93, 0.8) * (power(s, 60.0) * 0.35 + power(s, 900.0) * 3.0) * (0.75 + 0.5 * level);
+  vec3 color = skyAt(d, 0.0) * 0.86 + vec3(1.0, 0.93, 0.8) * (power(s, 60.0) * 0.35 + power(s, 900.0) * 3.0) * (0.75 + 0.5 * level) * skyOpen(d);
   result = vec4(shown(foggy(color, d, 2500.0)), 1.0);
 }`,cy=`${ry}
 in vec4 piece;
@@ -4511,8 +4526,23 @@ vec3 meadow(vec2 p, float far, float wood, out float edge, out float relief) {
   edge = smoothstep(0.62, 0.12, place.y + (small_.g - 0.35) * 0.9);
   vec3 stones = linear(texture(pebbles, p * 0.43).rgb);
   color = mix(color, stones * mix(0.32, 0.85, smoothstep(0.02, 0.3, place.y)), edge);
+  // Wet ground is darker.
+  color *= 1.0 - 0.42 * weathered.x;
   relief = small_.g;
   return color;
+}
+// The snow that lies on the ground. The grass and the stones come through it first.
+float snowy(vec2 p, vec3 n, float wood, float relief) {
+  if (weathered.z <= 0.0) return 0.0;
+  float uneven = 0.75 * smoothstep(0.12, 0.6, texture(grass, p.yx * 0.019).r + 0.35 * (relief - 0.35)) + 0.35 * wood;
+  return snowOn(n.y, uneven) * smoothstep(0.02, 0.14, place.y);
+}
+const vec3 SNOW = vec3(0.79, 0.83, 0.88);
+// The wet stones near the water shine.
+vec3 wetLight(vec3 d, vec3 n, float edge) {
+  float facing = max(dot(n, -d), 0.0);
+  vec3 r = reflect(d, n);
+  return skyAt(vec3(r.x, abs(r.y), r.z), 6.0) * (0.02 + 0.6 * power(1.0 - facing, 5.0)) * weathered.x * (0.12 + 0.88 * edge);
 }`,uy=`${ry}${ay}${ly}
 void main() {
   if (mirror < 0.0 && place.y < 0.02) discard;
@@ -4520,16 +4550,19 @@ void main() {
   vec3 way = place - eye;
   float far = length(way), edge, relief;
   vec3 map = texture(light, mapOf(p)).rgb;
-  map.r *= shaded(p);
+  map.r *= shaded(p) * clouded(p);
   vec3 color = meadow(p, far, map.b, edge, relief);
   vec3 n = normalize(normal_);
   float facing = max(dot(n, SUN), 0.0);
   float ao = map.g * (0.8 + 0.2 * smoothstep(0.1, 0.45, relief));
   vec3 sum = vec3(2.75, 2.6, 2.3) * 1.25 * facing * map.r + vec3(1.35, 1.45, 1.65) * ao * (0.6 + 0.4 * n.y);
+  float snow = snowy(p, n, map.b, relief);
+  color = mix(color, SNOW, snow);
   vec3 lit = color * sum / PI;
   // Light goes through the grass when you look at the sun.
   vec3 d = way / far;
-  lit += color * vec3(1.1, 1.25, 0.4) * power(max(dot(d, SUN), 0.0), 3.0) * map.r * (1.0 - edge) * 0.3;
+  lit += color * vec3(1.1, 1.25, 0.4) * power(max(dot(d, SUN), 0.0), 3.0) * map.r * (1.0 - edge) * 0.3 * (1.0 - snow);
+  if (weathered.x > 0.0) lit += wetLight(d, n, edge) * (1.0 - snow);
   result = vec4(shown(mist(lit * LIGHT, way)), 1.0);
 }`,dy=`${ry}${ay}${ly}
 uniform sampler2D rock, scree;
@@ -4550,7 +4583,7 @@ void main() {
   vec3 way = place - eye;
   float far = length(way), edge, relief;
   vec3 map = texture(light, mapOf(p)).rgb;
-  map.r *= shaded(p);
+  map.r *= shaded(p) * clouded(p);
   vec3 n = normalize(normal_);
   // Below 100 metres the third value shows the woods, and above it the snow.
   float high = smoothstep(94.0, 106.0, place.y);
@@ -4579,11 +4612,14 @@ void main() {
     snow = smoothstep(0.36, 0.56, map.b + (walls - 0.16) * 0.9 + (cracks - 0.16) * 0.5) * high;
     color = mix(color, vec3(0.80, 0.83, 0.87), snow);
   }
+  float fresh = snowy(p, vec3(0.0, n.y + 0.12, 0.0), wood, relief);
+  color = mix(color, SNOW, fresh);
   float ao = map.g * map.g * (0.8 + 0.2 * smoothstep(0.1, 0.45, relief));
   vec3 sum = vec3(2.75, 2.6, 2.3) * 1.25 * map.r + vec3(1.25, 1.45, 1.8) * ao * (0.6 + 0.4 * n.y);
   vec3 lit = color * sum / PI;
   vec3 d = way / far;
-  lit += color * vec3(1.1, 1.25, 0.4) * power(max(dot(d, SUN), 0.0), 3.0) * map.r * (1.0 - edge) * (1.0 - max(bare, high)) * 0.3;
+  lit += color * vec3(1.1, 1.25, 0.4) * power(max(dot(d, SUN), 0.0), 3.0) * map.r * (1.0 - edge) * (1.0 - max(max(bare, high), fresh)) * 0.3;
+  if (weathered.x > 0.0) lit += wetLight(d, n, max(edge, 0.5 * bare)) * (1.0 - fresh);
   result = vec4(shown(mist(lit * LIGHT, way)), 1.0);
 }`,fy=`${ry}
 in vec4 plant;
@@ -4617,6 +4653,8 @@ void main() {
   float share = reach > 0.0 ? smoothstep(reach, reach * 0.45, far * (0.85 + 0.3 * own)) : 1.0;
   // From above, a photo of grass is a line. The ground itself shows the grass there.
   if (reach > 0.0 && type < 4) share *= 1.0 - smoothstep(4.5, 8.0, eye.y) * smoothstep(0.1, 0.3, (eye.y - ground) / far);
+  // Snow covers the lower part of the small plants.
+  if (reach > 0.0) share *= 1.0 - 0.6 * weathered.z * weathered.z;
   float up = position.y * size.y * share;
   float bend = (sin(flow * 1.1 + p.x * 0.12 + p.y * 0.09) + 0.5 * sin(flow * 2.3 + own * 20.0 + p.x * 0.3)) * sway * position.y * position.y * size.y * (0.6 + 0.8 * level) * wind.y;
   float turn = reach > 0.0 ? clamp(a, -1.0, 1.0) + (own - 0.5) * 0.5 : atan(to.x, -to.y);
@@ -4654,11 +4692,22 @@ void main() {
   if (cover < 0.05) discard;
   vec3 color = c.rgb / max(c.a, 0.001);
   color = color * color * gain;
+  float lies = 0.0;
+  if (weathered.z > 0.0) {
+    // Snow lies where the photo has nothing above a leaf, and on its lighter parts.
+    float above = texture(photos, vec3(spot + vec2(0.0, 0.03), choice.x), 1.5).a, bright = dot(color, vec3(0.33));
+    float top = smoothstep(0.0, 0.5, c.a - above) + 0.45 * smoothstep(0.02, 0.1, bright);
+    lies = clamp(top * 1.1 + weathered.z * mix(0.4, 0.7, ownShade) - 0.5, 0.0, 1.0) * smoothstep(0.0, 0.6, weathered.z) * mix(0.8, 0.7, ownShade);
+  }
+  color *= 1.0 - 0.3 * weathered.x;
   vec3 map = textureLod(light, mapOf(way.xz + eye.xz), 1.0).rgb;
-  map.r *= shaded(way.xz + eye.xz);
+  float sunny = clouded(way.xz + eye.xz);
+  map.r *= shaded(way.xz + eye.xz) * sunny;
   // The shadow of the trees also falls on the small plants.
   color *= mix(1.0, 0.36 + 0.64 * min(map.r / SUNNY, 1.0), ownShade) * mix(1.0, map.g, 0.5 * ownShade);
   color *= mix(vec3(0.84, 0.88, 0.8), vec3(1.14, 1.08, 1.02), choice.y);
+  color *= mix(vec3(0.5, 0.55, 0.62), vec3(1.0), mix(sunny, 1.0, 0.4 * ownShade));
+  color = mix(color, vec3(0.6, 0.66, 0.76) + vec3(0.35, 0.3, 0.22) * mix(sunny, min(map.r / SUNNY, 1.0), ownShade), lies);
   result = vec4(shown(mist(color * LIGHT, way)), cover);
 }`,my=`${ry}
 out vec3 place;
@@ -4695,6 +4744,7 @@ void main() {
   // The water is calmer near the side.
   calm *= mix(0.4, 1.0, smoothstep(0.1, 1.3, deep)) * (0.62 + 0.25 * level + 0.2 * energy) * waveSize * CALM.x;
   vec2 broad, s = slope(place.xz, far, broad) * calm;
+  if (weathered.y > 0.0) s += rings(place.xz, flow, far);
   vec3 n = normalize(vec3(-s.x, 1.0, -s.y));
   float facing = max(dot(n, -d), 0.0);
   float share = 0.02 + 0.98 * power(1.0 - facing, 5.0);
@@ -4714,7 +4764,7 @@ void main() {
   back = back * (0.65 + 1.9 * back * back) / (tint * 1.05);
   vec3 bed = power(texture(pebbles, (place.xz + d.xz * deep * 0.7 + s * deep) * 0.43).rgb, vec3(2.2)) * 0.62;
   float shade = shaded(place.xz);
-  float sunny = shade * min(textureLod(light, mapOf(place.xz), 1.0).r / SUNNY, 1.0);
+  float sunny = shade * clouded(place.xz) * min(textureLod(light, mapOf(place.xz), 1.0).r / SUNNY, 1.0);
   vec3 through = exp(-deep * vec3(1.5, 0.85, 0.95) * (1.0 + 0.8 / max(-d.y, 0.12) * 0.25));
   vec3 below = mix(vec3(0.020, 0.036, 0.028), bed, through) * (0.45 + 0.55 * sunny);
   below *= mix(1.0, shade, 0.6) * LIGHT;
@@ -4762,8 +4812,9 @@ ${iy}void main() {
   vec3 d = way / far;
   vec3 a = texture(slopes0, still / LONGS.x).xyz, b = texture(slopes1, still / LONGS.y).xyz, c = texture(slopes2, still / LONGS.z).xyz;
   vec2 s = (a.xy + b.xy + c.xy) * big;
+  if (weathered.y > 0.0) s += rings(still, flow, far);
   // Waves that are smaller than a pixel make the water rough instead.
-  float rough = (max(a.z - dot(a.xy, a.xy), 0.0) + max(b.z - dot(b.xy, b.xy), 0.0) + max(c.z - dot(c.xy, c.xy), 0.0)) * big * big * 0.5 + 0.0007;
+  float rough = (max(a.z - dot(a.xy, a.xy), 0.0) + max(b.z - dot(b.xy, b.xy), 0.0) + max(c.z - dot(c.xy, c.xy), 0.0)) * big * big * 0.5 + 0.0007 + 0.004 * weathered.y;
   vec3 n = normalize(vec3(-s.x, 1.0, -s.y));
   // A slope that you cannot see from here is behind another wave.
   float facing = dot(n, -d);
@@ -4790,7 +4841,7 @@ ${iy}void main() {
   vec2 want = -h.xz / h.y - s;
   float glint = exp(-dot(want, want) / (2.0 * rough)) / (6.2832 * rough) / (4.0 * power(h.y, 4.0) * max(facing, 0.12));
   float sunShare = 0.02 + 0.98 * power(1.0 - max(dot(h, -d), 0.0), 5.0);
-  vec3 sunLight = vec3(1.0, 0.82, 0.56) * min(glint * sunShare * 0.5, 7.0);
+  vec3 sunLight = vec3(1.0, 0.82, 0.56) * min(glint * sunShare * 0.5, 7.0) * clouded(place.xz);
   // The water itself. Light comes through the tops of the waves.
   float top = clamp(place.y / (0.3 + 1.1 * big), -1.0, 1.4);
   float toSun = power(max(dot(d, normalize(vec3(SUN.x, 0.0, SUN.z))), 0.0), 3.0);
@@ -5160,7 +5211,7 @@ void main() {
       // Holes between the lumps get less light.
       float hole = clamp((s - c.r) * 2.4 + 0.9, 0.25, 1.35);
       float part = 1.0 - exp(-dense * 0.55 * next);
-      vec3 here = sunLight * c.g * c.g * 1.25 * hole * shaded(p.xz) + skyLight * (0.12 + 0.88 * c.b) * mix(1.0, hole, 0.7);
+      vec3 here = sunLight * c.g * c.g * 1.25 * hole * shaded(p.xz) * mix(clouded(p.xz), 1.0, 0.45) + skyLight * (0.12 + 0.88 * c.b) * mix(1.0, hole, 0.7);
       light += open * part * here;
       mean += open * part * t;
       open *= 1.0 - part;
@@ -5177,7 +5228,7 @@ in vec3 way;
 void main() {
   vec3 d = normalize(way);
   float s = max(dot(d, SUN), 0.0);
-  vec3 color = skyAt(d, 0.0) * 0.9 + vec3(1.0, 0.93, 0.8) * (power(s, 60.0) * 0.35 + power(s, 900.0) * 3.0) * (0.75 + 0.5 * level);
+  vec3 color = skyAt(d, 0.0) * 0.9 + vec3(1.0, 0.93, 0.8) * (power(s, 60.0) * 0.35 + power(s, 900.0) * 3.0) * (0.75 + 0.5 * level) * skyOpen(d);
   // Four places together hide the pattern of the pixels.
   vec4 c = vec4(0.0);
   for (int i = 0; i < 4; i++) c += texture(drawn, (gl_FragCoord.xy + vec2(i % 2, i / 2) * 2.0 - 1.0) / screen) * 0.25;
@@ -5196,7 +5247,7 @@ vec2 entry(vec3 p) { return (p.xz - SUN.xz / SUN.y * p.y) / 7.5 + vec2(sin(flow 
 // The soft light from all sides: bright from above, green from the side, and warm from the ground.
 vec3 around(vec3 n) {
   vec3 side = mix(vec3(0.16, 0.17, 0.09), vec3(0.36, 0.46, 0.27), 0.5 + 0.5 * n.y);
-  return (side + vec3(0.35, 0.42, 0.34) * max(n.y, 0.0) + vec3(0.2, 0.22, 0.13) * max(dot(n, vec3(SUN.x, 0.0, SUN.z)), 0.0)) * mix(skyLow, skyHigh, 0.5);
+  return (side + vec3(0.35, 0.42, 0.34) * max(n.y, 0.0) + vec3(0.2, 0.22, 0.13) * max(dot(n, vec3(SUN.x, 0.0, SUN.z)), 0.0)) * mix(skyLow, skyHigh, 0.5) * (1.0 - 0.55 * overcast);
 }
 // The bright air between the bamboo.
 vec3 hazy(vec3 color, vec3 way) {
@@ -5204,13 +5255,15 @@ vec3 hazy(vec3 color, vec3 way) {
   vec3 d = way / far;
   float s = max(dot(d, SUN), 0.0);
   vec3 air = (vec3(0.36, 0.45, 0.27) + vec3(0.62, 0.55, 0.28) * s * s * s + vec3(0.25, 0.3, 0.24) * smoothstep(0.0, 0.5, d.y)) * (0.85 + 0.3 * level) * skyLow;
+  // Below dark clouds, the light between the bamboo is grey.
+  air = mix(air, vec3(0.2, 0.225, 0.2) * skyLow, 0.9 * overcast);
   return foggy(mix(color, air, 1.0 - exp(-power(far * (0.021 - 0.005 * level), 1.4))), d, far);
 }
 `,h4=`${ay}
 // The share of the sun that comes through the leaves above a place.
 float sunAt(vec3 p, float soft) {
   float under = texture(spots, entry(p), soft).r;
-  return mix(under, 1.0, smoothstep(6.0, 14.0, p.y));
+  return mix(under, 1.0, smoothstep(6.0, 14.0, p.y)) * (1.0 - overcast);
 }
 `,g4=`
 in vec4 spot;
@@ -5337,11 +5390,13 @@ void main() {
   cover *= smoothstep(0.7, 1.6, far);
   if (cover < 0.02) discard;
   vec3 d = way / far, n = normalize(normal_), color = linear(c.rgb) * mix(vec3(0.8, 0.95, 0.85), vec3(1.2, 1.05, 0.9), look.x);
+  float snow = snowOn(0.55 + 0.45 * abs(n.y), 0.55 + 0.6 * look.x) * 0.7;
   if (dot(n, d) > 0.0) n = -n;
   float sun = sunAt(place, 1.0) * shaded(place.xz);
   float front = dot(n, SUN);
   vec3 light = SUN_LIGHT * sun * max(front, 0.0) * 0.8 + around(vec3(n.x, abs(n.y), n.z)) * look.z * 1.15;
-  vec3 lit = color * light;
+  vec3 lit = mix(color, vec3(0.7, 0.75, 0.8), snow) * light;
+  color *= 1.0 - 0.8 * snow;
   // The sun shines through the leaves, so they become bright yellow-green.
   float through = max(-front, 0.0) * 0.75 + 0.3 + 0.9 * power(max(dot(d, SUN), 0.0), 4.0);
   lit += color * vec3(1.25, 1.35, 0.6) * SUN_LIGHT * sun * through * 0.42 * (0.88 + 0.24 * level);
@@ -5376,8 +5431,23 @@ void main() {
   float bare = smoothstep(0.35, 0.65, map.r + 0.5 * (noise(p * 3.1) - 0.5) - 0.9 * smoothstep(0.12, 0.3, relief) * (1.0 - 0.75 * map.r));
   vec3 color = mix(dry, path, bare);
   vec3 n = rough(normalize(normal_), place, relief * (1.0 - bare), 0.05 / (1.0 + far * 0.25));
+  color *= 1.0 - 0.45 * weathered.x;
+  // Less snow comes down below the leaves, so it lies mostly on the path.
+  float snow = snowOn(1.0, 0.25 + 0.5 * (1.0 - bare) * noise(p * 1.9) + 0.45 * noise(p * 0.6 + 3.0));
+  color = mix(color, vec3(0.74, 0.78, 0.82), snow);
+  n = normalize(mix(n, vec3(0.0, 1.0, 0.0), 0.7 * snow));
   float sun = sunAt(place, 0.0) * shaded(p);
   vec3 lit = color * (SUN_LIGHT * max(dot(n, SUN), 0.0) * sun * (0.9 + 0.2 * level) + around(n) * map.g);
+  if (weathered.x > 0.0) {
+    // Water stays in the low parts of the path.
+    vec3 d = way / far;
+    float pool = smoothstep(0.6, 0.72, noise(p * 0.8 + 21.0) + 0.12 * (noise(p * 5.0) - 0.5)) * bare * weathered.x * (1.0 - snow);
+    vec2 s = rings(p, flow, far) * pool;
+    vec3 flat_ = normalize(mix(n, vec3(-s.x, 1.0, -s.y), pool)), r = reflect(d, flat_);
+    float edge = 0.03 + 0.97 * power(1.0 - max(dot(flat_, -d), 0.0), 5.0);
+    vec3 above = mix(vec3(0.2, 0.26, 0.15), vec3(0.62, 0.74, 0.6), smoothstep(0.05, 0.6, abs(r.y)) * (0.5 + 0.5 * noise(r.xz * 9.0 + p * 0.6))) * mix(skyLow, skyHigh, 0.5);
+    lit = mix(lit, lit * 0.45, pool) + above * edge * mix(0.15 * weathered.x * bare, 1.0, pool);
+  }
   result = vec4(shown(hazy(lit, way)), 1.0);
 }`,a3=`${m4}
 in vec4 shade;
@@ -5403,6 +5473,8 @@ void main() {
   w /= w.x + w.y + w.z;
   vec3 photo = texture(moss, place.zy * 0.9).rgb * w.x + texture(moss, place.xz * 0.9).rgb * w.y + texture(moss, place.xy * 0.9).rgb * w.z;
   vec3 color = mix(linear(photo) * 0.8, vec3(0.085, 0.13, 0.03) * (0.4 + 1.6 * photo.g), smoothstep(0.1, 0.75, n.y + 0.5 * (noise(place.xz * 5.0) - 0.5)) * 0.85);
+  color *= 1.0 - 0.35 * weathered.x;
+  color = mix(color, vec3(0.74, 0.78, 0.82), snowOn(smoothstep(0.2, 0.85, n.y), 0.6 * noise(place.xz * 4.0)));
   n = rough(n, place, photo.g, 0.05);
   vec3 lit = color * (SUN_LIGHT * max(dot(n, SUN), 0.0) * sunAt(place, 0.0) * shaded(place.xz) + around(n) * open);
   result = vec4(shown(hazy(lit, way)), 1.0);
@@ -5412,7 +5484,8 @@ void main() {
   vec3 d = normalize(way);
   float s = max(dot(d, SUN), 0.0);
   vec3 color = mix(vec3(0.62, 0.72, 0.5), vec3(0.8, 0.98, 1.05) * 1.25, smoothstep(0.05, 0.7, d.y)) * mix(skyLow, skyHigh, smoothstep(0.0, 0.7, d.y));
-  color += SUN_LIGHT * (0.22 * power(s, 6.0) + 1.6 * power(s, 90.0)) * (0.85 + 0.3 * level);
+  color = mix(color, vec3(0.36, 0.4, 0.38) * skyLow, 0.9 * overcast);
+  color += (1.0 - overcast) * SUN_LIGHT * (0.22 * power(s, 6.0) + 1.6 * power(s, 90.0)) * (0.85 + 0.3 * level);
   result = vec4(shown(hazy(color, d * 60.0)), 1.0);
 }`,c3=`${m4}${h4}
 in vec3 way;
@@ -5426,7 +5499,7 @@ void main() {
     sum += textureLod(spots, entry(p), 3.6).r * exp(-t * 0.05) * smoothstep(14.0, 7.0, p.y);
   }
   float s = max(dot(d, SUN), 0.0);
-  vec3 light = SUN_LIGHT * tint * skyLow * sum * end / float(STEPS) * (0.05 + 0.95 * s * s * s) * 0.012 * (0.6 + 0.8 * level);
+  vec3 light = SUN_LIGHT * tint * skyLow * sum * end / float(STEPS) * (0.05 + 0.95 * s * s * s) * 0.012 * (0.6 + 0.8 * level) * (1.0 - overcast);
   result = vec4(1.0 - exp(-light), 1.0);
 }`,l3=e=>{let t=Math.sin(e*127.1+11.7)*43758.5453;return t-Math.floor(t)};function u3(e,t=2){let n=new DataView(e),r=n.getUint32(0,!0)*t,i=[],a=8+r*8;for(let t=0;t<r;t++){let r=n.getUint32(8+t*8,!0),o=n.getUint32(12+t*8,!0),s=new ua;s.setAttribute(`position`,new di(new Int16Array(e,a,r*4),4,!0)),s.setAttribute(`normal`,new di(new Int8Array(e,a+r*8,r*4),4,!0)),s.setAttribute(`shade`,new di(new Uint8Array(e,a+r*12,r*4),4,!0)),s.setIndex(new di(new Uint16Array(e,a+r*16,o*3),1)),a+=r*16+Math.ceil(o*6/4)*4,i.push(s)}return{size:n.getFloat32(4,!0),shapes:i}}function d3(e,t,n){let r=new Float32Array(e.length);for(let i=0;i<e.length;i+=8)r.set([e[i]/65535*t,(e[i+1]/65535-.5)*t,e[i+2]/65535*10-1,e[i+3]/n,e[i+4]/65535*2*Math.PI,e[i+5]/65535,e[i+6],0],i);return r}var f3=class{geometry=new su;spot;turn;count=0;constructor(e,t){this.geometry.index=e.index;for(let[t,n]of Object.entries(e.attributes))this.geometry.setAttribute(t,n);let n=()=>new cs(new Float32Array(Math.max(1,t)*4),4).setUsage(35048);this.spot=n(),this.turn=n(),this.geometry.setAttribute(`spot`,this.spot),this.geometry.setAttribute(`turn`,this.turn)}clear(){this.count=0}put(e,t,n,r,i,a,o=0){this.spot.setXYZW(this.count,e,t,-n,r),this.turn.setXYZW(this.count++,i,a,o,0)}finish(){this.geometry.instanceCount=this.count;for(let e of[this.spot,this.turn])e.clearUpdateRanges(),e.addUpdateRange(0,this.count*4),e.needsUpdate=!0}};function p3(e,t,n,r,{along:i,x:a,yaw:o},s){let c=i-3;for(let l=0;l<e.length;l+=8){let u=c+((e[l]-c)%t+t)%t,d=u-i,f=e[l+1]-a;if(d>n)continue;let p=Math.hypot(d,f),m=e[l+3]*r;p>n||p>3+m&&Math.abs(Math.atan2(f,d)-o)>.98+m/p||s(l,u,p)}}function m3(e,t){let n=[],r=[];for(let r=0;r<=t;r++)for(let i=0;i<=e;i++)n.push(i/e,r/t,0);for(let n=0;n<t;n++)for(let t=0;t<e;t++){let i=n*(e+1)+t;r.push(i,i+1,i+e+1,i+1,i+e+2,i+e+1)}return g3(n,r)}function h3(e){let t=[],n=[];for(let r=0;r<e;r++){for(let e of[0,.5,1])t.push(-1,e,r,1,e,r);for(let e of[r*6,r*6+2])n.push(e,e+1,e+2,e+1,e+3,e+2)}return g3(t,n)}function g3(e,t){let n=new ua;return n.setAttribute(`position`,new di(new Float32Array(e),3)),n.setIndex(t),n}var _3=class{long;places;near;far;crowns;bushes;stones;constructor(e,t,n,r){this.long=n,this.places=d3(t,n,3e3);let i=0;for(let e=6;e<this.places.length;e+=8)this.places[e]===0&&i++;let{size:a,shapes:o}=u3(e);this.near=new f3(m3(14,26),i),this.far=new f3(m3(6,12),i),this.crowns=new f3(h3(p4.bamboo),i),this.bushes=new f3(h3(p4.bush),this.places.length/8),this.stones=o.map(e=>new f3(e,64));for(let e of[this.near,this.far])r(e.geometry,_4,e3,1);for(let e of this.stones)r(e.geometry,`#define SCALE ${a.toFixed(5)}
 ${a3}`,o3,1);let s={alphaToCoverage:!0};r(this.bushes.geometry,`#define TWIG_COUNT ${p4.bush}.0
@@ -5456,7 +5529,7 @@ float shooting(vec3 d) {
 }
 void main() {
   vec3 d = normalize(way);
-  vec3 color = skyAt(d, 0.0) * (0.85 + 0.3 * level) + vec3(0.85, 0.92, 1.0) * shooting(d) * 0.8;
+  vec3 color = skyAt(d, 0.0) * (0.85 + 0.3 * level) + vec3(0.85, 0.92, 1.0) * shooting(d) * 0.8 * skyOpen(d);
   result = vec4(shown(foggy(color, d, 2500.0)), 1.0);
 }`,f6=`${ry}
 // The place in the photo, the brightness and the color, from cold to warm.
@@ -5472,6 +5545,7 @@ void main() {
   // The air makes the stars twinkle, most of all near the horizon.
   float twinkle = 1.0 - (0.12 + 0.3 * exp(-d.y * 5.0)) * (0.5 + 0.5 * sin(flow * (1.3 + 2.4 * own) + own * 60.0));
   float bright = (0.07 + 0.55 * star.z + 2.6 * star.z * star.z * star.z) * twinkle * smoothstep(0.0, 0.2, d.y) * (0.9 + 0.2 * level);
+  bright *= skyOpen(d);
   bright *= 1.0 - fogAmount(eye, d, 2500.0);
   // A star is a point. A bright star has a small soft glow.
   float wide = 0.0009 + 0.0036 * star.z * star.z, least = pixel * 1.25;
@@ -5480,7 +5554,7 @@ void main() {
   corner = position.xy * 2.0;
   light = mix(vec3(0.68, 0.82, 1.0), vec3(1.0, 0.8, 0.58), smoothstep(0.2, 0.75, star.w)) * bright * min(tint * 1.2, 1.2);
   gl_Position = p.w <= 0.0 || bright <= 0.004 ? vec4(2.0, 2.0, 2.0, 1.0) : vec4(p.xy + corner * wide * 2.6 * vec2(projectionMatrix[0][0] / projectionMatrix[1][1], 1.0) * p.w, p.w, p.w);
-}`,p6=[[9.89,19.22],[9.1,14.8],[9.4,15],[7.6,8.9],[6,7.9],[6,6],[6.78,4.62],[7.46,3.46]].map(([e,t])=>new G(e,t,.012,0)),m6=[[2.2,.8],[2.2,.8],[2.2,.8],[2.2,.8],[3.4,1.4],[3.6,1.5],[3.6,1.5],[1,1]].map(([e,t])=>new G(e,t,.09,0)),h6=1024,g6=1.35,_6={size:4.4,back:.5,side:.2},eb=[-.6218,.6141,-.4858],tb={valley:{sun:eb,height:2.3,files:[r0,n0,ey,p0],long:640,low:-2,range:90,bends:[19,5],detail:[64,32,16],middle:384,far:900,mist:1,sunny:1,land:uy,photos:{}},peaks:{sun:eb,height:2.3,files:[c0,s0,u0,l0],long:1536,low:-3,range:509,bends:[34,9],detail:[72,36,18],middle:900,far:2600,mist:.3,sunny:.614,land:dy,photos:{rock:d0,scree:f0}},starLake:{sun:eb,height:2.3,sky:c6,stars:l6,light:[.055,.075,.12],calm:[.45,.3],files:[o6,a6,u6,s6],long:1536,low:-3,range:428,bends:[34,9],detail:[72,36,18],middle:900,far:2600,mist:.3,sunny:.614,land:dy,photos:{rock:d0,scree:f0}},openSea:{files:null,sky:g0,sun:[-.2359,.2224,-.946],height:3.1,long:2400,low:0,range:1,bends:[60,12],detail:[2,2,2],middle:1,far:9e3,mist:.12,sunny:1,land:``,photos:{}},cloudSea:{files:null,sky:tv,sun:[-.3859,.3159,-.8668],height:3.6,long:1024,low:0,range:1,bends:[34,9],detail:[2,2,2],middle:1,far:3e3,mist:.5,sunny:1,land:``,photos:{}},grove:{files:null,sky:h0,sun:[-.4,.7071,-.5831],height:1.6,long:256,low:-1,range:10,bends:[9,3],detail:[48,24,12],near:14,middle:64,far:160,mist:1,misty:[.95,1.02,.74],sunny:1,land:i3,photos:{light:nv,litter:av,trail:sv,moss:ov,leaves:iv,spots:uv,sky:h0}},reef:{files:null,sun:[-.3015,.8744,-.3799],height:1.9,long:320,low:-1,range:10,bends:[9,3],detail:[64,32,16],near:12,middle:62,far:130,mist:1,sunny:1,land:m2,photos:{light:fv,sand:gv,crust:dv,pattern:mv}}},nb=(e,t,n,{trip:r,lift:i})=>{let a=40+r,o=ab(t,a),s=e.riseOf(n),c=.035-.05*i+e.gazeOf(n)-.012*Math.max(0,s);return{along:a,x:o,yaw:Math.atan2(ab(t,a+16)-o,16),tilt:c,height:t.height+1.5*i+s,horizon:-Math.tan(c)*g6}},rb={lagoon:[1,1,1],dusk:[1.04,.72,.66],forest:[.95,1.05,.82],night:[.12,.18,.34],ocean:[.74,.95,1.05],ember:[1.15,.72,.42],coral:[1.12,.8,.76],cosmos:[.42,.3,.66],paper:[1.22,1.24,1.28]},ib=(e,t,n)=>{if(t.image===`starLake`){let e=rb[t.palette]??rb.lagoon,n=Math.max(...e);return[...e.map(e=>.45+.55*e/n),1,1,1,1,1,1]}let r=e.hourOf(t,n);return r===null?[...rb[t.palette]??rb.lagoon,1,1,1,1,1,1]:e.realLightAt(r)},ab=({long:e,bends:t},n)=>{let r=2*Math.PI*n/e;return t[0]*Math.sin(2*r)+t[1]*Math.sin(5*r+1)};async function ob(e){let t=await fetch(e);if(!t.ok)throw Error(`The file ${e} is not available.`);return t}const sb=async e=>new Uint16Array(await(await ob(e)).arrayBuffer()),cb=async e=>createImageBitmap(await(await ob(e)).blob(),{colorSpaceConversion:`none`,premultiplyAlpha:`none`});function lb(e,t){let n=new Uint16Array(t.length);for(let r=0;r<t.length;r++)n[r]=_u.toHalfFloat(t[r]/65535*e.range+e.low);let r=new ss(n,h6,h6,d,s);return r.minFilter=r.magFilter=ll,r.wrapT=1e3,r.needsUpdate=!0,r}function ub(e,t,n=8){let r=new ue(e);return r.colorSpace=``,r.flipY=!1,r.wrapS=r.wrapT=t?1e3:ro,r.minFilter=ul,r.magFilter=ll,r.generateMipmaps=!0,r.anisotropy=n,r.needsUpdate=!0,r}function db(e,t,n){let r=e.height/n,i=t*n*4,a=new Uint8Array(i*ny.count*r),o=new OffscreenCanvas(e.width,n).getContext(`2d`,{willReadFrequently:!0});for(let s=0;s<r;s++){o.clearRect(0,0,e.width,n),o.drawImage(e,0,-s*n);let r=new Uint32Array(o.getImageData(0,0,e.width,n).data.buffer);for(let o=0;o<ny.count;o++){let c=new Uint32Array(a.buffer,(s*ny.count+o)*i,t*n);for(let i=0;i<n;i++)c.set(r.subarray((n-1-i)*e.width+o*t,(n-1-i)*e.width+(o+1)*t),i*t)}}for(let e=0;e<a.length;e+=4){let t=a[e+3]/255;a[e]*=t,a[e+1]*=t,a[e+2]*=t}let s=new pe(a,t,n,ny.count*r);return s.minFilter=ul,s.magFilter=ll,s.generateMipmaps=!0,s.anisotropy=4,s.needsUpdate=!0,s}function fb(e){let t=new su;return t.index=e.index,t.setAttribute(`position`,e.getAttribute(`position`)),t}var pb=class{gl;tools;release;renderer;camera=new au(2*Math.atan(1/g6)*180/Math.PI,16/9,.4,900);values={};places=/* @__PURE__ */ new Map;target;mirrored;mirrorTarget=null;shared=/* @__PURE__ */ new Map;constructor(e,t,n){this.gl=e,this.tools=t,this.release=n,e.pixelStorei(e.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!1),this.renderer=new t0({canvas:e.canvas,context:e}),this.renderer.autoClear=!1;let r={type:void 0,depthBuffer:!0,generateMipmaps:!0,minFilter:ul,magFilter:ll,colorSpace:``};this.target=new fe(16,9,{...r,type:1009,samples:4}),this.mirrored=new fe(16,9,{...r,type:1009,samples:4}),Object.assign(this.values,{grains:{value:function(e){let t=new ss(e.grainsOf(256),256,256,d);return t.wrapS=t.wrapT=1e3,t.minFilter=t.magFilter=ll,t.unpackAlignment=1,t.needsUpdate=!0,t}(this.tools)},mirrored:{value:null},eye:{value:new L},mirror:{value:1},flow:{value:0},tide:{value:0},level:{value:0},energy:{value:0},tint:{value:new Z(1,1,1)},shadow:{value:new G},shine:{value:0},waveSize:{value:1},skyLow:{value:new L(1,1,1)},skyHigh:{value:new L(1,1,1)},fog:{value:new G},wind:{value:new I},fogCells:{value:new ec},fogCamera:{value:new z},fogUnit:{value:new L(1,0,1)}})}async loadShared(){let e=await Promise.all([a0,i0,o0,h0,ty,m0].map(cb)),[t,n,r,i,a,o]=e,s={sky:{value:ub(i,!1)},grass:{value:ub(t,!0)},litter:{value:ub(n,!0)},pebbles:{value:ub(r,!0)}};Object.assign(this.values,s);let c=db(a,256,512),l=db(o,256,128);return this.keep([c,l,...Object.values(s).map(e=>e.value)],e),{trees:c,plants:l}}keep(e,t){this.begin();for(let t of e)t instanceof ue&&this.renderer.initTexture(t);for(let e of t)e.close();this.release()}has(e){return this.places.has(e)}async add(e){let t=tb[e];if(e===`openSea`)return this.addSea(e,t);if(e===`reef`)return this.addReef(e,t);if(e===`cloudSea`)return this.addClouds(e,t);if(e===`grove`)return this.addGrove(e,t);let n=await this.tools.once(this.shared,`river`,()=>this.loadShared()),[r,i,a,o]=t.files,s=Object.keys(t.photos),c=t.stars?await Promise.all([cb(t.sky),sb(t.stars)]):null,[l,u,d,f,...p]=await Promise.all([sb(r),sb(a),sb(o),cb(i),...s.map(e=>cb(t.photos[e]))]),m=lb(t,l),h=ub(f,!0);h.wrapS=ro;let g={...this.values,heights:{value:m},light:{value:h},...Object.fromEntries(s.map((e,t)=>[e,{value:ub(p[t],!0,2)}]))};c&&(g.sky={value:ub(c[0],!1)});let{scene:_,add:v}=this.sceneOf(t,g),y=this.addLand(t,v,cy),b=new nc(1,1).translate(0,.5,0),x=(e,n,r,i,a)=>{let o=new Float32Array(e.length);for(let n=0;n<e.length;n+=4)o.set([e[n]/65535*t.long,(e[n+1]/65535-.5)*t.long,e[n+2],e[n+3]/1e3],n);let s=fb(b);s.setAttribute(`plant`,new cs(o,4)),s.instanceCount=e.length/4;let c={photos:{value:n},sizes:{value:r},...Object.fromEntries(Object.entries(i).map(([e,t])=>[e,{value:t}]))};return v(s,fy,py,a,c,{alphaToCoverage:!0})};x(d,n.plants,m6,{reach:165,sway:.09,gain:.45,ownShade:1},1);let S=c?p6.map(e=>new G(e.x,e.y,.2,0)):p6;x(u,n.trees,S,{reach:0,sway:.008,gain:.45,ownShade:0},2);let C=v(new nc(t.long*2.2,t.long*2.2).rotateX(-Math.PI/2),my,hy,4),w=c?this.addNight(c[1],v):null;c||v(new tc(2,2,2),oy,sy,5,{},{depthWrite:!1}),this.keep(Object.values(g).map(e=>e.value),[f,...p,...c?[c[0]]:[]]),this.places.set(e,{world:t,scene:_,heights:m,water:C,update:w,pieces:y})}addNight(e,t){let n={value:0},r={value:0};t(new tc(2,2,2),oy,d6,5,{yaw:n},{depthWrite:!1});let i=fb(new nc(1,1));i.setAttribute(`star`,new cs(e,4,!0));let a=e.length/4;return t(i,f6,`precision highp float;
+}`,p6=[[9.89,19.22],[9.1,14.8],[9.4,15],[7.6,8.9],[6,7.9],[6,6],[6.78,4.62],[7.46,3.46]].map(([e,t])=>new G(e,t,.012,0)),m6=[[2.2,.8],[2.2,.8],[2.2,.8],[2.2,.8],[3.4,1.4],[3.6,1.5],[3.6,1.5],[1,1]].map(([e,t])=>new G(e,t,.09,0)),h6=1024,g6=1.35,_6={size:4.4,back:.5,side:.2},eb=[-.6218,.6141,-.4858],tb={valley:{sun:eb,height:2.3,files:[r0,n0,ey,p0],long:640,low:-2,range:90,bends:[19,5],detail:[64,32,16],middle:384,far:900,mist:1,sunny:1,land:uy,photos:{}},peaks:{sun:eb,height:2.3,files:[c0,s0,u0,l0],long:1536,low:-3,range:509,bends:[34,9],detail:[72,36,18],middle:900,far:2600,mist:.3,sunny:.614,land:dy,photos:{rock:d0,scree:f0}},starLake:{sun:eb,height:2.3,sky:c6,stars:l6,light:[.055,.075,.12],calm:[.45,.3],files:[o6,a6,u6,s6],long:1536,low:-3,range:428,bends:[34,9],detail:[72,36,18],middle:900,far:2600,mist:.3,sunny:.614,land:dy,photos:{rock:d0,scree:f0}},openSea:{files:null,sky:g0,sun:[-.2359,.2224,-.946],height:3.1,long:2400,low:0,range:1,bends:[60,12],detail:[2,2,2],middle:1,far:9e3,mist:.12,sunny:1,land:``,photos:{}},cloudSea:{files:null,sky:tv,sun:[-.3859,.3159,-.8668],height:3.6,long:1024,low:0,range:1,bends:[34,9],detail:[2,2,2],middle:1,far:3e3,mist:.5,sunny:1,land:``,photos:{}},grove:{files:null,sky:h0,sun:[-.4,.7071,-.5831],height:1.6,long:256,low:-1,range:10,bends:[9,3],detail:[48,24,12],near:14,middle:64,far:160,mist:1,misty:[.95,1.02,.74],sunny:1,land:i3,photos:{light:nv,litter:av,trail:sv,moss:ov,leaves:iv,spots:uv,sky:h0}},reef:{files:null,sun:[-.3015,.8744,-.3799],height:1.9,long:320,low:-1,range:10,bends:[9,3],detail:[64,32,16],near:12,middle:62,far:130,mist:1,sunny:1,land:m2,photos:{light:fv,sand:gv,crust:dv,pattern:mv}}},nb=(e,t,n,{trip:r,lift:i})=>{let a=40+r,o=cb(t,a),s=e.riseOf(n),c=.035-.05*i+e.gazeOf(n)-.012*Math.max(0,s);return{along:a,x:o,yaw:Math.atan2(cb(t,a+16)-o,16),tilt:c,height:t.height+1.5*i+s,horizon:-Math.tan(c)*g6}},rb=[`starLake`,`cloudSea`],ib={direct:[1.42,1.3,1.12],above:[.38,.47,.62],below:[.19,.225,.28]},ab={direct:[.1,.13,.2],above:[.045,.06,.1],below:[.025,.032,.05]},ob={lagoon:[1,1,1],dusk:[1.04,.72,.66],forest:[.95,1.05,.82],night:[.12,.18,.34],ocean:[.74,.95,1.05],ember:[1.15,.72,.42],coral:[1.12,.8,.76],cosmos:[.42,.3,.66],paper:[1.22,1.24,1.28]},sb=(e,t,n)=>{if(t.image===`starLake`){let e=ob[t.palette]??ob.lagoon,n=Math.max(...e);return[...e.map(e=>.45+.55*e/n),1,1,1,1,1,1]}let r=e.hourOf(t,n);return r===null?[...ob[t.palette]??ob.lagoon,1,1,1,1,1,1]:e.realLightAt(r)},cb=({long:e,bends:t},n)=>{let r=2*Math.PI*n/e;return t[0]*Math.sin(2*r)+t[1]*Math.sin(5*r+1)},lb=({sky:e})=>({photo:e.value,value:e});async function ub(e){let t=await fetch(e);if(!t.ok)throw Error(`The file ${e} is not available.`);return t}const db=async e=>new Uint16Array(await(await ub(e)).arrayBuffer()),fb=async e=>createImageBitmap(await(await ub(e)).blob(),{colorSpaceConversion:`none`,premultiplyAlpha:`none`});function pb(e,t){let n=new Uint16Array(t.length);for(let r=0;r<t.length;r++)n[r]=_u.toHalfFloat(t[r]/65535*e.range+e.low);let r=new ss(n,h6,h6,d,s);return r.minFilter=r.magFilter=ll,r.wrapT=1e3,r.needsUpdate=!0,r}function mb(e,t,n=8){let r=new ue(e);return r.colorSpace=``,r.flipY=!1,r.wrapS=r.wrapT=t?1e3:ro,r.minFilter=ul,r.magFilter=ll,r.generateMipmaps=!0,r.anisotropy=n,r.needsUpdate=!0,r}function hb(e,t,n){let r=e.height/n,i=t*n*4,a=new Uint8Array(i*ny.count*r),o=new OffscreenCanvas(e.width,n).getContext(`2d`,{willReadFrequently:!0});for(let s=0;s<r;s++){o.clearRect(0,0,e.width,n),o.drawImage(e,0,-s*n);let r=new Uint32Array(o.getImageData(0,0,e.width,n).data.buffer);for(let o=0;o<ny.count;o++){let c=new Uint32Array(a.buffer,(s*ny.count+o)*i,t*n);for(let i=0;i<n;i++)c.set(r.subarray((n-1-i)*e.width+o*t,(n-1-i)*e.width+(o+1)*t),i*t)}}for(let e=0;e<a.length;e+=4){let t=a[e+3]/255;a[e]*=t,a[e+1]*=t,a[e+2]*=t}let s=new pe(a,t,n,ny.count*r);return s.minFilter=ul,s.magFilter=ll,s.generateMipmaps=!0,s.anisotropy=4,s.needsUpdate=!0,s}function gb(e){let t=new su;return t.index=e.index,t.setAttribute(`position`,e.getAttribute(`position`)),t}var _b=class{gl;tools;release;renderer;camera=new au(2*Math.atan(1/g6)*180/Math.PI,16/9,.4,900);values={};places=/* @__PURE__ */ new Map;target;open=new ss(new Uint8Array([255,255,255,255]),1,1);dome=new ec;domeShade=new ec;mirrored;mirrorTarget=null;shared=/* @__PURE__ */ new Map;constructor(e,t,n){this.gl=e,this.tools=t,this.release=n,e.pixelStorei(e.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!1),this.open.needsUpdate=!0,this.renderer=new t0({canvas:e.canvas,context:e}),this.renderer.autoClear=!1;let r={type:void 0,depthBuffer:!0,generateMipmaps:!0,minFilter:ul,magFilter:ll,colorSpace:``};this.target=new fe(16,9,{...r,type:1009,samples:4}),this.mirrored=new fe(16,9,{...r,type:1009,samples:4}),Object.assign(this.values,{grains:{value:function(e){let t=new ss(e.grainsOf(256),256,256,d);return t.wrapS=t.wrapT=1e3,t.minFilter=t.magFilter=ll,t.unpackAlignment=1,t.needsUpdate=!0,t}(this.tools)},mirrored:{value:null},eye:{value:new L},mirror:{value:1},flow:{value:0},tide:{value:0},level:{value:0},energy:{value:0},tint:{value:new Z(1,1,1)},shadow:{value:new G},shine:{value:0},waveSize:{value:1},skyLow:{value:new L(1,1,1)},skyHigh:{value:new L(1,1,1)},fog:{value:new G},wind:{value:new I},fogCells:{value:new ec},fogCamera:{value:new z},fogUnit:{value:new L(1,0,1)},cloudShade:{value:this.open},cloudMap:{value:new G},weathered:{value:new G},bow:{value:new G},overcast:{value:0}})}async loadShared(){let e=await Promise.all([a0,i0,o0,h0,ty,m0].map(fb)),[t,n,r,i,a,o]=e,s={sky:{value:mb(i,!1)},grass:{value:mb(t,!0)},litter:{value:mb(n,!0)},pebbles:{value:mb(r,!0)}};Object.assign(this.values,s);let c=hb(a,256,512),l=hb(o,256,128);return this.keep([c,l,...Object.values(s).map(e=>e.value)],e),{trees:c,plants:l}}keep(e,t){this.begin();for(let t of e)t instanceof ue&&this.renderer.initTexture(t);for(let e of t)e.close();this.release()}has(e){return this.places.has(e)}async add(e){let t=tb[e];if(e===`openSea`)return this.addSea(e,t);if(e===`reef`)return this.addReef(e,t);if(e===`cloudSea`)return this.addClouds(e,t);if(e===`grove`)return this.addGrove(e,t);let n=await this.tools.once(this.shared,`river`,()=>this.loadShared()),[r,i,a,o]=t.files,s=Object.keys(t.photos),c=t.stars?await Promise.all([fb(t.sky),db(t.stars)]):null,[l,u,d,f,...p]=await Promise.all([db(r),db(a),db(o),fb(i),...s.map(e=>fb(t.photos[e]))]),m=pb(t,l),h=mb(f,!0);h.wrapS=ro;let g={...this.values,heights:{value:m},light:{value:h},...Object.fromEntries(s.map((e,t)=>[e,{value:mb(p[t],!0,2)}]))};c&&(g.sky={value:mb(c[0],!1)});let{scene:_,add:v}=this.sceneOf(t,g),y=this.addLand(t,v,cy),b=new nc(1,1).translate(0,.5,0),x=(e,n,r,i,a)=>{let o=new Float32Array(e.length);for(let n=0;n<e.length;n+=4)o.set([e[n]/65535*t.long,(e[n+1]/65535-.5)*t.long,e[n+2],e[n+3]/1e3],n);let s=gb(b);s.setAttribute(`plant`,new cs(o,4)),s.instanceCount=e.length/4;let c={photos:{value:n},sizes:{value:r},...Object.fromEntries(Object.entries(i).map(([e,t])=>[e,{value:t}]))};return v(s,fy,py,a,c,{alphaToCoverage:!0})};x(d,n.plants,m6,{reach:165,sway:.09,gain:.45,ownShade:1},1);let S=c?p6.map(e=>new G(e.x,e.y,.2,0)):p6;x(u,n.trees,S,{reach:0,sway:.008,gain:.45,ownShade:0},2);let C=v(new nc(t.long*2.2,t.long*2.2).rotateX(-Math.PI/2),my,hy,4),w=c?this.addNight(c[1],v):null;c||v(new tc(2,2,2),oy,sy,5,{},{depthWrite:!1}),this.keep(Object.values(g).map(e=>e.value),[f,...p,...c?[c[0]]:[]]),this.places.set(e,{world:t,scene:_,heights:m,sky:lb(g),water:C,update:w,pieces:y})}addNight(e,t){let n={value:0},r={value:0};t(new tc(2,2,2),oy,d6,5,{yaw:n},{depthWrite:!1});let i=gb(new nc(1,1));i.setAttribute(`star`,new cs(e,4,!0));let a=e.length/4;return t(i,f6,`precision highp float;
 in vec2 corner;
 in vec3 light;
 layout(location = 0) out vec4 result;
@@ -5488,5 +5562,5 @@ void main() {
   float r = dot(corner, corner);
   if (r > 1.0) discard;
   result = vec4(light * (exp(-r * 9.0) + 0.1 * (1.0 - r) * (1.0 - r)), 0.0);
-}`,6,{pixel:r},{depthWrite:!1,blending:5,blendSrc:201,blendDst:201}),e=>{n.value=e.yaw,r.value=2/this.target.height,i.instanceCount=Math.min(a,Math.round(a*.5*e.look.count))}}addLand(e,t,n,r={}){return e.detail.map(i=>{let a=fb(function(e){let t=e+3,n=new Float32Array(t*t*3),r=[];for(let i=0;i<t;i++)for(let a=0;a<t;a++){let o=i===0||a===0||i===t-1||a===t-1,s=t=>Math.min(e,Math.max(0,t-1))/e;if(n.set([s(a),+!!o,s(i)],(i*t+a)*3),i<t-1&&a<t-1){let e=i*t+a;r.push(e,e+1,e+t,e+1,e+t+1,e+t)}}let i=new ua;return i.setAttribute(`position`,new di(n,3)),i.setIndex(r),i}(i)),o=new cs(/* @__PURE__ */ new Float32Array(400),4);return a.setAttribute(`piece`,o),t(a,n,e.land,3,{...r,parts:{value:i}}),{places:o,geometry:a}})}async addGrove(e,t){let n=Object.keys(t.photos),[r,i,a,...o]=await Promise.all([sb(rv),sb(cv),ob(lv).then(e=>e.arrayBuffer()),...n.map(e=>cb(t.photos[e]))]),s=Object.fromEntries(n.map((e,t)=>[e,{value:ub(o[t],e!==`sky`&&e!==`leaves`,e===`leaves`?2:6)}]));s.light.value.wrapS=ro;let c=lb(t,r),{scene:l,add:u}=this.sceneOf(t,{...this.values,heights:{value:c},...s}),d=new _3(a,i,t.long,u),f=this.addLand(t,u,cy);u(new tc(2,2,2),oy,s3,5,{},{depthWrite:!1});let p=this.sceneOf(t,{...this.values,spots:s.spots}),m=new s4(this.renderer,c3,p.scene,p.add,u);this.keep([c,...Object.values(s).map(e=>e.value)],o),this.places.set(e,{world:t,scene:l,heights:c,water:null,pieces:f,update:e=>{d.update(e),m.update(this.camera,this.target.width,this.target.height)}})}async addReef(e,t){let n=Object.keys(t.photos),[r,i,a,...o]=await Promise.all([sb(pv),sb(hv),ob(_v).then(e=>e.arrayBuffer()),...n.map(e=>cb(t.photos[e]))]),s=Object.fromEntries(n.map((e,t)=>[e,{value:ub(o[t],!0,e===`sand`?8:4)}]));s.light.value.wrapS=ro;let c=lb(t,r);this.begin();let{scene:l,add:u,defines:d,withFog:f}=this.sceneOf(t,{...this.values,heights:{value:c},...s}),p=this.sceneOf(t,this.values),m=new r6(this.renderer,this.values,d,f),h=new a2(this.renderer,128),g=t.long/h6,_=(e,n)=>{let i=Math.min(1023,Math.max(0,Math.round((e+t.long/2)/g))),a=Math.round((n%t.long+t.long)%t.long/g)%h6;return r[a*h6+i]/65535*t.range+t.low},v={ripples:{value:m.texture}},y=new i6(a,i,t.long,e=>ab(t,e),_,u,v),b={...v,...h.values,glints:y.glints},x=this.addLand(t,u,p2,b);u(new tc(2,2,2),oy,n4,5,b,{depthWrite:!1});let S=new s4(this.renderer,a4,p.scene,p.add,u,b);this.keep([c,...Object.values(s).map(e=>e.value)],o),this.places.set(e,{world:t,scene:l,water:null,pieces:x,update:e=>{m.update(),h.update(e.state.tide*.8),y.update(e),S.update(this.camera,this.target.width,this.target.height)}})}sceneOf(e,t){let n=e=>e.toFixed(4),r=e=>`vec${e.length}(${e.map(n).join(`, `)})`,i={LONG:n(e.long),BENDS:r(e.bends),MIST:n(e.mist),MIST_TINT:r(e.misty??[1,1,1]),SUNNY:n(e.sunny),SUN_PLACE:r(e.sun),LAND_LIGHT:r(e.light??[1,1,1]),CALM_WATER:r(e.calm??[1,0])},a=new pn,o=e=>e.replace(`//FOG
-`,this.tools.FOG);return{scene:a,add:(e,n,r,s,c={},l={})=>{let u=new uc({glslVersion:v,vertexShader:o(n),fragmentShader:o(r),side:2,blending:0,defines:i,...l});u.uniforms={...t,...c};let d=new as(e,u);return d.frustumCulled=!1,d.renderOrder=s,a.add(d),d},defines:i,withFog:o}}async addSea(e,t){let n=await cb(t.sky),r=ub(n,!1);this.begin();let i=new a2(this.renderer),a={value:0},{scene:o,add:s}=this.sceneOf(t,{...this.values,sky:{value:r}}),c=s(function(){let{columns:e,rows:t}=o2,n=new Float32Array(e*t*3),r=[];for(let i=0;i<t;i++)for(let a=0;a<e;a++)if(n.set([a/(e-1),0,i/(t-1)],(i*e+a)*3),i<t-1&&a<e-1){let t=i*e+a;r.push(t,t+e,t+1,t+1,t+e,t+e+1)}let i=new ua;return i.setAttribute(`position`,new di(n,3)),i.setIndex(r),i}(),_y,e2,4,{...i.values,yaw:a});s(new tc(2,2,2),oy,sy,5,{},{depthWrite:!1}),this.keep([r],[n]),this.places.set(e,{world:t,scene:o,water:c,pieces:[],update:e=>{a.value=e.yaw,i.update(e.state.tide)}})}async addClouds(e,t){let[n,r,i]=await Promise.all([t.sky,_0,ev].map(cb)),a=ub(n,!1);this.begin();let o={...this.values,sky:{value:a}},s=this.sceneOf(t,o),c=new f4(this.renderer,r,i,s.scene,s.add),{scene:l,add:u}=this.sceneOf(t,o),d={value:new I};u(new tc(2,2,2),oy,u4,5,{drawn:c.drawn,screen:d},{depthWrite:!1}),this.keep([a,...c.textures],[n,r,i]),this.places.set(e,{world:t,scene:l,water:null,pieces:[],update:()=>{let{width:e,height:t}=this.target;d.value.set(e,t),c.update(this.camera,e,t)}})}begin(){let{gl:e}=this;e.bindVertexArray(null),e.pixelStorei(e.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!1),e.pixelStorei(e.UNPACK_FLIP_Y_WEBGL,!1),this.renderer.resetState()}arrange({world:e,pieces:t},n,r,i){let a=e.long/10,o=t.map(()=>0),s=Math.floor((r-a)/a);for(let c=0;c<10;c++)for(let l=0;l<10;l++){let u=-e.long/2+l*a,d=(s+c)*a,f=u+a/2-n,p=d+a/2-r,m=Math.hypot(f,p),h=Math.abs(Math.atan2(f,p)-i);if(m>a*1.6&&h>1.02+a/m/1.4)continue;let g=[(e.near??165)+a*.8,e.middle,1/0],_=g.findIndex(e=>m<e),v=Math.min(1,Math.max(0,1-(g[_]-m)/(a*.6)));t[_].places.setXYZW(o[_]++,u,-d,a,v)}t.forEach((e,t)=>{e.geometry.instanceCount=o[t],e.places.needsUpdate=!0})}viewOf(e,t,n){let{along:r,x:i,yaw:a,tilt:o,height:s}=nb(this.tools,this.places.get(e).world,t,n),c=ib(this.tools,t,n).slice(0,3).map(t=>Math.min(1,(e===`starLake`?.35:.95)*t));return{x:i,y:s,z:r,yaw:a,tilt:o,flow:n.flow,level:n.level,wind:t.wind,blown:n.blown,light:c,fog:this.tools.fogThere(this.tools.fogOf(t,n.level),s)}}fogViewOf(e,t,n){let{world:r,heights:i}=this.places.get(e),{along:a,x:o,yaw:s,tilt:c,height:l}=nb(this.tools,r,t,n),u=i?this.renderer.properties.get(i).__webglTexture??null:null;return{eye:[o,l,-a],sun:r.sun,yaw:s,tilt:c,ahead:-1,unit:1,ground:u,map:u?[1/r.long,-1/r.long,.5,0]:[0,0,0,0]}}spot(e,t,n,{size:r,away:i,high:a}){let{world:o}=this.places.get(e),{along:s,x:c,yaw:l,height:u,tilt:d}=nb(this.tools,o,t,n),f=ab(o,s+i)-c,p=f*Math.cos(l)-i*Math.sin(l),m=f*Math.sin(l)+i*Math.cos(l),h=a+3.32*r,g=e=>g6*Math.tan(Math.atan((e-u)/i)-d);return{shift:[g6*p/m,g(h)-.12],line:g(0),clear:1-this.tools.fogAmount(this.tools.fogOf(t,n.level),u,h,i)}}draw(e,t,n,r,i,a,o,s){let{renderer:c,camera:l,values:u}=this,d=this.places.get(e),{world:f,scene:p,water:m,update:h}=d,{along:g,x:_,yaw:v,tilt:y,height:b,horizon:x}=nb(this.tools,f,n,t);if(l.aspect=r/i,l.far=f.far,l.updateProjectionMatrix(),l.position.set(_,b,-g),l.rotation.set(y,-v,0,`YXZ`),l.updateMatrixWorld(),u.eye.value.copy(l.position),u.flow.value=t.flow,u.level.value=t.level,u.energy.value=t.energy,a){let{size:e,away:n,high:r,strength:i}=a,o=r+3.32*e,s=_6.back*o,c=_6.side*o;u.shadow.value.set(ab(f,g+n)-Math.sin(v)*s+Math.cos(v)*c,-g-n+Math.cos(v)*s+Math.sin(v)*c,_6.size*e*(.85+.3*t.level)+.12*r,i/(1+.12*r))}else u.shadow.value.set(0,0,1,0);u.shine.value=+!!o;let S=ib(this.tools,n,t);return u.tint.value.fromArray(S),u.skyLow.value.fromArray(S,3),u.skyHigh.value.fromArray(S,6),u.fog.value.set(...this.tools.fogOf(n,t.level)),s&&(u.fogCells.value.sourceTexture=s.image,u.fogCamera.value.fromArray(s.camera),u.fogUnit.value.fromArray(s.unit)),u.wind.value.set(t.blown*.045,n.wind),u.waveSize.value=n.waves,u.tide.value=t.tide,d.pieces.length&&this.arrange(d,_,g,v),(this.target.width!==r||this.target.height!==i)&&(this.target.setSize(r,i),this.mirrored.setSize(Math.ceil(r/2),Math.ceil(i/2))),this.begin(),u.mirrored.value=null,h?.({state:t,look:n,along:g,x:_,yaw:v}),m&&this.drawMirror(d,o,x,b),c.setRenderTarget(this.target),c.clear(),c.render(p,l),c.setRenderTarget(null),c.resetState(),this.textureOf(this.target)}drawMirror({scene:e,water:t},n,r,i){let{renderer:a,camera:o,values:s}=this;if(s.mirror.value=-1,t.visible=!1,a.setRenderTarget(this.mirrored),a.clear(),a.render(e,o),n){let{gl:e}=this,t=this.textureOf(this.mirrored);this.mirrorTarget??=e.createFramebuffer(),e.bindFramebuffer(e.FRAMEBUFFER,this.mirrorTarget),e.framebufferTexture2D(e.FRAMEBUFFER,e.COLOR_ATTACHMENT0,e.TEXTURE_2D,t,0),n({target:this.mirrorTarget,width:this.mirrored.width,height:this.mirrored.height,water:[1,r,1.6*g6,r-i*g6/8]}),e.bindFramebuffer(e.FRAMEBUFFER,null),e.activeTexture(e.TEXTURE0),e.bindTexture(e.TEXTURE_2D,t),e.generateMipmap(e.TEXTURE_2D),this.begin()}s.mirror.value=1,s.mirrored.value=this.mirrored.texture,t.visible=!0}textureOf(e){return this.renderer.properties.get(e.texture).__webglTexture}};export{pb as ValleyImage};
+}`,6,{pixel:r},{depthWrite:!1,blending:5,blendSrc:201,blendDst:201}),e=>{n.value=e.yaw,r.value=2/this.target.height,i.instanceCount=Math.min(a,Math.round(a*.5*e.look.count))}}addLand(e,t,n,r={}){return e.detail.map(i=>{let a=gb(function(e){let t=e+3,n=new Float32Array(t*t*3),r=[];for(let i=0;i<t;i++)for(let a=0;a<t;a++){let o=i===0||a===0||i===t-1||a===t-1,s=t=>Math.min(e,Math.max(0,t-1))/e;if(n.set([s(a),+!!o,s(i)],(i*t+a)*3),i<t-1&&a<t-1){let e=i*t+a;r.push(e,e+1,e+t,e+1,e+t+1,e+t)}}let i=new ua;return i.setAttribute(`position`,new di(n,3)),i.setIndex(r),i}(i)),o=new cs(/* @__PURE__ */ new Float32Array(400),4);return a.setAttribute(`piece`,o),t(a,n,e.land,3,{...r,parts:{value:i}}),{places:o,geometry:a}})}async addGrove(e,t){let n=Object.keys(t.photos),[r,i,a,...o]=await Promise.all([db(rv),db(cv),ub(lv).then(e=>e.arrayBuffer()),...n.map(e=>fb(t.photos[e]))]),s=Object.fromEntries(n.map((e,t)=>[e,{value:mb(o[t],e!==`sky`&&e!==`leaves`,e===`leaves`?2:6)}]));s.light.value.wrapS=ro;let c=pb(t,r),{scene:l,add:u}=this.sceneOf(t,{...this.values,heights:{value:c},...s}),d=new _3(a,i,t.long,u),f=this.addLand(t,u,cy);u(new tc(2,2,2),oy,s3,5,{},{depthWrite:!1});let p=this.sceneOf(t,{...this.values,spots:s.spots}),m=new s4(this.renderer,c3,p.scene,p.add,u);this.keep([c,...Object.values(s).map(e=>e.value)],o),this.places.set(e,{world:t,scene:l,heights:c,sky:null,water:null,pieces:f,update:e=>{d.update(e),m.update(this.camera,this.target.width,this.target.height)}})}async addReef(e,t){let n=Object.keys(t.photos),[r,i,a,...o]=await Promise.all([db(pv),db(hv),ub(_v).then(e=>e.arrayBuffer()),...n.map(e=>fb(t.photos[e]))]),s=Object.fromEntries(n.map((e,t)=>[e,{value:mb(o[t],!0,e===`sand`?8:4)}]));s.light.value.wrapS=ro;let c=pb(t,r);this.begin();let{scene:l,add:u,defines:d,withFog:f}=this.sceneOf(t,{...this.values,heights:{value:c},...s}),p=this.sceneOf(t,this.values),m=new r6(this.renderer,this.values,d,f),h=new a2(this.renderer,128),g=t.long/h6,_=(e,n)=>{let i=Math.min(1023,Math.max(0,Math.round((e+t.long/2)/g))),a=Math.round((n%t.long+t.long)%t.long/g)%h6;return r[a*h6+i]/65535*t.range+t.low},v={ripples:{value:m.texture}},y=new i6(a,i,t.long,e=>cb(t,e),_,u,v),b={...v,...h.values,glints:y.glints},x=this.addLand(t,u,p2,b);u(new tc(2,2,2),oy,n4,5,b,{depthWrite:!1});let S=new s4(this.renderer,a4,p.scene,p.add,u,b);this.keep([c,...Object.values(s).map(e=>e.value)],o),this.places.set(e,{world:t,scene:l,sky:null,water:null,pieces:x,update:e=>{m.update(),h.update(e.state.tide*.8),y.update(e),S.update(this.camera,this.target.width,this.target.height)}})}sceneOf(e,t){let n=e=>e.toFixed(4),r=e=>`vec${e.length}(${e.map(n).join(`, `)})`,i={LONG:n(e.long),BENDS:r(e.bends),MIST:n(e.mist),MIST_TINT:r(e.misty??[1,1,1]),SUNNY:n(e.sunny),SUN_PLACE:r(e.sun),LAND_LIGHT:r(e.light??[1,1,1]),CALM_WATER:r(e.calm??[1,0])},a=new pn,o=e=>e.replace(`//FOG
+`,this.tools.FOG);return{scene:a,add:(e,n,r,s,c={},l={})=>{let u=new uc({glslVersion:v,vertexShader:o(n),fragmentShader:o(r),side:2,blending:0,defines:i,...l});u.uniforms={...t,...c};let d=new as(e,u);return d.frustumCulled=!1,d.renderOrder=s,a.add(d),d},defines:i,withFog:o}}async addSea(e,t){let n=await fb(t.sky),r=mb(n,!1);this.begin();let i=new a2(this.renderer),a={value:0},o={...this.values,sky:{value:r}},{scene:s,add:c}=this.sceneOf(t,o),l=c(function(){let{columns:e,rows:t}=o2,n=new Float32Array(e*t*3),r=[];for(let i=0;i<t;i++)for(let a=0;a<e;a++)if(n.set([a/(e-1),0,i/(t-1)],(i*e+a)*3),i<t-1&&a<e-1){let t=i*e+a;r.push(t,t+e,t+1,t+1,t+e,t+e+1)}let i=new ua;return i.setAttribute(`position`,new di(n,3)),i.setIndex(r),i}(),_y,e2,4,{...i.values,yaw:a});c(new tc(2,2,2),oy,sy,5,{},{depthWrite:!1}),this.keep([r],[n]),this.places.set(e,{world:t,scene:s,sky:lb(o),water:l,pieces:[],update:e=>{a.value=e.yaw,i.update(e.state.tide)}})}async addClouds(e,t){let[n,r,i]=await Promise.all([t.sky,_0,ev].map(fb)),a=mb(n,!1);this.begin();let o={...this.values,sky:{value:a}},s=this.sceneOf(t,o),c=new f4(this.renderer,r,i,s.scene,s.add),{scene:l,add:u}=this.sceneOf(t,o),d={value:new I};u(new tc(2,2,2),oy,u4,5,{drawn:c.drawn,screen:d},{depthWrite:!1}),this.keep([a,...c.textures],[n,r,i]),this.places.set(e,{world:t,scene:l,sky:lb(o),water:null,pieces:[],update:()=>{let{width:e,height:t}=this.target;d.value.set(e,t),c.update(this.camera,e,t)}})}begin(){let{gl:e}=this;e.bindVertexArray(null),e.pixelStorei(e.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!1),e.pixelStorei(e.UNPACK_FLIP_Y_WEBGL,!1),this.renderer.resetState()}arrange({world:e,pieces:t},n,r,i){let a=e.long/10,o=t.map(()=>0),s=Math.floor((r-a)/a);for(let c=0;c<10;c++)for(let l=0;l<10;l++){let u=-e.long/2+l*a,d=(s+c)*a,f=u+a/2-n,p=d+a/2-r,m=Math.hypot(f,p),h=Math.abs(Math.atan2(f,p)-i);if(m>a*1.6&&h>1.02+a/m/1.4)continue;let g=[(e.near??165)+a*.8,e.middle,1/0],_=g.findIndex(e=>m<e),v=Math.min(1,Math.max(0,1-(g[_]-m)/(a*.6)));t[_].places.setXYZW(o[_]++,u,-d,a,v)}t.forEach((e,t)=>{e.geometry.instanceCount=o[t],e.places.needsUpdate=!0})}viewOf(e,t,n){let{along:r,x:i,yaw:a,tilt:o,height:s}=nb(this.tools,this.places.get(e).world,t,n),c=sb(this.tools,t,n).slice(0,3).map(t=>Math.min(1,(e===`starLake`?.35:.95)*t));return{x:i,y:s,z:r,yaw:a,tilt:o,flow:n.flow,level:n.level,wind:t.wind,blown:n.blownAir,light:c,fog:this.tools.fogThere(this.tools.fogOf(t,n.level),s)}}skyViewOf(e,t,n){let{world:r,sky:i}=this.places.get(e),{along:a,x:o,yaw:s,tilt:c,height:l}=nb(this.tools,r,t,n),u=rb.includes(e)&&i?this.renderer.properties.get(i.photo).__webglTexture:null,d=e===`starLake`?ab:ib;return{x:o,y:l,along:a,yaw:s,tilt:c,level:n.level,sun:r.sun,photo:u,air:null,...d}}fogViewOf(e,t,n){let{world:r,heights:i}=this.places.get(e),{along:a,x:o,yaw:s,tilt:c,height:l}=nb(this.tools,r,t,n),u=i?this.renderer.properties.get(i).__webglTexture??null:null;return{eye:[o,l,-a],sun:r.sun,yaw:s,tilt:c,ahead:-1,unit:1,ground:u,map:u?[1/r.long,-1/r.long,.5,0]:[0,0,0,0]}}spot(e,t,n,{size:r,away:i,high:a}){let{world:o}=this.places.get(e),{along:s,x:c,yaw:l,height:u,tilt:d}=nb(this.tools,o,t,n),f=cb(o,s+i)-c,p=f*Math.cos(l)-i*Math.sin(l),m=f*Math.sin(l)+i*Math.cos(l),h=a+3.32*r,g=e=>g6*Math.tan(Math.atan((e-u)/i)-d);return{shift:[g6*p/m,g(h)-.12],line:g(0),clear:1-this.tools.fogAmount(this.tools.fogOf(t,n.level),u,h,i)}}draw(e,t,n,r,i,a,o,s,c,l){let{renderer:u,camera:d,values:f}=this,p=this.places.get(e),{world:m,scene:h,water:g,update:_}=p,{along:v,x:y,yaw:b,tilt:x,height:S,horizon:C}=nb(this.tools,m,n,t);if(d.aspect=r/i,d.far=m.far,d.updateProjectionMatrix(),d.position.set(y,S,-v),d.rotation.set(x,-b,0,`YXZ`),d.updateMatrixWorld(),f.eye.value.copy(d.position),f.flow.value=t.flow,f.level.value=t.level,f.energy.value=t.energy,a){let{size:e,away:n,high:r,strength:i}=a,o=r+3.32*e,s=_6.back*o,c=_6.side*o;f.shadow.value.set(cb(m,v+n)-Math.sin(b)*s+Math.cos(b)*c,-v-n+Math.cos(b)*s+Math.sin(b)*c,_6.size*e*(.85+.3*t.level)+.12*r,i/(1+.12*r))}else f.shadow.value.set(0,0,1,0);f.shine.value=+!!o;let w=sb(this.tools,n,t);f.tint.value.fromArray(w).multiplyScalar(l),p.sky&&(p.sky.value.value=c?this.dome:p.sky.photo),c&&(this.dome.sourceTexture=c.image,this.domeShade.sourceTexture=c.shade,f.cloudMap.value.fromArray(c.map)),f.cloudShade.value=c?this.domeShade:this.open,f.skyLow.value.fromArray(w,3),f.skyHigh.value.fromArray(w,6),f.fog.value.set(...this.tools.fogOf(n,t.level)),s&&(f.fogCells.value.sourceTexture=s.image,f.fogCamera.value.fromArray(s.camera),f.fogUnit.value.fromArray(s.unit)),f.wind.value.set(t.blown*.045,n.wind);let{effect:T,bow:E,overcast:D}=this.tools.weatheredOf(n);return f.weathered.value.fromArray(T),f.bow.value.fromArray(E),f.overcast.value=D,f.waveSize.value=n.waves,f.tide.value=t.tide,p.pieces.length&&this.arrange(p,y,v,b),(this.target.width!==r||this.target.height!==i)&&(this.target.setSize(r,i),this.mirrored.setSize(Math.ceil(r/2),Math.ceil(i/2))),this.begin(),f.mirrored.value=null,_?.({state:t,look:n,along:v,x:y,yaw:b}),g&&this.drawMirror(p,o,C,S),u.setRenderTarget(this.target),u.clear(),u.render(h,d),u.setRenderTarget(null),u.resetState(),this.textureOf(this.target)}drawMirror({scene:e,water:t},n,r,i){let{renderer:a,camera:o,values:s}=this;if(s.mirror.value=-1,t.visible=!1,a.setRenderTarget(this.mirrored),a.clear(),a.render(e,o),n){let{gl:e}=this,t=this.textureOf(this.mirrored);this.mirrorTarget??=e.createFramebuffer(),e.bindFramebuffer(e.FRAMEBUFFER,this.mirrorTarget),e.framebufferTexture2D(e.FRAMEBUFFER,e.COLOR_ATTACHMENT0,e.TEXTURE_2D,t,0),n({target:this.mirrorTarget,width:this.mirrored.width,height:this.mirrored.height,water:[1,r,1.6*g6,r-i*g6/8]}),e.bindFramebuffer(e.FRAMEBUFFER,null),e.activeTexture(e.TEXTURE0),e.bindTexture(e.TEXTURE_2D,t),e.generateMipmap(e.TEXTURE_2D),this.begin()}s.mirror.value=1,s.mirrored.value=this.mirrored.texture,t.visible=!0}textureOf(e){return this.renderer.properties.get(e.texture).__webglTexture}};export{_b as ValleyImage};
