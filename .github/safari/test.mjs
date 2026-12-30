@@ -100,7 +100,7 @@ async function clickFor(selector, text, result) {
   }
   throw new Error(`No result after a click: ${text}`);
 }
-const seconds = () => run(`return document.querySelector('.time').textContent.trim().split(' ')[0].split(':').reduce((sum, x) => sum * 60 + Number(x), 0)`);
+const seconds = () => run(`return document.querySelector('.time b').textContent.trim().split(':').reduce((sum, x) => sum * 60 + Number(x), 0)`);
 const isPlaying = () => run(`return document.querySelector('.play').ariaLabel === 'Pauzeer'`);
 const message = () => run(`return document.querySelector('.message')?.textContent ?? ''`);
 async function moves(ms = 20000) {
@@ -114,10 +114,10 @@ async function background(id) {
   // Each group of backgrounds has its own pictures, so look in all groups.
   for (let i = 0; i < 24; i++) {
     const isChosen = await run(`const [id, i] = arguments; const find = (s) => [...document.querySelectorAll(s)];
-      const tab = find('.image-tabs button').find((e) => e.textContent.includes('Achtergrond'));
-      if (tab?.ariaPressed !== 'true' && tab?.ariaSelected !== 'true') tab?.click();
+      const part = find('.rail button, .fold').find((e) => e.querySelector('b')?.textContent === 'Achtergrond');
+      if (part && part.getAttribute('aria-current') !== 'true' && part.getAttribute('aria-expanded') !== 'true') part.click();
       const picture = document.querySelector('.pictures [data-image="' + id + '"]');
-      if (picture && !document.querySelector('[role=group][aria-label="Kant-en-klare combinatie"]')) {
+      if (picture && !document.querySelector('[role=group][aria-label="Combinatie"]')) {
         if (picture.ariaPressed === 'true') return true;
         picture.click();
         return false;
@@ -231,16 +231,10 @@ try {
   await send('POST', `${base}/refresh`, {});
   await run(`window.faults = []; addEventListener('error', (e) => faults.push(e.message)); addEventListener('unhandledrejection', (e) => faults.push(String(e.reason)));`);
   await wait(2000);
-  await clickFor('button', 'Kies een template', `return !!document.querySelector('dialog[open]')`);
+  await clickFor('button', 'Een template', `return !!document.querySelector('dialog[open]')`);
   await clickFor('dialog button', 'Twee golven', `return document.querySelectorAll('.block-button').length === 5`);
   check('opens a template', await until(`return document.querySelectorAll('.block-button').length === 5`, 30000));
   check(`shows its version: ${await run(`return [...document.querySelectorAll('.version, .states')].map((e) => e.textContent).join(' ').match(/v\\d+/)?.[0]`)}`, true);
-  if (isPhone) {
-    await clickFor('summary', 'Menu', `return !!document.querySelector('.menu[open] .version')`);
-    check('opens the menu', true);
-    await picture('1-menu');
-    await clickFor('summary', 'Menu', `return !document.querySelector('.menu[open]')`);
-  }
   if (isPhone) check('fits on the screen', await run('return document.documentElement.scrollWidth <= innerWidth'));
   await picture('1-template');
 
@@ -254,16 +248,16 @@ try {
 
   const files = () => { try { return readdirSync(`${homedir()}/Downloads`).map((f) => [f, statSync(`${homedir()}/Downloads/${f}`).size]); } catch { return []; } };
   await clickFor('header button', 'Genereer', `return !!document.querySelector('dialog[open]')`);
-  for (const [kind, format] of [['Alleen audio', 'MP3'], ...(hasImage ? [['Video met audio', 'HD (720p)']] : [])]) {
+  for (const [kind, format] of [['Alleen audio', 'MP3'], ...(hasImage ? [['Video met audio', 'HD']] : [])]) {
     await click('dialog button', kind);
     await click('dialog button', format);
     start = Date.now();
     // The button is not active while the app loads sounds. The dialog tells this to the user.
     if (!(await until(`return [...document.querySelectorAll('dialog[open] button')].some((b) => b.textContent.startsWith('Test 30') && !b.disabled)`, 180000))) throw new Error('The app does not complete the loading of the sounds.');
     await clickFor('dialog button', 'Test 30 seconden', `return !!document.querySelector('dialog progress')`);
-    await until(`return !!document.querySelector('dialog .success, dialog [role=alert]')`, 420000);
-    const result = await run(`return document.querySelector('dialog .success, dialog [role=alert]')?.textContent ?? document.querySelector('dialog').textContent`);
-    check(`makes ${format} in ${Math.round((Date.now() - start) / 1000)} s: ${result.slice(0, 160)}`, await run(`return !!document.querySelector('dialog .success')`));
+    await until(`return !!document.querySelector('dialog .good, dialog [role=alert]')`, 420000);
+    const result = await run(`return document.querySelector('dialog .good, dialog [role=alert]')?.textContent ?? document.querySelector('dialog').textContent`);
+    check(`makes ${format} in ${Math.round((Date.now() - start) / 1000)} s: ${result.slice(0, 160)}`, await run(`return !!document.querySelector('dialog .good')`));
     await picture(`5-${format.slice(0, 3)}`);
   }
   await wait(2000);
