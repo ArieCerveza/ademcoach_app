@@ -1,4 +1,4 @@
-# Tests each new version of the website in the real Safari of a Mac and of a simulated iPhone.
+# Tests each new version of the website in the real Safari of a Mac.
 # A public repository uses the standard Macs of GitHub for free. Never use a runner with "large" in its name.
 name: Safari
 on:
@@ -13,7 +13,7 @@ jobs:
   test:
     name: ${{ matrix.device }} on ${{ matrix.runner }}
     # On macos-26, Safari showed a white page.
-    # A Mac with an Intel chip has a short queue but no graphics card. The other Macs have one, but there is often no free Mac.
+    # A Mac with an Intel chip has a short queue but no graphics card. For the other Macs, there is often no free Mac.
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     continue-on-error: ${{ matrix.runner == 'macos-15' }}
@@ -23,7 +23,8 @@ jobs:
         include:
           - { device: mac, runner: macos-15-intel }
           - { device: mac, runner: macos-15 }
-          - { device: iphone, runner: macos-15 }
+          # The owner paused the test on a simulated iPhone. To start it again, remove the # from the next line.
+          # - { device: iphone, runner: macos-15 }
     steps:
       - uses: actions/checkout@v5
         with:
