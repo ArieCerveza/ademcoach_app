@@ -6612,7 +6612,7 @@ void put(vec2 middle, vec2 along, float wide, float soft, vec4 color) {
   half_ = long_;
   gl_Position = vec4((middle + way * c.x + vec2(-way.y, way.x) * c.y) * vec2(size.y / size.x, 1.0), 0.0, 1.0);
 }
-`;`${t4}`,`${t4}`,`${t4}`;function n4({blocks:e,project:t,duration:n}){let{look:r,varied:i}=t.settings,a=[],o=0,s=0,c=-1/0,l={id:`session`,look:r,start:0,fade:0,end:n,blockId:null,isSong:!1};e.some(e=>e.block.type===`song`)||a.push(l);for(let{block:t,start:n,end:l}of e)if(t.type===`song`){if(!t.noImage){let e=t.look??(i?pp[o%pp.length]:r),l=t.imageFade??5,u=o?Math.max((s+n)/2,c+5):-1/0;c=o?u:-5,a.push({id:t.id,look:e,start:Math.max(0,u-l/2),fade:l,end:0,blockId:t.id,isSong:!0})}o++,s=l}for(let{id:r,look:i,at:o,fade:s,blockId:c}of t.images){let t=c?e.find(e=>e.block.id===c):null;if(c&&!t)continue;let l=t?t.start+Math.min(o,t.end-t.start-5):Math.min(o,n-5);a.push({id:r,look:i,start:Math.max(0,l),fade:s,end:0,blockId:c??null,isSong:!1})}a.sort((e,t)=>e.start-t.start);let u=a.filter((e,t)=>!a[t+1]||a[t+1].start-e.start>=1);return u.length?(Object.assign(u[0],{start:0,fade:0}),u.forEach((e,t)=>{let r=u[t+1];e.fade=Math.min(e.fade,(r?.start??Math.max(n,e.start+e.fade))-e.start),t&&(u[t-1].end=e.start+e.fade),e.end=Math.max(n,e.start)}),u):[l]}const Z=`#version 300 es
+`;`${t4}`,`${t4}`,`${t4}`;function n4({blocks:e,project:t,duration:n}){let{look:r,varied:i}=t.settings,a=[],o=0,s=0,c=-1/0,l={id:`session`,look:r,start:0,fade:0,end:n,blockId:null,isSong:!1};e.some(e=>e.block.type===`song`)||a.push(l);for(let{block:t,start:n,end:l}of e)if(t.type===`song`){if(!t.noImage){let e=t.look??(i?pp[o%pp.length]:r),l=t.imageFade??5,u=o?Math.max((s+n)/2,c+5):-1/0;c=o?u:-5,a.push({id:t.id,look:e,start:Math.max(0,u-l/2),fade:l,end:0,blockId:t.id,isSong:!0})}o++,s=l}for(let{id:r,look:i,at:o,fade:s,blockId:c}of t.images){let t=c?e.find(e=>e.block.id===c):null;if(c&&!t)continue;let l=t?t.start+Math.min(o,t.end-t.start-5):Math.min(o,n-5);a.push({id:r,look:i,start:Math.max(0,l),fade:s,end:0,blockId:c??null,isSong:!1})}a.sort((e,t)=>e.start-t.start);let u=a.filter((e,t)=>!a[t+1]||a[t+1].start-e.start>=1);return u.length?(Object.assign(u[0],{start:0,fade:0}),u.forEach((e,t)=>{let r=u[t+1];e.fade=Math.min(e.fade,(r?.start??Math.max(n,e.start+e.fade))-e.start),t&&(u[t-1].end=e.start+e.fade),e.end=Math.max(n,e.start)}),u):[l]}function r4(e){let t=[],n=``;for(let{look:r,start:i,fade:a}of n4(e)){let e=JSON.stringify(r);e!==n&&t.push({start:i,fade:a,look:r}),n=e}return t}function i4(e,t,n){let r=e.filter(({start:r},i)=>{let a=e[i+1];return(i===0||r<=n)&&(!a||a.start+a.fade>=t)});return[...new Set(r.flatMap(({look:e})=>[e.image,...e.layers.map(e=>e.image)]))]}const Z=`#version 300 es
 precision highp float;
 precision highp int;
 uniform vec2 size;
@@ -6954,7 +6954,7 @@ float mirrorSeen(vec3 place) {
   float far = length(way);
   return fogBefore(eye(), way / far, far * eye().y / max(eye().y + place.y, 0.01)).y;
 }
-`,r4=`
+`,a4=`
 uniform highp sampler2D depths;
 // 1.0 if the distances of the landscape are known.
 uniform float hiding;
@@ -6977,12 +6977,12 @@ vec4 shown(vec3 light) {
   x = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
   return vec4(power(x, vec3(1.0 / 2.2)) + (hash(gl_FragCoord.xy) - 0.5) / 255.0, 1.0);
 }
-`,i4=`#version 300 es
+`,o4=`#version 300 es
 out vec2 at;
 void main() {
   at = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0);
   gl_Position = vec4(at, 0.0, 1.0);
-}`,a4=`${Q}
+}`,s4=`${Q}
 in vec2 at;
 out vec4 result;
 void main() {
@@ -7009,7 +7009,7 @@ void main() {
   }
   vec3 d = direction(at);
   result = shown(foggy(sky(d), d, 300.0));
-}`,o4=`${Z}
+}`,c4=`${Z}
 out vec3 place;
 out vec3 normal;
 out float shade;
@@ -7040,7 +7040,7 @@ void main() {
   }
   place = vec3(x, h, z);
   gl_Position = project(vec3(x, h * mirror, z));
-}`,s4=`${Q}
+}`,l4=`${Q}
 in vec3 place;
 in vec3 normal;
 in float shade;
@@ -7132,13 +7132,13 @@ void main() {
     // The water shows less of the land when you look down into it.
     result.a = (0.3 + 0.55 * power(1.0 - clamp(place.y / far * 1.6, 0.0, 1.0), 3.0)) * mirrorSeen(place);
   }
-}`,c4=`${Z}
+}`,u4=`${Z}
 out vec3 place;
 void main() {
   vec2 p = vec2(gl_VertexID % 2, gl_VertexID / 2);
   place = vec3((p.x - 0.5) * 300.0, 0.0, route - 1.0 + p.y * 150.0);
   gl_Position = project(place);
-}`,l4=`${Q}
+}`,d4=`${Q}
 in vec3 place;
 out vec4 result;
 float ripple(vec2 p) { return noise(p * vec2(1.6, 2.6) + vec2(tide * 0.3, tide * 0.45)) * 0.6 + noise(p * vec2(4.1, 6.3) - vec2(tide * 0.5, -tide * 0.4)) * 0.25; }
@@ -7156,7 +7156,7 @@ void main() {
   vec3 deep = mix(horizon, zenith, 0.5) * vec3(0.06, 0.12, 0.13);
   vec3 color = mix(deep, sky(r), clamp(mirrorPart * 1.15, 0.0, 1.0)) + clouded(place.xz) * sunColor * power(max(dot(r, sun), 0.0), 500.0) * 2.0;
   result = shown(mist(color, d, far));
-}`,u4=`${Z}
+}`,f4=`${Z}
 out vec3 place;
 out vec3 normal;
 out float inside;
@@ -7185,7 +7185,7 @@ void main() {
   v.x += sin(flow * 0.9 + p.x + p.y * 0.6) * 0.02 * wind.y * v.y * v.y;
   place = vec3(p.x, h - 0.05, p.y) + v * tall;
   gl_Position = project(vec3(place.x, place.y * mirror, place.z));
-}`,d4=`${Q}
+}`,p4=`${Q}
 in vec3 place;
 in vec3 normal;
 in float inside;
@@ -7203,7 +7203,7 @@ void main() {
   vec3 light = clouded(place.xz) * sunColor * (max(dot(n, sun), 0.0) * 1.9 + power(max(dot(d, sun), 0.0), 6.0) * 0.8) + mix(horizon, zenith, 0.5) * (0.5 + 0.4 * n.y);
   result = shown(mist(color * light, d, far));
   if (mirror < 0.0) result.a = 0.6 * mirrorSeen(place);
-}`,f4=`${Z}
+}`,m4=`${Z}
 out vec2 corner;
 out vec4 light;
 float cloud(vec3 p) { return noise(p.xy * 1.7 + p.z + 40.0) + noise(p.yz * 1.7 - p.x + 90.0) - 1.0; }
@@ -7274,7 +7274,7 @@ void main() {
   color = mix(color, colors[3], 0.35 * smoothstep(0.55, 0.85, bright));
   light = vec4(color, bright * dim * (0.28 + 0.72 * front) * (0.45 + 0.45 * open) / (1.0 + blur * 90.0) * power(particles, -0.2));
   if (ahead.z > 0.0) light.a *= isDust ? 0.0 : 0.5 * ahead.z;
-}`,p4=`${Q}
+}`,h4=`${Q}
 in vec2 at;
 out vec4 result;
 void main() {
@@ -7282,11 +7282,11 @@ void main() {
   float radius = 0.44 + 0.38 * level * level * (3.0 - 2.0 * level);
   float glow = 0.2 * exp(-r * r / (radius * radius * 1.6)) * (0.3 + 0.7 * level) * ahead.z;
   result = vec4(colors[1] * glow, glow);
-}`,m4={height:[i4,`${Z}
+}`,g4={height:[o4,`${Z}
 uniform vec4 map;
 in vec2 at;
 out vec4 result;
-void main() { result = vec4(max(land((at * 0.5 + 0.5 - map.zw) / map.xy), 0.0)); }`],sky:[i4,a4],land:[o4,s4],water:[c4,l4],tree:[u4,d4],sphere:[f4,`#version 300 es
+void main() { result = vec4(max(land((at * 0.5 + 0.5 - map.zw) / map.xy), 0.0)); }`],sky:[o4,s4],land:[c4,l4],water:[u4,d4],tree:[f4,p4],sphere:[m4,`#version 300 es
 precision highp float;
 uniform vec3 ahead;
 in vec2 corner;
@@ -7304,7 +7304,7 @@ out vec2 at;
 void main() {
   at = vec2(gl_VertexID == 1 ? 12.0 : -4.0, gl_VertexID == 2 ? 12.0 : -4.0);
   gl_Position = vec4(at, 0.0, 1.0);
-}`,p4],finish:[i4,`#version 300 es
+}`,h4],finish:[o4,`#version 300 es
 precision highp float;
 uniform float calm;
 uniform sampler2D image;
@@ -7312,7 +7312,7 @@ out vec4 result;
 void main() {
   vec3 color = texelFetch(image, ivec2(gl_FragCoord.xy), 0).rgb * (1.0 - 0.1 * calm);
   result = vec4(color, 1.0);
-}`]},h4=`
+}`]},_4=`
 precision highp float;
 precision highp int;
 precision highp sampler3D;
@@ -7357,7 +7357,7 @@ float cloudAt(vec3 p, float step_, bool fine) {
   }
   return clamp(dense * 10.0, 0.0, 1.0);
 }
-`;`${h4}`,`${h4}`;const g4=`${Z}
+`;`${_4}`,`${_4}`;const v4=`${Z}
 // How fast the balls turn, and the strength and the length of the beams. 1.0 is normal. The last value is 1.0 if the beams have no end.
 uniform vec4 beams;
 // The number of holes in one ball.
@@ -7374,8 +7374,8 @@ float holeSize(float i) {
   float gap = sqrt(2.0 * TAU / holes);
   return gap * min(0.24 * dots.x * (dots.y > 0.5 ? 1.0 : 0.6 + 0.75 * hash(vec2(i, 7.0))), 0.44);
 }
-`,_4={beacon:[`${g4}
-${r4}
+`,y4={beacon:[`${v4}
+${a4}
 // How much faster than the landscape the balls come to the camera.
 uniform float approach;
 // For a beam: the place along and across it. For the skin: the place on the screen.
@@ -7481,8 +7481,8 @@ void main() {
   ends = vec4(from.z, to.z, long_, some);
   // The part of the beam that is in front of the camera.
   whole = part_;
-}`,`${g4}
-${r4}
+}`,`${v4}
+${a4}
 in vec2 spot;
 flat in int isBeam;
 flat in vec4 ball;
@@ -7573,7 +7573,7 @@ void main() {
   float seen = lens.y * visible(pixel, c.z - ball.w * sqrt(max(1.0 - r * r, 0.0)));
   vec3 around = mix(colors[0], colors[1], 0.3) * glow;
   result = vec4(mix(around, light + around * 0.25, solid), mix(glow * 0.4, 1.0, solid)) * seen;
-}`]},$={skin:1500,ribs:1088,edge:480,rings:360,arms:1200,tentacles:2340},v4=Object.values($).reduce((e,t)=>e+t),y4=`#version 300 es
+}`]},$={skin:1500,ribs:1088,edge:480,rings:360,arms:1200,tentacles:2340},b4=Object.values($).reduce((e,t)=>e+t),x4=`#version 300 es
 precision highp float;
 in vec2 corner;
 in vec4 light;
@@ -7583,7 +7583,7 @@ void main() {
   float w = fwidth(d);
   float alpha = light.a * (1.0 - smoothstep(max(0.55, 1.0 - 2.0 * w), 1.0, d));
   result = vec4(light.rgb * alpha, alpha * 0.8);
-}`,b4=`${Z}
+}`,S4=`${Z}
 out vec2 corner;
 out vec4 light;
 float swell(vec3 p) { return noise(p.xy * 1.4 + p.z * 0.8 + vec2(flow * 0.16, 40.0)) + noise(p.yz * 1.4 - p.x * 0.8 + vec2(90.0, flow * 0.13)) - 1.0; }
@@ -7623,8 +7623,8 @@ void main() {
   float bright = front > 0.0 ? 0.62 + 0.38 * front : 0.1 + 0.12 * (1.0 + front);
   light = vec4(color, bright * dim * (0.7 + 0.3 * open));
   if (ahead.z > 0.0) light.a *= ahead.z;
-}`,x4=`${Z}
-${r4}
+}`,C4=`${Z}
+${a4}
 // For each jellyfish: the place to the side and in front of the camera, the direction and a number of its own.
 uniform vec4 field[24];
 // How far they went up or down.
@@ -7700,12 +7700,12 @@ float seen(float z) {
   return edge_ * smoothstep(0.5, 2.0, z) * exp(-power(z * haze * 0.65, 1.35));
 }
 float uncovered(vec3 q) { return visible(q.xy * lens() * ahead.y / max(q.z, 0.2) * vec2(size.y / size.x, 1.0) * 0.5 + 0.5, q.z); }
-`,S4=`${x4}
+`,w4=`${C4}
 out vec2 corner;
 out vec4 light;
 
 void main() {
-  int who = gl_InstanceID / ${v4}, n = gl_InstanceID % ${v4};
+  int who = gl_InstanceID / ${b4}, n = gl_InstanceID % ${b4};
   Jelly j = jelly(who);
   vec2 id = vec2(n % 256, n / 256 + who * 29);
   float a = hash(id + 0.5), b = hash(id + 70.3), c = hash(id + 151.7);
@@ -7816,7 +7816,7 @@ void main() {
   color = mix(color, mix(colors[1], colors[2], 0.35), smoothstep(0.5, 3.2, down) * 0.7);
   light = vec4(color, min(1.0, bright * (0.75 + 0.35 * level)) * dim * seen(q.z) * uncovered(q) / (1.0 + blur * 60.0));
   if (ahead.z > 0.0) light.a *= ahead.z;
-}`,C4=`${x4}
+}`,T4=`${C4}
 out vec2 corner;
 out vec4 light;
 void main() {
@@ -7827,7 +7827,7 @@ void main() {
   vec2 at = (q.xy + corner * (1.75 + 0.35 * past(0.1)) * j.large) * lens() / z * ahead.y;
   gl_Position = q.z < 0.6 ? vec4(2.0, 2.0, 0.0, 1.0) : vec4(at * vec2(size.y / size.x, 1.0), 0.0, 1.0);
   light = vec4(mix(colors[1], colors[0], 0.15 + 0.7 * j.seed), seen(q.z) * uncovered(q));
-}`,w4=`${Q}
+}`,E4=`${Q}
 in vec2 corner;
 in vec4 light;
 out vec4 result;
@@ -7836,7 +7836,7 @@ void main() {
   float soft = power(1.0 - min(r, 1.0), 2.0) * light.a;
   float glow = soft * (0.07 + 0.13 * level) * (self == 17 ? 0.5 : self == 18 ? 1.7 : 1.0) * (ahead.z > 0.0 ? 0.6 * ahead.z : 1.0);
   result = vec4(light.rgb * glow + (hash(gl_FragCoord.xy) - 0.5) / 255.0 * step(0.001, soft), 0.0);
-}`,T4=`${Q}
+}`,e3=`${Q}
 in vec2 at;
 out vec4 result;
 void main() {
@@ -7849,7 +7849,7 @@ void main() {
   float beam = noise(vec2(p.x * 2.4 / (2.6 - p.y) * 2.0 + flow * 0.03, flow * 0.05)) * noise(vec2(p.x * 5.5 / (2.6 - p.y) * 2.0 - flow * 0.04, 9.0 + flow * 0.04));
   color += middle * beam * 0.22 * smoothstep(-0.7, 1.2, p.y - h) * (0.5 + 0.6 * level);
   result = shown(color);
-}`,E4={globe:[b4,y4],jelly:[S4,y4],aura:[C4,w4],depth:[i4,T4]},e3=`${Z}
+}`,t3={globe:[S4,x4],jelly:[w4,x4],aura:[T4,E4],depth:[o4,e3]},n3=`${Z}
 out vec2 corner;
 out vec4 light;
 const float GAP = 6.4;
@@ -7905,8 +7905,8 @@ void main() {
   vec3 color = mix(mix(colors[1], colors[0], fract(row * 0.618)), colors[3], isInner ? 0.55 : 0.5 * smoothstep(0.6, 1.0, pattern));
   light = vec4(color, seen * dim * (0.55 + 0.35 * open) * wide / (wide + blur));
   if (ahead.z > 0.0) light.a *= ahead.z;
-}`,t3=`${Z}
-${r4}
+}`,r3=`${Z}
+${a4}
 // How much faster than the landscape the bubbles come to the camera.
 uniform float approach;
 out vec2 corner;
@@ -7943,8 +7943,8 @@ void main() {
   float far = p.z - route;
   where = vec3(q.w, radius, smoothstep(radius + 0.15, radius * 1.7 + 0.9, q.w) * smoothstep(DEEP - 1.0, DEEP * 0.7, far) * exp(-power(max(far, 0.0) * haze, 1.35)));
   gl_Position = q.w < 0.15 || where.z <= 0.0 ? vec4(2.0, 2.0, 0.0, 1.0) : vec4(q.xy / q.w + corner * radius * FOCUS / q.w * vec2(1.0 / wide, 1.0), 0.0, 1.0);
-}`,n3=`${Q}
-${r4}
+}`,i3=`${Q}
+${a4}
 in vec2 corner;
 flat in vec3 own;
 flat in vec3 where;
@@ -8005,8 +8005,8 @@ void main() {
   float share = min(1.0, edge * 0.72 + 0.14 + 0.3 * smoothstep(0.75, 1.0, dot(up, vec3(0.333))));
   float show = whole * ahead.z * where.z * visible(gl_FragCoord.xy / size, where.x - z * where.y);
   result = vec4(color * show, share * show);
-}`,r3=`${Z}
-${r4}
+}`,a3=`${Z}
+${a4}
 uniform float approach;
 out vec2 corner;
 out vec4 light;
@@ -8038,14 +8038,14 @@ void main() {
   float seen = smoothstep(0.2, 1.0, z) * smoothstep(DEEP, DEEP * 0.6, far) * exp(-power(far * haze * 0.7, 1.35)) * visible(q.xy / z * 0.5 + 0.5, z);
   float alpha = (0.3 + 0.6 * level) * (0.65 + 0.35 * sin(flow * (0.5 + d) + a * 70.0)) * seen * sqrt(dim) * wide / (wide + blur);
   light = vec4(mix(colors[3], colors[0], b), alpha * ahead.z);
-}`,i3=`${Z}
+}`,o3=`${Z}
 in vec2 corner;
 in vec4 light;
 out vec4 result;
 void main() {
   float a = power(1.0 - length(corner), 1.6) * light.a;
   result = vec4(light.rgb * a, a);
-}`,a3={orb:[e3,y4],bubble:[t3,n3],mote:[r3,i3]},o3=`${x4}
+}`,s3={orb:[n3,x4],bubble:[r3,i3],mote:[a3,o3]},c3=`${C4}
 uniform int who;
 // For the skin: 0 is the far side, 1 is the inner skin, 2 is the near side.
 uniform int layer;
@@ -8059,7 +8059,7 @@ void show(vec3 place) {
   seen_ = seen(spot.z);
   gl_Position = vec4(spot.xy * lens() * ahead.y * vec2(size.y / size.x, 1.0), 0.0, spot.z);
 }
-`,s3=`${o3}
+`,l3=`${c3}
 vec3 skin(float v, float angle) {
   vec2 q = bell(v);
   float rim = bell(1.0).y;
@@ -8082,8 +8082,8 @@ void main() {
   facing = view(place + m) - spot;
   look = vec4(v, angle, 0.0, m.y);
   seed = j.seed;
-}`,c3=`${Q}
-${r4}
+}`,u3=`${Q}
+${a4}
 in vec3 spot;
 in vec3 facing;
 in vec4 look;
@@ -8106,7 +8106,7 @@ void put(vec3 light, float alpha) {
   float share = seen_ * ahead.z * visible(gl_FragCoord.xy / size, spot.z);
   result = vec4(min(light, vec3(1.2)) * share, clamp(alpha, 0.0, 1.0) * share);
 }
-`,l3=`${c3}
+`,d3=`${u3}
 uniform int layer;
 void main() {
   float v = look.x, angle = look.y;
@@ -8180,7 +8180,7 @@ void main() {
     }
   }
   put(color * whole, alpha * whole);
-}`,u3=`${o3}
+}`,f3=`${c3}
 void main() {
   Jelly j = jelly(who);
   float own = float(gl_InstanceID);
@@ -8198,7 +8198,7 @@ void main() {
   facing = vec3(0.0);
   look = vec4(share, across, 0.0, own);
   seed = j.seed;
-}`,d3=`${c3}
+}`,p3=`${u3}
 void main() {
   vec3 n = normalize(cross(dFdx(spot), dFdy(spot)) + 0.0000001);
   float side = abs(dot(n, normalize(spot)));
@@ -8214,7 +8214,7 @@ void main() {
     color += glowing(0.3) * line * 0.6 * (0.5 + 0.6 * level) * (1.0 - share * 0.6);
   }
   put(color * whole, alpha * whole);
-}`,f3=`${o3}
+}`,m3=`${c3}
 void main() {
   Jelly j = jelly(who);
   float own = float(gl_InstanceID);
@@ -8245,7 +8245,7 @@ void main() {
   facing = vec3(share * tall, real / j.large, wide * j.large / real);
   look = vec4(share, corner, stretch, own);
   seed = j.seed;
-}`,p3=`${c3}
+}`,h3=`${u3}
 void main() {
   float share = look.x, across = abs(look.y);
   float down = facing.x, off = look.y * facing.y;
@@ -8264,7 +8264,7 @@ void main() {
   float glow = (0.55 + 0.6 * level) * facing.z;
   vec3 color = body() * line * 0.22 + (glowing(0.1) * line * 0.25 + glowing(0.45) * lamp * 0.8 + glowing(0.75) * tip * 1.1) * glow;
   put(color * whole, (line * 0.3 + lamp * 0.2 + tip * 0.3) * whole * facing.z);
-}`,m3={skin:[s3,l3],frill:[u3,d3],thread:[f3,p3]},h3=`${e4}float solid(vec3 p) {
+}`,g3={skin:[l3,d3],frill:[f3,p3],thread:[m3,h3]},_3=`${e4}float solid(vec3 p) {
   float i = floor(p.z), f = fract(p.z);
   return mix(noise(p.xy + i * 17.3), noise(p.xy + (i + 1.0) * 17.3), f * f * (3.0 - 2.0 * f));
 }
@@ -8302,8 +8302,8 @@ float trees(vec3 d) {
   }
   return 0.006 + 0.034 * h;
 }
-`,g3=`${Q}
-${h3}
+`,v3=`${Q}
+${_3}
 in vec2 at;
 out vec4 result;
 vec3 heaven(vec3 d) {
@@ -8354,8 +8354,8 @@ void main() {
   color += horizon * 0.35 * exp(-d.y * 60.0) * (0.6 + 0.5 * level);
   // The lake is 1.5 below the camera, and the hills are far away.
   result = shown(foggy(color, way, isWater ? min(1.5 / max(-way.y, 0.001), 160.0) : 160.0));
-}`,_3=`${Z}
-${h3}
+}`,y3=`${Z}
+${_3}
 out vec2 corner;
 out vec4 light;
 void main() {
@@ -8392,7 +8392,7 @@ void main() {
   gl_Position = q.w < 0.1 || visible <= 0.0 ? vec4(2.0, 2.0, 0.0, 1.0) : vec4(q.xy / q.w + corner * scale * glow * vec2(size.y / size.x, 1.0), 0.0, 1.0);
   vec3 color = k < 0.3 ? vec3(1.0, 0.82, 0.62) : k < 0.65 ? vec3(0.7, 0.82, 1.0) : vec3(1.0);
   light = vec4(mix(color, colors[0], 0.18), min(1.0, 0.35 + bright) * dim * visible * (0.8 + 0.3 * level));
-}`,v3=`#version 300 es
+}`,b3=`#version 300 es
 precision highp float;
 in vec2 corner;
 in vec4 light;
@@ -8402,8 +8402,8 @@ void main() {
   float soft = max(0.0, 1.0 - r);
   float middle = smoothstep(0.32, 0.0, r);
   result = vec4(mix(light.rgb, vec3(1.0), middle * 0.5) * light.a * (middle + 0.3 * soft * soft), 0.0);
-}`,y3=`${Q}
-${h3}
+}`,x3=`${Q}
+${_3}
 in vec2 at;
 out vec4 result;
 void main() {
@@ -8418,8 +8418,8 @@ void main() {
   // Dark dust in front of the light.
   color *= 1.0 - 0.75 * smoothstep(0.48, 0.68, dust(q * 2.4 + 90.0));
   result = shown(color * (0.55 + 0.6 * level));
-}`,b3=`${Z}
-${h3}
+}`,S3=`${Z}
+${_3}
 out vec2 corner;
 out vec4 light;
 void main() {
@@ -8443,8 +8443,8 @@ void main() {
   float hue = fract(c * 37.0);
   vec3 color = hue < 0.35 ? colors[3] : hue < 0.7 ? mix(colors[0], vec3(1.0), 0.45) : mix(colors[1], vec3(1.0), 0.45);
   light = vec4(color, seen * dim);
-}`,x3=`${Z}
-${h3}
+}`,C3=`${Z}
+${_3}
 out vec2 corner;
 out vec4 light;
 void main() {
@@ -8477,30 +8477,30 @@ void main() {
   vec3 color = mix(mix(colors[3], colors[0], smoothstep(0.0, 0.35, r)), colors[1], smoothstep(0.35, 1.0, r));
   float seen = smoothstep(GAP * 9.0, GAP * 6.0, z - route) * smoothstep(0.5, 4.0, far);
   light = vec4(color, seen * max(dim, 0.12) * (0.4 + 0.45 * level) * (1.0 - 0.45 * r));
-}`,S3={night:[i4,g3],star:[_3,v3],nebula:[i4,y3],near:[b3,v3],galaxy:[x3,v3]},C3=[[1,1,1,.3],[2,-1,.9,2.1],[-1,2,.85,4.4],[2,2,.6,1.2],[3,1,.55,5.3],[-3,2,.42,.8],[1,-4,.36,3.3],[4,2,.28,2.7],[-2,-5,.22,5.9],[5,-3,.18,1.7],[6,2,.13,4],[-4,6,.1,.1],[7,-4,.075,3.8],[3,8,.065,2.2]],w3=`
+}`,w3={night:[o4,v3],star:[y3,b3],nebula:[o4,x3],near:[S3,b3],galaxy:[C3,b3]},T3=[[1,1,1,.3],[2,-1,.9,2.1],[-1,2,.85,4.4],[2,2,.6,1.2],[3,1,.55,5.3],[-3,2,.42,.8],[1,-4,.36,3.3],[4,2,.28,2.7],[-2,-5,.22,5.9],[5,-3,.18,1.7],[6,2,.13,4],[-4,6,.1,.1],[7,-4,.075,3.8],[3,8,.065,2.2]],E3=`
 const float TILE = 5.6;
 // The surface is at this height.
 const float TOP = 6.2;
-const vec4 WAVES[${C3.length}] = vec4[](${C3.map(e=>`vec4(${e.map(e=>e.toFixed(3)).join(`, `)})`).join(`, `)});
+const vec4 WAVES[${T3.length}] = vec4[](${T3.map(e=>`vec4(${e.map(e=>e.toFixed(3)).join(`, `)})`).join(`, `)});
 vec2 slope(vec2 at) {
   vec2 sum = vec2(0.0);
-  for (int i = 0; i < ${C3.length}; i++) {
+  for (int i = 0; i < ${T3.length}; i++) {
     vec4 w = WAVES[i];
     // Short waves are slower than long waves, but their height changes more often.
     sum += w.xy * w.z * cos(6.2831853 * dot(w.xy, at) + w.w + tide * 0.62 * sqrt(length(w.xy)));
   }
   return sum;
 }
-`,T3=`${Z}
-${w3}
+`,e6=`${Z}
+${E3}
 out vec2 from;
 void main() {
   // The net is a little larger than the tile, so that light can come in from the sides.
   from = vec2(gl_VertexID % 321, gl_VertexID / 321) / vec2(320, 280) * 1.3 - 0.15;
   vec2 to = from - slope(from) * 0.0155;
   gl_Position = vec4(to * 2.0 - 1.0, 0.0, 1.0);
-}`,E3=`${Q}
-${w3}
+}`,t6=`${Q}
+${E3}
 uniform sampler2D ripples;
 // The strength and the size of the light on the ground.
 uniform vec2 glints;
@@ -8533,7 +8533,7 @@ vec3 through(vec3 color, vec3 d, float far) {
   color *= exp(-far * vec3(0.105, 0.042, 0.034));
   return mix(water(d), color, exp(-power(far * haze, 1.35)));
 }
-`,e6=`${E3}
+`,n6=`${t6}
 in vec2 at;
 out vec4 result;
 void main() {
@@ -8555,7 +8555,7 @@ void main() {
     color = mix(color, top * (0.8 + 0.35 * level), exp(-far * haze * 1.1));
   }
   result = shown(color);
-}`,t6=`${E3}
+}`,r6=`${t6}
 in vec3 place;
 in vec3 normal;
 in float shade;
@@ -8595,7 +8595,7 @@ void main() {
   vec3 light = sunColor * direct * (0.12 + spots * spots * 0.3 + spots * 0.5) * (0.85 + 0.55 * level);
   light += mix(horizon, zenith, 0.5 + 0.5 * n.y) * (0.55 + 0.45 * shade);
   result = shown(through(color * light, d, far));
-}`,n6=`${Z}
+}`,i6=`${Z}
 out vec3 place;
 out vec3 look;
 void main() {
@@ -8621,7 +8621,7 @@ void main() {
   place += vec3(-sin(turn), 0.0, cos(turn)) * side * 0.018 * (1.0 - v * v * 0.85);
   look = vec3(v, a, r.y);
   gl_Position = project(place);
-}`,r6=`${E3}
+}`,a6=`${t6}
 in vec3 place;
 in vec3 look;
 out vec4 result;
@@ -8632,7 +8632,7 @@ void main() {
   float spots = max(1.0 + (caustic(entry(place), 1.0) - 1.0) * 0.6 * glints.x, 0.0);
   vec3 light = sunColor * (0.15 + 0.85 * look.x) * (0.3 + 0.9 * spots) + mix(horizon, zenith, 0.6) * (0.35 + 0.6 * look.x);
   result = shown(through(color * light * 1.3, way / far, far));
-}`,i6=`${E3}
+}`,o6=`${t6}
 in vec2 at;
 out vec4 result;
 void main() {
@@ -8653,14 +8653,14 @@ void main() {
   float towards = 0.35 + 0.9 * power(max(dot(d, sun), 0.0), 2.0);
   vec3 light = sunColor * mix(vec3(0.5, 0.95, 1.0), vec3(1.0), 0.4) * sum * end / float(STEPS) * towards * 0.12 * (0.4 + 0.6 * min(glints.x, 1.0)) * (0.55 + 0.75 * level);
   result = vec4(1.0 - exp(-light), 1.0);
-}`,a6=`
+}`,s6=`
 vec3 murk(vec3 d) {
   vec3 low = linear(2) * 0.1, high = mix(linear(2), linear(1), 0.55) * 0.55;
   float s = max(dot(d, sun), 0.0);
   return mix(low, high, smoothstep(-0.35, 0.8, d.y)) + linear(0) * power(s, 5.0) * (0.1 + 0.2 * level);
 }
-`,o6=`${E3}
-${a6}
+`,c6=`${t6}
+${s6}
 in vec2 at;
 out vec4 result;
 void main() {
@@ -8680,8 +8680,8 @@ void main() {
     color += (mix(linear(0), linear(3), 0.45) * line * 0.6 + linear(1) * fill * fill * 0.16) * far * (0.45 + 0.75 * level);
   }
   result = shown(color);
-}`,s6=`${E3}
-${a6}
+}`,l6=`${t6}
+${s6}
 in vec3 place;
 in vec3 normal;
 in float shade;
@@ -8704,7 +8704,7 @@ void main() {
   color += mix(linear(0), linear(3), 0.3 + 0.4 * up) * line * strong * (0.55 + 0.6 * level);
   float x = far * haze * 1.1;
   result = shown(mix(murk(d), color, exp(-x * sqrt(x))));
-}`,c6=`${Z}
+}`,u6=`${Z}
 out vec3 place;
 out vec4 look;
 void main() {
@@ -8730,8 +8730,8 @@ void main() {
   place = vec3(p.x + lean.x, land(p) - 0.1 + v * tall * (0.94 + 0.08 * open), p.y + lean.y) + vec3(cos(turn), 0.12 * edge * sin(wave), sin(turn)) * edge * wide;
   look = vec4(v, edge, c, smoothstep(DEEP, DEEP * 0.7, z - route) * smoothstep(0.7, 2.2, z - route));
   gl_Position = project(place);
-}`,l6=`${E3}
-${a6}
+}`,d6=`${t6}
+${s6}
 in vec3 place;
 in vec4 look;
 out vec4 result;
@@ -8749,7 +8749,7 @@ void main() {
   float alpha = (0.42 + 0.28 * look.x + 0.3 * rim) * look.w * smoothstep(0.0, 0.08, look.x);
   float fog = far * haze * 1.1;
   result = vec4(shown(mix(murk(way / far), light, exp(-fog * sqrt(fog)))).rgb, alpha);
-}`,u6={ripple:[T3,`#version 300 es
+}`,f6={ripple:[e6,`#version 300 es
 precision highp float;
 in vec2 from;
 out vec4 result;
@@ -8757,7 +8757,7 @@ void main() {
   vec2 a = dFdx(from), b = dFdy(from);
   float bright = abs(a.x * b.y - a.y * b.x) * 1024.0 * 1024.0;
   result = vec4(vec3(bright * 0.2), 1.0);
-}`],ceiling:[i4,e6],bed:[o4,t6],weed:[n6,r6],rays:[i4,i6],veil:[i4,o6],chart:[o4,s6],ribbon:[c6,l6]},d6=`${Z}
+}`],ceiling:[o4,n6],bed:[c4,r6],weed:[i6,a6],rays:[o4,o6],veil:[o4,c6],chart:[c4,l6],ribbon:[u6,d6]},p6=`${Z}
 out vec3 place;
 out vec3 normal;
 out vec3 look;
@@ -8785,7 +8785,7 @@ void main() {
   place = vec3(p.x + lean.x, land(p) - 0.1 + v * tall, p.y + lean.y) + normal * wide * grows;
   look = vec3(v * tall, a, c);
   gl_Position = project(place);
-}`,f6=`${Q}
+}`,m6=`${Q}
 in vec3 place;
 in vec3 normal;
 in vec3 look;
@@ -8810,7 +8810,7 @@ void main() {
   float rim = power(1.0 - max(dot(n, -d), 0.0), 2.5);
   vec3 light = sunColor * (max(dot(n, sun), 0.0) * 1.2 + rim * behind * 3.0) + mix(horizon, zenith, 0.4) * (0.5 + 0.35 * smoothstep(0.0, 9.0, look.x));
   result = shown(mist(color * light, d, far * 1.5));
-}`,p6=`${Z}
+}`,h6=`${Z}
 out vec3 place;
 out vec3 look;
 void main() {
@@ -8837,7 +8837,7 @@ void main() {
   place = middle + along * k * 0.8 + v;
   look = vec3(r.y, corner == 1 ? 1.0 : corner == 2 ? -1.0 : 0.0, t.z);
   gl_Position = project(place);
-}`,m6=`${Q}
+}`,g6=`${Q}
 in vec3 place;
 in vec3 look;
 out vec4 result;
@@ -8852,7 +8852,7 @@ void main() {
   float through = power(max(dot(d, sun), 0.0), 3.0);
   vec3 light = sunColor * (0.35 + 3.4 * through * (0.6 + 0.6 * level)) + mix(horizon, zenith, 0.5) * 0.55;
   result = shown(mist(color * light, d, far * 1.4));
-}`,h6=`${Q}
+}`,_6=`${Q}
 uniform float rays;
 in vec2 at;
 out vec4 result;
@@ -8871,7 +8871,7 @@ void main() {
   float dust = 0.75 + 0.5 * noise(at * wide * 2.5 + vec2(flow * 0.05, -flow * 0.03));
   vec3 light = mix(sunColor, horizon, 0.25) * (1.5 * beam * mask * dust * (0.22 + 0.55 * level) + 0.16 * exp(-r * r * 2.2) * (0.5 + level));
   result = vec4(1.0 - exp(-light), 0.0);
-}`,g6=`${Z}
+}`,v6=`${Z}
 out vec3 place;
 out float layer;
 void main() {
@@ -8880,7 +8880,7 @@ void main() {
   // The sea of clouds becomes higher and lower with the camera.
   place = vec3((p.x - 0.5) * 320.0, 1.5 + 0.35 * lift + layer * 2.3, route - 1.0 + p.y * 155.0);
   gl_Position = project(place);
-}`,_6=`${Q}
+}`,y6=`${Q}
 in vec3 place;
 in float layer;
 out vec4 result;
@@ -8907,7 +8907,7 @@ void main() {
   color = mist(color, d, far * 0.75);
   result = shown(color);
   result.a = alpha * smoothstep(0.6, 5.0, far);
-}`,v6=`${Z}
+}`,b6=`${Z}
 out vec3 place;
 out vec3 normal;
 // The part of the mushroom, the angle, and two random numbers.
@@ -8968,7 +8968,7 @@ void main() {
   inner = vec2(at.y, length(outline(v).x));
   place = vec3(p.x, land(p) - 0.03, p.y) + at * tall;
   gl_Position = project(vec3(place.x, place.y * mirror, place.z));
-}`,y6=`${Q}
+}`,x6=`${Q}
 in vec3 place;
 in vec3 normal;
 in vec4 look;
@@ -9065,13 +9065,13 @@ void main() {
   vec3 all = color * light + sunColor * shine * power(max(dot(n, h), 0.0), 40.0) + above * shine * 0.7 * power(1.0 - max(dot(n, -d), 0.0), 4.0) + glow;
   result = shown(mist(all, d, far));
   if (mirror < 0.0) result.a = 0.34 * exp(-max(place.y, 0.0) * 0.55);
-}`,b6=`${Z}
+}`,S6=`${Z}
 out vec3 place;
 void main() {
   vec2 p = vec2(gl_VertexID % 2, gl_VertexID / 2);
   place = vec3((p.x - 0.5) * 200.0, 0.0, route - 1.0 + p.y * 100.0);
   gl_Position = project(place);
-}`,x6=`${Q}
+}`,C6=`${Q}
 in vec3 place;
 out vec4 result;
 ${e4}
@@ -9083,7 +9083,7 @@ void main() {
   color *= 0.75 + 0.35 * noise(place.xz * 0.35) + 0.25 * level;
   color *= 1.0 / (1.0 + far * 0.035);
   result = shown(mist(color, d, far));
-}`,S6=`${Z}
+}`,w6=`${Z}
 out vec3 place;
 out vec2 look;
 void main() {
@@ -9100,7 +9100,7 @@ void main() {
   place = vec3(x, land(vec2(x, z)) - 0.01, z) + v;
   look = vec2(corner == 2 ? 1.0 : 0.0, r.y);
   gl_Position = project(place);
-}`,C6=`${Q}
+}`,T6=`${Q}
 in vec3 place;
 in vec2 look;
 out vec4 result;
@@ -9113,7 +9113,7 @@ void main() {
   color *= 0.15 + 0.85 * look.x * (0.5 + look.y);
   vec3 light = mix(horizon, zenith, 0.4) * 1.4 + sunColor * 0.5 + (kind == 7 ? linear(0) : linear(3)) * 0.25 * level;
   result = shown(mist(color * light, d, far));
-}`,w6=`${Z}
+}`,E6=`${Z}
 out vec2 corner;
 out vec3 middle;
 out vec4 look;
@@ -9132,7 +9132,7 @@ void main() {
   if (p.w < 0.8) p = vec4(0.0, 0.0, 2.0, 1.0);
   look = vec4(r.y, k, radius, 0.0);
   gl_Position = p;
-}`,T6=`${Q}
+}`,eb=`${Q}
 in vec2 corner;
 in vec3 middle;
 in vec4 look;
@@ -9169,8 +9169,8 @@ void main() {
   color += sunColor * point * 1.8 + vec3(1.0) * point * 0.4;
   result = shown(mist(color, d, far));
   result.a = alpha;
-}`,E6={stem:[d6,f6],leaf:[p6,m6],beams:[i4,h6],shell:[g6,_6],mushroom:[v6,y6],floor:[b6,x6],grass:[S6,C6],ball:[w6,T6]};({...m4,...E6,...E4,...u6,...S3,...a3,...m3,..._4}),new Set(Object.values({sphere:[`halo`,`sphere`],globe:[`halo`,`globe`],jellies:[`aura`,`jelly`],orbs:[`orb`],bubbles:[`bubble`],dust:[`mote`],beacon:[`beacon`],beacons:[`beacon`],medusas:[`aura`,`skin`,`frill`,`thread`],lanterns:[`aura`,`skin`,`frill`,`thread`]}).flat());async function eb(e){let t=await y2(`render`,e);if(!t||t.size<4)return null;let n=new Uint8Array(await t.arrayBuffer()),r=new DataView(n.buffer);if(r.getUint32(n.length-4)!==0xffffffff)return null;let i=[];for(let e=0;e<n.length-4;){let t=r.getUint32(e);i.push({key:r.getUint32(e+4)===1,timestamp:r.getFloat64(e+8),duration:r.getFloat64(e+16),data:n.subarray(e+24,e+24+t)}),e+=24+t}return i}const tb=e=>e>720?5e6:3e6;async function nb(e,t){let n=[[`avc`,t>720?`avc1.640028`:`avc1.64001f`],[`avc`,t>720?`avc1.4d0028`:`avc1.4d001f`],[`hevc`,`hvc1.1.6.L120.B0`],[`vp9`,`vp09.00.40.08`],[`av1`,`av01.0.08M.08`]];for(let[r,i]of n)for(let n of[`prefer-hardware`,`no-preference`]){let a={codec:i,width:e,height:t,hardwareAcceleration:n,bitrate:tb(t),framerate:30,latencyMode:`quality`,...r===`avc`?{avc:{format:`avc`}}:{},...r===`hevc`?{hevc:{format:`hevc`}}:{}};if((await VideoEncoder.isConfigSupported(a).catch(()=>null))?.supported)return{codec:r,config:a}}throw new DOMException(`This browser cannot encode video.`,`NotSupportedError`)}const rb=(e,t)=>`${e}-${t}.part`,ib=e=>`${e}.json`;async function ab(e,t){let n=await S2(`render`,ib(e));n.write(new TextEncoder().encode(JSON.stringify(t))),n.close()}async function ob(e,t){return(await Promise.all(e.slice(0,t.workers).map(e=>new Promise((n,r)=>{let i=setTimeout(()=>r(/* @__PURE__ */ Error(`The speed test takes too long.`)),15e3),a=e=>{clearTimeout(i),n(e)};e.onerror=()=>a(null),e.onmessage=({data:e})=>{e.type===`measured`?a(e):e.type===`error`&&a(null)},e.postMessage({type:`measure`,method:t,seconds:.7})})))).reduce((e,t)=>t&&e>=0?e+t.count/t.seconds:-1,0)}async function sb(e,t,n){let r=`speed-${t.height}.json`,i=navigator.userAgent;try{let e=JSON.parse(await(await y2(`render`,r))?.text()??``);if(e.version===1&&e.browser===i&&Date.now()-e.time<6048e5)return e.method}catch{}n();let a=navigator.hardwareConcurrency||4,o=a>=8?4:a>=4?3:2,s=Array.from({length:o},()=>{let t=new Worker(new URL(
+}`,tb={stem:[p6,m6],leaf:[h6,g6],beams:[o4,_6],shell:[v6,y6],mushroom:[b6,x6],floor:[S6,C6],grass:[w6,T6],ball:[E6,eb]};({...g4,...tb,...t3,...f6,...w3,...s3,...g3,...y4}),new Set(Object.values({sphere:[`halo`,`sphere`],globe:[`halo`,`globe`],jellies:[`aura`,`jelly`],orbs:[`orb`],bubbles:[`bubble`],dust:[`mote`],beacon:[`beacon`],beacons:[`beacon`],medusas:[`aura`,`skin`,`frill`,`thread`],lanterns:[`aura`,`skin`,`frill`,`thread`]}).flat());async function nb(e){let t=await y2(`render`,e);return!t||t.size<4?!1:new Uint8Array(await t.slice(-4).arrayBuffer()).every(e=>e===255)}async function rb(e){let t=await y2(`render`,e);if(!t||t.size<4)return null;let n=new Uint8Array(await t.arrayBuffer()),r=new DataView(n.buffer);if(r.getUint32(n.length-4)!==0xffffffff)return null;let i=[];for(let e=0;e<n.length-4;){let t=r.getUint32(e);i.push({key:r.getUint32(e+4)===1,timestamp:r.getFloat64(e+8),duration:r.getFloat64(e+16),data:n.subarray(e+24,e+24+t)}),e+=24+t}return i}async function ib(e,t,n){let r=[[`avc`,t>720?`avc1.640028`:`avc1.64001f`],[`avc`,t>720?`avc1.4d0028`:`avc1.4d001f`],[`hevc`,`hvc1.1.6.L120.B0`],[`vp9`,`vp09.00.40.08`],[`av1`,`av01.0.08M.08`]];for(let[i,a]of r)for(let r of[`prefer-hardware`,`no-preference`]){let o={codec:a,width:e,height:t,hardwareAcceleration:r,bitrate:i===`avc`?n:Math.min(n,12e6),framerate:30,latencyMode:`quality`,...i===`avc`?{avc:{format:`avc`}}:{},...i===`hevc`?{hevc:{format:`hevc`}}:{}};if((await VideoEncoder.isConfigSupported(o).catch(()=>null))?.supported)return{codec:i,config:o}}throw new DOMException(`This browser cannot encode video.`,`NotSupportedError`)}const ab=(e,t)=>`${e}-${t}.part`,ob=e=>`${e}.json`;async function sb(e,t){let n=await S2(`render`,ob(e));n.write(new TextEncoder().encode(JSON.stringify(t))),n.close()}async function cb(e,t){return(await Promise.all(e.slice(0,t.workers).map(e=>new Promise((n,r)=>{let i=setTimeout(()=>r(/* @__PURE__ */ Error(`The speed test takes too long.`)),15e3),a=e=>{clearTimeout(i),n(e)};e.onerror=()=>a(null),e.onmessage=({data:e})=>{e.type===`measured`?a(e):e.type===`error`&&a(null)},e.postMessage({type:`measure`,method:t,seconds:.7})})))).reduce((e,t)=>t&&e>=0?e+t.count/t.seconds:-1,0)}async function lb(e,t,n){let r=`speed-${t.height}.json`,i=navigator.userAgent;try{let e=JSON.parse(await(await y2(`render`,r))?.text()??``);if(e.version===2&&e.browser===i&&Date.now()-e.time<6048e5)return{...e.method,config:{...e.method.config,bitrate:t.bitrate}}}catch{}n();let a=navigator.hardwareConcurrency||4,o=a>=8?4:a>=4?3:2,s=Array.from({length:o},()=>{let t=new Worker(new URL(
 /* @vite-ignore */
-new URL(`image-C8dgkGl6.js`,import.meta.url).href,``+import.meta.url),{type:`module`});return t.postMessage({type:`start`,...e,method:null,key:`speed`}),t}),c={input:`canvas`,config:t,workers:Math.min(2,o)},l=0,u=async(e,t=1.08)=>{let n=await ob(s,e);return n<=l*t?!1:(l=n,c=e,!0)};try{await u(c,0);let e=c.workers;!await u({input:`NV12`,config:t,workers:e})&&l>0&&await u({input:`RGBX`,config:t,workers:e});let n={...t,hardwareAcceleration:`prefer-software`};t.hardwareAcceleration===`prefer-hardware`&&(await VideoEncoder.isConfigSupported(n).catch(()=>null))?.supported&&await u({input:`NV12`,config:n,workers:e},1.3);for(let t=e+1;t<=o&&await u({...c,workers:t});t++);c.workers===e&&e>1&&await u({...c,workers:1},1)}catch(e){console.warn(e)}finally{for(let e of s)e.terminate()}if(l>0){let e=await S2(`render`,r);e.write(new TextEncoder().encode(JSON.stringify({version:1,browser:i,time:Date.now(),method:c}))),e.close()}return c}var cb=class{job;todo;config;landscapes;onFrames;workers=/* @__PURE__ */ new Set;complete;waiting=/* @__PURE__ */ new Map;idle=/* @__PURE__ */ new Set;failure=null;reject=()=>void 0;silence=0;timer=setInterval(()=>this.watch(),1e3);failed=new Promise((e,t)=>this.reject=t);constructor(e,t,n,r,i,a){this.job=e,this.todo=t,this.config=r,this.landscapes=i,this.onFrames=a,this.complete=new Set(n),this.failed.catch(()=>void 0);let o=Math.min(e.method.workers,t.length);for(let e=0;e<o;e++)this.start()}async ready(e){if(this.failure)throw this.failure;this.complete.has(e)||await Promise.race([new Promise(t=>this.waiting.set(e,t)),this.failed])}watch(){this.silence=this.todo.length>0||this.waiting.size>0?this.silence+1:0,this.silence<120||(this.close(),this.failure=Object.assign(/* @__PURE__ */ Error(`The browser gives no images.`),{name:`StalledError`}),this.reject(this.failure))}close(){clearInterval(this.timer);for(let e of this.workers)e.terminate();this.workers.clear()}start(){let e=new Worker(new URL(
+new URL(`image-BZsxZqk2.js`,import.meta.url).href,``+import.meta.url),{type:`module`});return t.postMessage({type:`start`,...e,method:null,key:`speed`}),t}),c={input:`canvas`,config:t,workers:Math.min(2,o)},l=0,u=async(e,t=1.08)=>{let n=await cb(s,e);return n<=l*t?!1:(l=n,c=e,!0)};try{await u(c,0);let e=c.workers;!await u({input:`NV12`,config:t,workers:e})&&l>0&&await u({input:`RGBX`,config:t,workers:e});let n={...t,hardwareAcceleration:`prefer-software`};t.hardwareAcceleration===`prefer-hardware`&&(await VideoEncoder.isConfigSupported(n).catch(()=>null))?.supported&&await u({input:`NV12`,config:n,workers:e},1.3);for(let t=e+1;t<=o&&await u({...c,workers:t});t++);c.workers===e&&e>1&&await u({...c,workers:1},1)}catch(e){console.warn(e)}finally{for(let e of s)e.terminate()}if(l>0){let e=await S2(`render`,r);e.write(new TextEncoder().encode(JSON.stringify({version:2,browser:i,time:Date.now(),method:c}))),e.close()}return c}var ub=class{job;todo;config;landscapes;onFrames;workers=/* @__PURE__ */ new Set;complete;waiting=/* @__PURE__ */ new Map;idle=/* @__PURE__ */ new Set;failure=null;reject=()=>void 0;silence=0;timer=setInterval(()=>this.watch(),1e3);failed=new Promise((e,t)=>this.reject=t);constructor(e,t,n,r,i,a){this.job=e,this.todo=t,this.config=r,this.landscapes=i,this.onFrames=a,this.complete=new Set(n),this.failed.catch(()=>void 0);let o=Math.min(e.method.workers,t.length);for(let e=0;e<o;e++)this.start()}async ready(e){if(this.failure)throw this.failure;this.complete.has(e)||await Promise.race([new Promise(t=>this.waiting.set(e,t)),this.failed])}watch(){this.silence=this.todo.length>0||this.waiting.size>0?this.silence+1:0,this.silence<120||(this.close(),this.failure=Object.assign(/* @__PURE__ */ Error(`The browser gives no images.`),{name:`StalledError`}),this.reject(this.failure))}close(){clearInterval(this.timer);for(let e of this.workers)e.terminate();this.workers.clear()}start(){let e=new Worker(new URL(
 /* @vite-ignore */
-new URL(`image-C8dgkGl6.js`,import.meta.url).href,``+import.meta.url),{type:`module`});this.workers.add(e);let t,n=/* @__PURE__ */ new Set,r=t=>e.postMessage(t),i=()=>{if((t=this.todo.shift())===void 0)return;let i=this.landscapes(t);if([...n].some(e=>!i.includes(e)))this.todo.unshift(t),this.workers.delete(e),e.terminate(),this.start();else{for(let e of i)n.add(e);r({type:`part`,part:t})}},a=()=>{this.idle.delete(a),i()},o=n=>{this.workers.delete(e)&&(this.idle.delete(a),e.terminate(),t!==void 0&&this.todo.unshift(t),this.workers.size>0?this.idle.size>0&&[...this.idle][0]():(this.failure=n,this.reject(n)))};e.onerror=e=>o(Error(e.message||`The image worker stopped.`)),e.onmessage=async({data:e})=>{if(this.silence=0,e.type===`frames`)this.onFrames(e.count);else if(e.type!==`measured`){if(e.type===`error`)o(Object.assign(Error(e.message),{name:e.name}));else{try{if(!this.config)this.config=e.config,await ab(this.job.key,e.config);else if(String(this.config.description)!==String(e.config.description)){await b2(`render`,rb(this.job.key,e.part)),this.workers.size===1&&await b2(`render`,ib(this.job.key)),o(/* @__PURE__ */ Error(`The video encoder changed during the export.`));return}}catch(e){o(e);return}this.complete.add(e.part),this.waiting.get(e.part)?.(),this.waiting.delete(e.part),t=void 0,this.todo.length>0?i():this.idle.add(a)}}},r({type:`start`,...this.job}),i()}};const lb=65536;var ub=class{files=/* @__PURE__ */ new Map;chunks=/* @__PURE__ */ new Map;sync=new FileReaderSync;async prepare(e){for(let t of e){if(this.files.has(t)||!(await y2(`envelope`,t))?.size)continue;let e=await y2(`audio`,t);e&&this.files.set(t,e)}}chunk(e,t,n){let r=`${e}|${n}`,i=this.chunks.get(r);if(i)this.chunks.delete(r);else{let e=n*lb*4,r=Math.min(t.size,e+lb*4);i=new Int16Array(this.sync.readAsArrayBuffer(t.slice(e,r-(r-e)%4))),this.chunks.size>=48&&this.chunks.delete(this.chunks.keys().next().value)}return this.chunks.set(r,i),i}read(e,t,n,r){n.fill(0),r.fill(0);let i=this.files.get(e);if(!i)return;let a=Math.floor(i.size/4),o=Math.min(a,t+n.length);for(let a=Math.max(0,t);a<o;){let s=Math.floor(a/lb),c=this.chunk(e,i,s),l=Math.min(o,(s+1)*lb),u=(a-s*lb)*2;for(let e=a-t;a<l;a++,e++,u+=2)n[e]=c[u]/32768,r[e]=c[u+1]/32768}}};const db=e=>self.postMessage(e);async function fb(e,t){if(e){let t=await e.createWritable();return{write:(e,n)=>t.write({type:`write`,position:n,data:e}),close:()=>t.close(),abort:()=>t.abort()}}let n=await S2(`render`,t);return{write(e,t){if(n.write(e,{at:t})!==e.length)throw new DOMException(`The disk is full.`,`QuotaExceededError`)},async close(){n.flush(),n.close()},async abort(){n.close(),await b2(`render`,t)}}}async function pb(e){let t=await crypto.subtle.digest(`SHA-256`,new TextEncoder().encode(JSON.stringify(e)));return[...new Uint8Array(t).subarray(0,8)].map(e=>e.toString(16).padStart(2,`0`)).join(``)}async function mb(e,t,n){let{project:r,output:i,from:a,to:o}=e;if(i.kind!==`video`)return;let s=i.height,{codec:c,config:l}=await nb(s*16/9,s),u=Math.round((o-a)*30),d=Math.ceil(u/300),{look:f,varied:p,showText:m,showTitle:h,showBpm:g,showPace:_,balance:v}=r.settings;await o2(`aac`,H,192e3);let y=e.isLight?(e=>({input:`canvas`,config:e,workers:1}))(l):await sb({project:r,from:a,frames:Math.round((t.duration-a)*30)},l,()=>db({type:`measure`})),{config:b}=y,x=Object.values(r.assets).map(e=>[e.id,e.grid,v&&e.loudness]),S=Object.values(r.assets).map(e=>[e.id,e.name]),C=await pb([`v192`,b,y.input,a,u,t.duration,t.breaths,r.blocks,r.images,f,p,m,h&&S,g,_,x]);if(!(o-a<t.duration-1))for(let e of await x2(`render`))!e.startsWith(C)&&!e.startsWith(`speed`)&&await b2(`render`,e);let w=null,T=await y2(`render`,ib(C));try{T&&(w=JSON.parse(await T.text()))}catch{}let E=/* @__PURE__ */ new Set;if(w){let e=new Set(await x2(`render`));for(let t=0;t<d;t++)e.has(rb(C,t))&&await eb(rb(C,t))&&E.add(t)}let ee=performance.now(),D=0,te=0,ne=E.size*300,re=ne,O=0,ie=Math.round(u/30*H),ae=()=>db({type:`progress`,image:Math.min(1,ne/u),sound:O/ie}),k=Array.from({length:d},(e,t)=>t).filter(e=>!E.has(e)),oe=function(e){let t=[],n=``;for(let{look:r,start:i,fade:a}of n4(e)){let e=JSON.stringify(r);e!==n&&t.push({start:i,fade:a,look:r}),n=e}return t}(t),se=new cb({project:r,method:y,key:C,from:a,frames:u},k,E,w,e=>function(e,t,n){let r=e.filter(({start:r},i)=>{let a=e[i+1];return(i===0||r<=n)&&(!a||a.start+a.fade>=t)});return[...new Set(r.flatMap(({look:e})=>[e.image,...e.layers.map(e=>e.image)]))]}(oe,a+e*300/30,a+(e+1)*300/30).filter(up),e=>{ne+=e,D=performance.now()-ee,ae()}),ce=`${C}.mp4`,le=await fb(e.file,ce),ue=0,de=new rf({format:new vd({fastStart:!1}),target:new od(new WritableStream({async write({data:e,position:t}){ue=Math.max(ue,t+e.length),await le.write(e,t)}}),{chunked:!0,chunkSize:4<<20})});try{let e=new no(c),t=new uo({codec:`aac`,quality:new dr({bitrate:192e3})});de.addVideoTrack(e,{frameRate:30}),de.addAudioTrack(t),de.setMetadataTags({title:r.name}),await de.start();let i=Math.round(a*H);n.seek(i);for(let r=0;r<d;r++){let i=Math.min(ie,Math.round(Math.min(u,(r+1)*300)/30*H));await Promise.all([(async()=>{await se.ready(r);let t=await eb(rb(C,r));if(!t)throw Error(`A part of the image is not complete.`);let n=se.config,i=n&&{...n,description:n.description&&Uint8Array.from(n.description)};for(let[n,a]of t.entries()){let t=new ln(a.data,a.key?`key`:`delta`,a.timestamp/1e6,a.duration/1e6);await e.add(t,r===0&&n===0&&i?{decoderConfig:i}:void 0)}})(),(async()=>{for(;O<i;){let e=Math.min(9600,i-O),r=performance.now(),a=n.render(e),o=new Float32Array(e*2);o.set(a.left),o.set(a.right,e);let s=new wn({data:o,format:`f32-planar`,numberOfChannels:2,sampleRate:H,timestamp:O/H});await t.add(s),s.close(),te+=performance.now()-r,O+=e,ae()}})()])}await de.finalize(),await le.close()}catch(e){throw await de.cancel().catch(()=>void 0),await le.abort().catch(()=>void 0),e}finally{se.close()}for(let e of await x2(`render`))e.startsWith(C)&&e!==ce&&await b2(`render`,e);db({type:`done`,bytes:ue,stored:e.file?null:ce,codec:b.codec,hardware:[y.input,b.hardwareAcceleration,y.workers,...D?[`beeld ${Math.round((ne-re)*1e3/D)} per seconde`]:[],...te?[`geluid ${Math.round(O*1e3/H/te)}x`]:[]].join(`, `)})}async function hb(e,t){let{output:n,from:r,to:i,project:a}=e;if(n.kind!==`audio`)return;let o=`sound.${n.format}`,s=await fb(e.file,o),{sampleRate:c}=n,l=await h2({format:n.format,sampleRate:c,sink:s,bitDepth:n.bitDepth,title:a.name});try{let a=Math.round(r*H),u=Math.round(i*H)-a;t.seek(a);let d=c===48e3?null:new r0(H,c);for(let e=0;e<u;){let n=Math.min(H,u-e),{left:r,right:i}=t.render(n);await(d?l.write(...d.process(r,i)):l.write(r,i)),e+=n,db({type:`progress`,image:1,sound:e/u})}d&&await l.write(...d.finish());let{bytes:f}=await l.finish();await s.close(),db({type:`done`,bytes:f,stored:e.file?null:o,codec:n.format,hardware:``})}catch(e){throw await l.cancel().catch(()=>void 0),await s.abort().catch(()=>void 0),e}}self.onmessage=({data:e})=>{navigator.locks.request(`export`,{ifAvailable:!0},async t=>{t?await gb(e):db({type:`error`,name:`BusyError`,message:`Another export is active.`})})};async function gb(e){try{await Promise.all([wm(),Cg(),tg()]);let t=nm(e.project);await sg(g1(t));let n=new ub,r=Object.keys(e.project.assets);await n.prepare(r);let i=new T1(t,n);if(e.output.kind===`audio`){await hb(e,i);return}await mb(e,t,i)}catch(e){let t=e;db({type:`error`,name:t.name,message:t.message})}}
+new URL(`image-BZsxZqk2.js`,import.meta.url).href,``+import.meta.url),{type:`module`});this.workers.add(e);let t,n=/* @__PURE__ */ new Set,r=t=>e.postMessage(t),i=()=>{if((t=this.todo.shift())===void 0)return;let i=this.landscapes(t);if([...n].some(e=>!i.includes(e)))this.todo.unshift(t),this.workers.delete(e),e.terminate(),this.start();else{for(let e of i)n.add(e);r({type:`part`,part:t})}},a=()=>{this.idle.delete(a),i()},o=n=>{this.workers.delete(e)&&(this.idle.delete(a),e.terminate(),t!==void 0&&this.todo.unshift(t),this.workers.size>0?this.idle.size>0&&[...this.idle][0]():(this.failure=n,this.reject(n)))};e.onerror=e=>o(Error(e.message||`The image worker stopped.`)),e.onmessage=async({data:e})=>{if(this.silence=0,e.type===`frames`)this.onFrames(e.count);else if(e.type!==`measured`){if(e.type===`error`)o(Object.assign(Error(e.message),{name:e.name}));else{try{if(!this.config)this.config=e.config,await sb(this.job.key,e.config);else if(String(this.config.description)!==String(e.config.description)){await b2(`render`,ab(this.job.key,e.part)),this.workers.size===1&&await b2(`render`,ob(this.job.key)),o(/* @__PURE__ */ Error(`The video encoder changed during the export.`));return}}catch(e){o(e);return}this.complete.add(e.part),this.waiting.get(e.part)?.(),this.waiting.delete(e.part),t=void 0,this.todo.length>0?i():this.idle.add(a)}}},r({type:`start`,...this.job}),i()}};const db=65536;var fb=class{files=/* @__PURE__ */ new Map;chunks=/* @__PURE__ */ new Map;sync=new FileReaderSync;async prepare(e){for(let t of e){if(this.files.has(t)||!(await y2(`envelope`,t))?.size)continue;let e=await y2(`audio`,t);e&&this.files.set(t,e)}}chunk(e,t,n){let r=`${e}|${n}`,i=this.chunks.get(r);if(i)this.chunks.delete(r);else{let e=n*db*4,r=Math.min(t.size,e+db*4);i=new Int16Array(this.sync.readAsArrayBuffer(t.slice(e,r-(r-e)%4))),this.chunks.size>=48&&this.chunks.delete(this.chunks.keys().next().value)}return this.chunks.set(r,i),i}read(e,t,n,r){n.fill(0),r.fill(0);let i=this.files.get(e);if(!i)return;let a=Math.floor(i.size/4),o=Math.min(a,t+n.length);for(let a=Math.max(0,t);a<o;){let s=Math.floor(a/db),c=this.chunk(e,i,s),l=Math.min(o,(s+1)*db),u=(a-s*db)*2;for(let e=a-t;a<l;a++,e++,u+=2)n[e]=c[u]/32768,r[e]=c[u+1]/32768}}};const pb=e=>self.postMessage(e);async function mb(e,t){if(e){let t=await e.createWritable();return{write:(e,n)=>t.write({type:`write`,position:n,data:e}),close:()=>t.close(),abort:()=>t.abort()}}let n=await S2(`render`,t);return{write(e,t){if(n.write(e,{at:t})!==e.length)throw new DOMException(`The disk is full.`,`QuotaExceededError`)},async close(){n.flush(),n.close()},async abort(){n.close(),await b2(`render`,t)}}}async function hb(e){let t=await crypto.subtle.digest(`SHA-256`,new TextEncoder().encode(JSON.stringify(e)));return[...new Uint8Array(t).subarray(0,8)].map(e=>e.toString(16).padStart(2,`0`)).join(``)}async function gb(e,t,n){let{project:r,output:i,from:a,to:o}=e;if(i.kind!==`video`)return;let s=i.height,{codec:c,config:l}=await ib(s*16/9,s,function(e,t){let n=i4(r4(e),0,e.duration).some(up);return t>720?n?2e7:8e6:n?1e7:4e6}(t,s)),u=Math.round((o-a)*30),d=Math.ceil(u/300),{look:f,varied:p,showText:m,showTitle:h,showBpm:g,showPace:_,balance:v}=r.settings;await o2(`aac`,H,192e3);let y=e.isLight?(e=>({input:`canvas`,config:e,workers:1}))(l):await lb({project:r,from:a,frames:Math.round((t.duration-a)*30)},l,()=>pb({type:`measure`})),{config:b}=y,x=Object.values(r.assets).map(e=>[e.id,e.grid,v&&e.loudness]),S=Object.values(r.assets).map(e=>[e.id,e.name]),C=await hb([`v193`,b,y.input,a,u,t.duration,t.breaths,r.blocks,r.images,f,p,m,h&&S,g,_,x]);if(!(o-a<t.duration-1))for(let e of await x2(`render`))!e.startsWith(C)&&!e.startsWith(`speed`)&&await b2(`render`,e);let w=null,T=await y2(`render`,ob(C));try{T&&(w=JSON.parse(await T.text()))}catch{}let E=/* @__PURE__ */ new Set;if(w){let e=new Set(await x2(`render`));for(let t=0;t<d;t++)e.has(ab(C,t))&&await nb(ab(C,t))&&E.add(t)}let ee=performance.now(),D=0,te=0,ne=E.size*300,re=ne,O=0,ie=Math.round(u/30*H),ae=()=>pb({type:`progress`,image:Math.min(1,ne/u),sound:O/ie}),k=Array.from({length:d},(e,t)=>t).filter(e=>!E.has(e)),oe=r4(t),se=new ub({project:r,method:y,key:C,from:a,frames:u},k,E,w,e=>i4(oe,a+e*300/30,a+(e+1)*300/30).filter(up),e=>{ne+=e,D=performance.now()-ee,ae()}),ce=`${C}.mp4`,le=await mb(e.file,ce),ue=0,de=new rf({format:new vd({fastStart:!1}),target:new od(new WritableStream({async write({data:e,position:t}){ue=Math.max(ue,t+e.length),await le.write(e,t)}}),{chunked:!0,chunkSize:4<<20})});try{let e=new no(c),t=new uo({codec:`aac`,quality:new dr({bitrate:192e3})});de.addVideoTrack(e,{frameRate:30}),de.addAudioTrack(t),de.setMetadataTags({title:r.name}),await de.start();let i=Math.round(a*H);n.seek(i);for(let r=0;r<d;r++){let i=Math.min(ie,Math.round(Math.min(u,(r+1)*300)/30*H));await Promise.all([(async()=>{await se.ready(r);let t=await rb(ab(C,r));if(!t)throw Error(`A part of the image is not complete.`);let n=se.config,i=n&&{...n,description:n.description&&Uint8Array.from(n.description)};for(let[n,a]of t.entries()){let t=new ln(a.data,a.key?`key`:`delta`,a.timestamp/1e6,a.duration/1e6);await e.add(t,r===0&&n===0&&i?{decoderConfig:i}:void 0)}})(),(async()=>{for(;O<i;){let e=Math.min(9600,i-O),r=performance.now(),a=n.render(e),o=new Float32Array(e*2);o.set(a.left),o.set(a.right,e);let s=new wn({data:o,format:`f32-planar`,numberOfChannels:2,sampleRate:H,timestamp:O/H});await t.add(s),s.close(),te+=performance.now()-r,O+=e,ae()}})()])}await de.finalize(),await le.close()}catch(e){throw await de.cancel().catch(()=>void 0),await le.abort().catch(()=>void 0),e}finally{se.close()}for(let e of await x2(`render`))e.startsWith(C)&&e!==ce&&await b2(`render`,e);pb({type:`done`,bytes:ue,stored:e.file?null:ce,codec:b.codec,hardware:[y.input,b.hardwareAcceleration,y.workers,...D?[`beeld ${Math.round((ne-re)*1e3/D)} per seconde`]:[],...te?[`geluid ${Math.round(O*1e3/H/te)}x`]:[]].join(`, `)})}async function _b(e,t){let{output:n,from:r,to:i,project:a}=e;if(n.kind!==`audio`)return;let o=`sound.${n.format}`,s=await mb(e.file,o),{sampleRate:c}=n,l=await h2({format:n.format,sampleRate:c,sink:s,bitDepth:n.bitDepth,title:a.name});try{let a=Math.round(r*H),u=Math.round(i*H)-a;t.seek(a);let d=c===48e3?null:new r0(H,c);for(let e=0;e<u;){let n=Math.min(H,u-e),{left:r,right:i}=t.render(n);await(d?l.write(...d.process(r,i)):l.write(r,i)),e+=n,pb({type:`progress`,image:1,sound:e/u})}d&&await l.write(...d.finish());let{bytes:f}=await l.finish();await s.close(),pb({type:`done`,bytes:f,stored:e.file?null:o,codec:n.format,hardware:``})}catch(e){throw await l.cancel().catch(()=>void 0),await s.abort().catch(()=>void 0),e}}self.onmessage=({data:e})=>{navigator.locks.request(`export`,{ifAvailable:!0},async t=>{t?await vb(e):pb({type:`error`,name:`BusyError`,message:`Another export is active.`})})};async function vb(e){try{await Promise.all([wm(),Cg(),tg()]);let t=nm(e.project);await sg(g1(t));let n=new fb,r=Object.keys(e.project.assets);await n.prepare(r);let i=new T1(t,n);if(e.output.kind===`audio`){await _b(e,i);return}await gb(e,t,i)}catch(e){let t=e;pb({type:`error`,name:t.name,message:t.message})}}
