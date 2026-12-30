@@ -15,7 +15,7 @@ ONNX Runtime Web (MIT) - https://github.com/microsoft/onnxruntime
 Anthropic SDK (Apache-2.0, eerdere delen MIT) - https://github.com/anthropics/anthropic-sdk-typescript
 Ademgeluid: opnames van rrehl en sblitzer (CC0 1.0) - https://freesound.org
 Piano, strijkers, harp en klokkenspel: VSCO 2 Community Edition van Versilian Studios (CC0 1.0) - https://versilian-studios.com/vsco-community
-Andere instrumenten en natuurgeluiden: opnames van foongaz, kyles, cubix, AndisIkaria, Borgory, VKProduktion, squashy555, MarleneAyni, j008b, enhuber, ryancacophony, airtaxi, hadescolossus, nytro, jcdecha en Shane Vincent (ShangusBurger) (CC0 1.0) - https://freesound.org
+Andere instrumenten en natuurgeluiden: opnames van foongaz, kyles, cubix, AndisIkaria, Borgory, VKProduktion, squashy555, MarleneAyni, j008b, enhuber, ryancacophony, airtaxi, hadescolossus, nytro, jcdecha, vhio, CVLTIV8R, kvgarlic en Shane Vincent (ShangusBurger) (CC0 1.0) - https://freesound.org
 Walvissen: SanctSound, opnames van NOAA en de U.S. Navy (CC0 1.0) - https://doi.org/10.25921/saca-sp25
 Realistische landschappen: foto's en modellen van Poly Haven (CC0 1.0) - https://polyhaven.com
 Vorm van de realistische bergen: hoogtegegevens van de U.S. Geological Survey, 3D Elevation Program (publiek domein) - https://www.usgs.gov/3d-elevation-program
