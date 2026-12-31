@@ -45,7 +45,10 @@ async function measure(name) {
   const level = sh('/tmp/level');
   const b = await run('return clock()');
   console.log(`${name}\n   state ${b[0]}, clock moved ${(b[1] - a[1]).toFixed(2)} s, recorded: ${level}`);
-  console.log('   ', sh('log show --last 25s --style compact --info --predicate \'process == "coreaudiod" AND eventMessage CONTAINS "num_continuous"\' | tail -2 | cut -c1-400'));
+  // The audio service of the Mac counts the cycles with and without sound.
+  const lines = sh(`log show --last 6s --style compact --info --predicate 'process == "coreaudiod" AND eventMessage CONTAINS "num_continuous" AND eventMessage CONTAINS "WebKit.GPU"'`).split('\n');
+  const counts = lines.flatMap((l) => { const n = /nonzero_io_cycles": Optional\((\d+)/.exec(l); const z = /silent_io_cycles": Optional\((\d+)/.exec(l); return n && z ? [`${l.slice(11, 19)} sound ${n[1]} silent ${z[1]}`] : []; });
+  console.log('   cycles:', counts.slice(-2).join('; ') || 'no report');
 }
 await load();
 console.log('    ', await start(48000));

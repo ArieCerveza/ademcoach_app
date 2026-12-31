@@ -28,7 +28,7 @@ jobs:
           time brew install --cask blackhole-2ch 2>&1 | tail -3
           sudo killall coreaudiod; sleep 5
           time swiftc -O .github/safari/level.swift -o /tmp/level
-          system_profiler SPAudioDataType
+          swiftc .github/safari/output.swift -o /tmp/output && /tmp/output
           /tmp/level & sleep 12; kill %1 || true
       - name: Test in Safari
         run: |
