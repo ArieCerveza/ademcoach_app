@@ -1,9 +1,9 @@
-# Tests each new version of the website in the real Safari of a Mac.
+# A temporary test on this branch: does the sound of Safari stay silent after its page process stood still?
 # A public repository uses the standard Macs of GitHub for free. Never use a runner with "large" in its name.
 name: Safari
 on:
   push:
-    branches: [main, 'claude/**']
+    branches: ['claude/project-thread-o0424g']
 permissions:
   contents: read
 concurrency:
@@ -11,40 +11,27 @@ concurrency:
   cancel-in-progress: true
 jobs:
   test:
-    name: ${{ matrix.device }} on ${{ matrix.runner }}
-    # On macos-26, Safari showed a white page.
-    # A Mac with an Intel chip has a short queue but no graphics card. For the other Macs, there is often no free Mac.
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 45
-    continue-on-error: ${{ matrix.runner == 'macos-15' }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { device: mac, runner: macos-15-intel }
-          - { device: mac, runner: macos-15 }
-          # The owner paused the test on a simulated iPhone. To start it again, remove the # from the next line.
-          # - { device: iphone, runner: macos-15 }
+        runner: [macos-15-intel, macos-15]
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - name: Start an iPhone
-        if: matrix.device == 'iphone'
+      - name: Install a sound device that a test can record
         run: |
-          id=$(xcrun simctl list devices available | grep -oE "iPhone 1[0-9] Pro \([0-9A-F-]+\)" | tail -1 | grep -oE "[0-9A-F-]{36}")
-          echo "PHONE=$id" >> "$GITHUB_ENV"
-          xcrun simctl boot "$id"
-          xcrun simctl bootstatus "$id" -b | tail -1
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          brew install blackhole-2ch switchaudio-osx sox 2>&1 | tail -3
+          sudo killall coreaudiod; sleep 5
+          SwitchAudioSource -a
+          SwitchAudioSource -t output -s "BlackHole 2ch"
+          SwitchAudioSource -t input -s "BlackHole 2ch"
       - name: Test in Safari
         run: |
           sudo safaridriver --enable
           safaridriver -p 4444 > /dev/null 2>&1 &
-          node .github/safari/test.mjs ${{ matrix.device }}
-      - name: Keep the pictures
-        if: always()
-        uses: actions/upload-artifact@v5
-        with:
-          name: pictures-${{ matrix.device }}-${{ matrix.runner }}
-          path: pictures
-          retention-days: 7
+          sleep 2
+          node .github/safari/sleep.mjs
