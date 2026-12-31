@@ -103,7 +103,7 @@ if (mode === 'tone') {
   await run(`localStorage.setItem('password', 'lp2652')`);
   await load();
   await wait(2000);
-  for (const [selector, text, result] of [['button', 'Een template', `!!document.querySelector('dialog[open]')`], ['dialog button', 'Twee golven', `document.querySelectorAll('.block-button').length === 5`]]) {
+  for (const [selector, text, result] of [['button', 'Een template', `!!document.querySelector('dialog[open]')`], ['dialog button', 'Twee golven', `!document.querySelector('dialog[open]')`]]) {
     for (let i = 0; i < 5; i++) {
       await click(selector, text);
       if (await until(`return ${result}`, 8000).catch(() => false)) break;
@@ -125,8 +125,10 @@ if (mode === 'tone') {
   await level('3 after a reload, play');
   await freeze(6000);
   await level('4 stood still while it played');
-  await click('.play'); await click('.play'); await wait(3000);
-  await level('5 pause and play');
+  console.log('     message:', await run(`return document.querySelector('.message')?.textContent ?? ''`));
+  if (await run(`return document.querySelector('.play').ariaLabel === 'Pauzeer'`)) await click('.play');
+  await click('.play'); await wait(3000);
+  await level('5 play again');
 }
 }
 await test().catch((e) => console.log('     stopped:', e.message));
