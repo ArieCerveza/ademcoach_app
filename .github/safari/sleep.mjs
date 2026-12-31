@@ -7,7 +7,7 @@ import { extname } from 'node:path';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const sh = (c) => { try { return execSync(c, { encoding: 'utf8', timeout: 60000, stdio: ['ignore', 'pipe', 'pipe'] }).trim(); } catch (e) { return `(${String(e.stderr || e.message).slice(0, 300)})`; } };
 const PAGE = `<!doctype html><title>Tone</title><button id="b" style="font-size:40px;padding:40px">Sound</button><script>
-const code = "registerProcessor('tone', class extends AudioWorkletProcessor { constructor() { super(); this.n = 0; } process(i, o) { for (let k = 0; k < o[0][0].length; k++) { const x = 0.3 * Math.sin(2 * Math.PI * 440 * this.n++ / sampleRate); for (const c of o[0]) c[k] = x; } return true; } })";
+const code = "registerProcessor('tone', class extends AudioWorkletProcessor { constructor() { super(); this.n = 0; } process(i, o) { const w = Date.now(); if (w - (this.w || w) > 300) this.port.postMessage('gap ' + (w - this.w) + ' ms at clock ' + currentTime.toFixed(2)); this.w = w; if (this.at && w > this.at) { this.port.postMessage('later: clock ' + currentTime.toFixed(2)); this.at = 0; } if (!this.first) { this.first = 1; } if (w - (this.w0 || (this.w0 = w)) > 500) { this.w0 = w; this.port.postMessage('w ' + (w % 100000) + ' c ' + currentTime.toFixed(2)); } for (let k = 0; k < o[0][0].length; k++) { const x = 0.3 * Math.sin(2 * Math.PI * 440 * this.n++ / sampleRate); for (const c of o[0]) c[k] = x; } return true; } })";
 window.rate = 48000; let context;
 b.onclick = async () => {
   window.done = '';
@@ -16,7 +16,7 @@ b.onclick = async () => {
     context = new AudioContext({ sampleRate: rate });
     await context.resume();
     await context.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
-    new AudioWorkletNode(context, 'tone', { numberOfInputs: 0, outputChannelCount: [2] }).connect(context.destination);
+    const node = new AudioWorkletNode(context, 'tone', { numberOfInputs: 0, outputChannelCount: [2] }); node.connect(context.destination); window.marks = []; node.port.onmessage = (e) => marks.push(e.data);
     window.done = 'started ' + context.sampleRate;
   } catch (e) { window.done = 'error ' + e; }
 };
@@ -59,13 +59,16 @@ async function measure(name) {
   console.log('   cycles:', counts.slice(-2).join('; ') || 'no report');
 }
 
+process.on('unhandledRejection', async (e) => { console.log('     stopped:', e.message); await send('DELETE', base).catch(() => undefined); process.exit(1); });
 const freeze = async (ms) => { const pids = sh('pgrep -f com.apple.WebKit.WebContent').split('\n').join(' '); sh(`sudo kill -STOP ${pids}`); await wait(ms); sh(`sudo kill -CONT ${pids}`); await wait(3000); };
+async function test() {
 if (mode === 'tone') {
   await load();
   console.log('    ', await start(48000));
   await measure('1 first start, 48000');
   await freeze(5000);
   await measure('2 after the page process stood still for 5 s');
+  console.log('     marks', (await run('return marks')).slice(-24).join(' | '));
   console.log('    ', await start(48000));
   await measure('3 new context, 48000');
   await run('setTimeout(() => location.reload(), 0)');
@@ -76,10 +79,16 @@ if (mode === 'tone') {
   await measure('5 new context, 47999');
   await freeze(5000);
   await measure('6 stood still again');
-  await run('window.rate = 47998; setTimeout(() => b.onclick(), 0)');
+  console.log('    ', await start(47998));
+  await measure('6b new context with a click, 47998');
+  await freeze(1500);
+  await measure('6c stood still for 1.5 s');
+  await freeze(1500);
+  await measure('6d again 1.5 s');
+  await run('window.rate = 47997; setTimeout(() => b.onclick(), 0)');
   await wait(4000);
   console.log('    ', await run('return window.done'));
-  await measure('7 new context without a click, 47998');
+  await measure('7 new context without a click, 47997');
 } else {
   const until = async (code, ms = 30000) => { for (const end = Date.now() + ms; Date.now() < end; await wait(250)) if (await run(code)) return true; throw new Error(`Not in time: ${code}`); };
   const click = async (selector, text = '') => {
@@ -94,9 +103,13 @@ if (mode === 'tone') {
   await run(`localStorage.setItem('password', 'lp2652')`);
   await load();
   await wait(2000);
-  await click('button', 'Een template');
-  await click('dialog button', 'Twee golven');
-  await until(`return document.querySelectorAll('.block-button').length === 5`);
+  for (const [selector, text, result] of [['button', 'Een template', `!!document.querySelector('dialog[open]')`], ['dialog button', 'Twee golven', `document.querySelectorAll('.block-button').length === 5`]]) {
+    for (let i = 0; i < 5; i++) {
+      await click(selector, text);
+      if (await until(`return ${result}`, 8000).catch(() => false)) break;
+      console.log('     again', text, await run(`return document.body.innerText.slice(0, 200).replaceAll('\\n', ' / ')`));
+    }
+  }
   console.log('    ', await run(`return [...document.querySelectorAll('.version, .states')].map((e) => e.textContent).join(' ').match(/v\\d+\\+?/)?.[0]`));
   await wait(15000);
   await click('.play'); await wait(6000);
@@ -115,5 +128,7 @@ if (mode === 'tone') {
   await click('.play'); await click('.play'); await wait(3000);
   await level('5 pause and play');
 }
-await send('DELETE', base);
+}
+await test().catch((e) => console.log('     stopped:', e.message));
+await send('DELETE', base).catch(() => undefined);
 process.exit();
