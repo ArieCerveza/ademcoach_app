@@ -35,4 +35,4 @@ jobs:
           sudo safaridriver --enable
           safaridriver -p 4444 > /dev/null 2>&1 &
           sleep 2
-          node .github/safari/sleep.mjs
+          for mode in tone old new; do echo "#### $mode"; node .github/safari/sleep.mjs $mode || true; sleep 3; done

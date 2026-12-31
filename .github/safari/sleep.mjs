@@ -1,6 +1,8 @@
 /** Finds out if Safari stays silent after its page process stood still, and if a new sample rate repairs this. */
 import { execFileSync, execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { extname } from 'node:path';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const sh = (c) => { try { return execSync(c, { encoding: 'utf8', timeout: 60000, stdio: ['ignore', 'pipe', 'pipe'] }).trim(); } catch (e) { return `(${String(e.stderr || e.message).slice(0, 300)})`; } };
@@ -20,18 +22,24 @@ b.onclick = async () => {
 };
 window.clock = () => [context && context.state, context && context.currentTime];
 </script>`;
-createServer((q, r) => r.writeHead(200, { 'content-type': 'text/html' }).end(PAGE)).listen(4173);
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.wasm': 'application/wasm', '.json': 'application/json', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4' };
+createServer((q, r) => {
+  const path = decodeURIComponent(new URL(q.url, 'http://localhost').pathname);
+  if (path === '/tone') return r.writeHead(200, { 'content-type': 'text/html' }).end(PAGE);
+  try { const f = path.endsWith('/') ? `${path}index.html` : path; const data = readFileSync(`.${f}`); r.writeHead(200, { 'content-type': TYPES[extname(f)] ?? 'application/octet-stream' }).end(data); } catch { r.writeHead(404).end(); }
+}).listen(4173);
 async function send(method, path, body) {
   const reply = await fetch(`http://localhost:4444${path}`, { method, body: body && JSON.stringify(body), headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(60000) });
   const { value } = await reply.json();
   if (value?.error) throw new Error(`${path}: ${value.error} ${value.message}`);
   return value;
 }
+const mode = process.argv[2];
 const session = await send('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'safari' } } });
 console.log(session.capabilities.browserVersion, sh('sw_vers -productVersion'), 'output:', sh('system_profiler SPAudioDataType | grep -B8 "Default Output Device: Yes" | head -9 | tr -s " " | tr "\\n" ";"'));
 const base = `/session/${session.sessionId}`;
 const run = (script, ...args) => send('POST', `${base}/execute/sync`, { script, args });
-const load = () => send('POST', `${base}/url`, { url: 'http://localhost:4173/' });
+const load = () => send('POST', `${base}/url`, { url: `http://localhost:4173/${mode === 'tone' ? 'tone' : mode === 'old' ? '' : 'new/'}` });
 async function start(rate) {
   await run('window.rate = arguments[0]; window.done = ""', rate);
   const e = await send('POST', `${base}/element`, { using: 'css selector', value: '#b' });
@@ -50,21 +58,62 @@ async function measure(name) {
   const counts = lines.flatMap((l) => { const n = /nonzero_io_cycles": Optional\((\d+)/.exec(l); const z = /silent_io_cycles": Optional\((\d+)/.exec(l); return n && z ? [`${l.slice(11, 19)} sound ${n[1]} silent ${z[1]}`] : []; });
   console.log('   cycles:', counts.slice(-2).join('; ') || 'no report');
 }
-await load();
-console.log('    ', await start(48000));
-await measure('1 first start, 48000');
-const pids = sh('pgrep -f com.apple.WebKit.WebContent').split('\n').join(' ');
-const freeze = async (ms) => { sh(`sudo kill -STOP ${pids}`); await wait(ms); sh(`sudo kill -CONT ${pids}`); await wait(3000); };
-await freeze(700);
-await measure('2 after the page process stood still for 0.7 s');
-await freeze(5000);
-await measure('3 after the page process stood still for 5 s');
-console.log('    ', await start(48000));
-await measure('4 new context, 48000');
-await load();
-console.log('    ', await start(48000));
-await measure('5 page loaded again, 48000');
-console.log('    ', await start(47999));
-await measure('6 new context, 47999');
+
+const freeze = async (ms) => { const pids = sh('pgrep -f com.apple.WebKit.WebContent').split('\n').join(' '); sh(`sudo kill -STOP ${pids}`); await wait(ms); sh(`sudo kill -CONT ${pids}`); await wait(3000); };
+if (mode === 'tone') {
+  await load();
+  console.log('    ', await start(48000));
+  await measure('1 first start, 48000');
+  await freeze(5000);
+  await measure('2 after the page process stood still for 5 s');
+  console.log('    ', await start(48000));
+  await measure('3 new context, 48000');
+  await run('setTimeout(() => location.reload(), 0)');
+  await wait(3000);
+  console.log('    ', await start(48000));
+  await measure('4 the page did a reload, 48000');
+  console.log('    ', await start(47999));
+  await measure('5 new context, 47999');
+  await freeze(5000);
+  await measure('6 stood still again');
+  await run('window.rate = 47998; setTimeout(() => b.onclick(), 0)');
+  await wait(4000);
+  console.log('    ', await run('return window.done'));
+  await measure('7 new context without a click, 47998');
+} else {
+  const until = async (code, ms = 30000) => { for (const end = Date.now() + ms; Date.now() < end; await wait(250)) if (await run(code)) return true; throw new Error(`Not in time: ${code}`); };
+  const click = async (selector, text = '') => {
+    const find = `return [...document.querySelectorAll('${selector}')].find((e) => e.getClientRects().length && e.textContent.trim().startsWith('${text}')) ?? null`;
+    await until(find.replace('?? null', '!== undefined'));
+    await send('POST', `${base}/element/${Object.values(await run(find))[0]}/click`, {});
+    await wait(1500);
+  };
+  await run(`window.clock = () => ['', 0]`).catch(() => undefined);
+  const level = async (name) => console.log(`${name}\n   button "${await run(`return document.querySelector('.play').ariaLabel`)}", time ${await run(`return document.querySelector('.time b').textContent`)}, recorded: ${sh('/tmp/level')}, time ${await run(`return document.querySelector('.time b').textContent`)}`);
+  await load();
+  await run(`localStorage.setItem('password', 'lp2652')`);
+  await load();
+  await wait(2000);
+  await click('button', 'Een template');
+  await click('dialog button', 'Twee golven');
+  await until(`return document.querySelectorAll('.block-button').length === 5`);
+  console.log('    ', await run(`return [...document.querySelectorAll('.version, .states')].map((e) => e.textContent).join(' ').match(/v\\d+\\+?/)?.[0]`));
+  await wait(15000);
+  await click('.play'); await wait(6000);
+  await level('1 plays');
+  await click('.play');
+  await freeze(6000);
+  await click('.play'); await wait(3000);
+  await level('2 stood still during a pause, then play');
+  await click('.play');
+  await run('setTimeout(() => location.reload(), 0)');
+  await wait(8000);
+  await click('.play'); await wait(4000);
+  await level('3 after a reload, play');
+  await freeze(6000);
+  await level('4 stood still while it played');
+  await click('.play'); await click('.play'); await wait(3000);
+  await level('5 pause and play');
+}
 await send('DELETE', base);
 process.exit();
