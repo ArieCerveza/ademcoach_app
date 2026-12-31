@@ -22,13 +22,14 @@ jobs:
         with:
           persist-credentials: false
       - name: Install a sound device that a test can record
+        timeout-minutes: 6
         run: |
-          export HOMEBREW_NO_AUTO_UPDATE=1
-          brew install blackhole-2ch switchaudio-osx sox 2>&1 | tail -3
+          export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1
+          time brew install --cask blackhole-2ch 2>&1 | tail -3
           sudo killall coreaudiod; sleep 5
-          SwitchAudioSource -a
-          SwitchAudioSource -t output -s "BlackHole 2ch"
-          SwitchAudioSource -t input -s "BlackHole 2ch"
+          time swiftc -O .github/safari/level.swift -o /tmp/level
+          system_profiler SPAudioDataType
+          /tmp/level & sleep 12; kill %1 || true
       - name: Test in Safari
         run: |
           sudo safaridriver --enable

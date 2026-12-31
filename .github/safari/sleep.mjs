@@ -28,7 +28,7 @@ async function send(method, path, body) {
   return value;
 }
 const session = await send('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'safari' } } });
-console.log(session.capabilities.browserVersion, sh('sw_vers -productVersion'), 'output:', sh('SwitchAudioSource -c'));
+console.log(session.capabilities.browserVersion, sh('sw_vers -productVersion'), 'output:', sh('system_profiler SPAudioDataType | grep -B8 "Default Output Device: Yes" | head -9 | tr -s " " | tr "\\n" ";"'));
 const base = `/session/${session.sessionId}`;
 const run = (script, ...args) => send('POST', `${base}/execute/sync`, { script, args });
 const load = () => send('POST', `${base}/url`, { url: 'http://localhost:4173/' });
@@ -42,9 +42,10 @@ async function start(rate) {
 }
 async function measure(name) {
   const a = await run('return clock()');
-  const level = sh('sox -q -t coreaudio "BlackHole 2ch" -n trim 0 2 stat 2>&1 | grep -E "RMS.*amplitude|Maximum amplitude" | tr -s " " | tr "\\n" ";"');
+  const level = sh('/tmp/level');
   const b = await run('return clock()');
   console.log(`${name}\n   state ${b[0]}, clock moved ${(b[1] - a[1]).toFixed(2)} s, recorded: ${level}`);
+  console.log('   ', sh('log show --last 25s --style compact --info --predicate \'process == "coreaudiod" AND eventMessage CONTAINS "num_continuous"\' | tail -2 | cut -c1-400'));
 }
 await load();
 console.log('    ', await start(48000));
